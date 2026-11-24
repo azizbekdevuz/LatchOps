@@ -21,6 +21,6 @@ Status words: **verified** means a command in this checkout passed; **unverified
 
 ## Execution lifecycle that this branch does implement
 
-`reserved` and a pre-command failure can return to the previous incident status. `running` means `commandsStarted` is already committed. `succeeded` and `failed` are saved verdicts. `blocked` is a known denial before commands. `uncertain` means the result is missing after the command flag. Reconciliation after the 15 minute lease does not call Git again. A new attempt needs a new incident, fresh evidence, and a new approval.
+`reserved` and a pre-command failure can return to the previous incident status. `running` means `commandsStarted` is already committed. The owner refreshes that row every 10 seconds. A missed heartbeat of 45 seconds, or a hard bound of 10 minutes, closes it. `succeeded` and `failed` are saved verdicts. `blocked` is a known denial before commands. `uncertain` means the result is missing after the command flag. Reconciliation does not call Git again. A new attempt needs a new incident, fresh evidence, and a new approval. Reading one review reconciles only that incident.
 
 On 2026-11-24 the production server on `127.0.0.1:3017` showed incident `inc_c48f029608244abb` after its status was set to `uncertain`. The page showed the unknown-outcome text, hid `Request isolated run` and the approve button, and at 390px the document scroll width stayed 390. That incident was a local fixture row, not a production repository.

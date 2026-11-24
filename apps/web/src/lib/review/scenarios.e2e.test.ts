@@ -1,9 +1,11 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { type ChildProcess, spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appendAudit, verifyAuditChain } from './audit';
 import { resetReviewDbForTests, reviewDb } from './db';
+import { persistTerminalAttempt, reconcileExecutionAttempts, renewAttemptHeartbeat } from './lifecycle';
 import { groundedResponse } from './fixture-responses';
 import { fixtureProvider } from './llm';
 import { RUNNER_ACTORS, runScenario } from './scenario-runner';
@@ -256,6 +258,249 @@ describe('security regressions', () => {
     expect(review.attempts[0]?.state).toBe('blocked');
     expect(review.attempts[0]?.commandsStarted).toBe(false);
     expect(review.chain.valid).toBe(true);
+    const again = await getReview(incidentId);
+    const failed = (rows: typeof again.audit) => rows.filter((event) => event.action === 'execution.failed').length;
+    expect(failed(again.audit)).toBe(failed(review.audit));
+  }, 60_000);
+
+  it('does not reconcile a different incident while reading this one', async () => {
+    const visible = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    const db = await reviewDb();
+    await db.reviewIncident.create({
+      data: {
+        id: 'inc_other_scope',
+        source: 'scenario',
+        title: 'other',
+        incidentType: 'merge_conflict',
+        requestedBy: 'minji',
+        status: 'executing',
+      },
+    });
+    await db.executionAttempt.create({
+      data: {
+        id: 'att_other_scope',
+        incidentId: 'inc_other_scope',
+        actorId: 'minji',
+        previousStatus: 'approved',
+        state: 'running',
+        commandsStarted: true,
+        ownerToken: 'other-owner',
+        commandMarkedAt: new Date(),
+        heartbeatAt: new Date(Date.now() - 120_000),
+      },
+    });
+    await getReview(visible);
+    expect((await db.executionAttempt.findUnique({ where: { id: 'att_other_scope' } }))?.state).toBe('running');
+    const swept = await reconcileExecutionAttempts(db, { limit: 20, leaseMs: 45_000 });
+    expect(swept.uncertain).toBeGreaterThanOrEqual(1);
+    expect((await db.executionAttempt.findUnique({ where: { id: 'att_other_scope' } }))?.state).toBe('uncertain');
+    expect(await db.executionRecord.count({ where: { incidentId: 'inc_other_scope' } })).toBe(0);
+  }, 60_000);
+
+  it('refreshes a live owner and does not abandon that attempt', async () => {
+    const db = await reviewDb();
+    const incidentId = 'inc_heartbeat';
+    const attemptId = 'att_heartbeat';
+    await db.reviewIncident.create({
+      data: { id: incidentId, source: 'scenario', title: 'beat', incidentType: 'merge_conflict', requestedBy: 'minji', status: 'executing' },
+    });
+    await db.executionAttempt.create({
+      data: {
+        id: attemptId,
+        incidentId,
+        actorId: 'minji',
+        previousStatus: 'approved',
+        state: 'running',
+        commandsStarted: true,
+        ownerToken: 'live-owner',
+        commandMarkedAt: new Date(Date.now() - 2 * 60 * 1000),
+        heartbeatAt: new Date(Date.now() - 60_000),
+      },
+    });
+    expect(await renewAttemptHeartbeat(db, attemptId, 'live-owner')).toBe(true);
+    expect(await renewAttemptHeartbeat(db, attemptId, 'someone-else')).toBe(false);
+    const reconciled = await reconcileExecutionAttempts(db, { incidentId, leaseMs: 45_000 });
+    expect(reconciled.uncertain).toBe(0);
+    expect((await db.executionAttempt.findUnique({ where: { id: attemptId } }))?.state).toBe('running');
+  }, 30_000);
+
+  it('does not let reconciliation and completion both commit', async () => {
+    const db = await reviewDb();
+    for (let i = 0; i < 6; i++) {
+      const incidentId = `inc_race_${i}`;
+      const attemptId = `att_race_${i}`;
+      await db.reviewIncident.create({
+        data: { id: incidentId, source: 'scenario', title: 'race', incidentType: 'merge_conflict', requestedBy: 'minji', status: 'executing' },
+      });
+      await db.executionAttempt.create({
+        data: {
+          id: attemptId,
+          incidentId,
+          actorId: 'minji',
+          previousStatus: 'approved',
+          state: 'running',
+          commandsStarted: true,
+          ownerToken: 'race-owner',
+          commandMarkedAt: new Date(),
+          heartbeatAt: new Date(Date.now() - 120_000),
+        },
+      });
+      await Promise.all([
+        reconcileExecutionAttempts(db, { incidentId, leaseMs: 45_000 }),
+        db.$transaction((tx) =>
+          persistTerminalAttempt(tx, {
+            attemptId,
+            incidentId,
+            fromStates: ['running'],
+            attemptState: 'succeeded',
+            incidentStatus: 'executed',
+            actorId: 'minji',
+            auditAction: 'execution.completed',
+            auditPayload: { attemptId },
+            executionId: `exec_race_${i}`,
+            execution: {
+              id: `exec_race_${i}`,
+              incidentId,
+              decisionId: null,
+              actorId: 'minji',
+              authorized: true,
+              authJson: '{}',
+              verdict: 'VERIFIED',
+              resultJson: null,
+            },
+          }),
+        ),
+      ]);
+      const attempt = await db.executionAttempt.findUnique({ where: { id: attemptId } });
+      const executions = await db.executionRecord.count({ where: { incidentId } });
+      expect(attempt?.state === 'uncertain' || attempt?.state === 'succeeded').toBe(true);
+      expect(attempt?.state === 'succeeded' ? executions : 0).toBe(attempt?.state === 'succeeded' ? 1 : 0);
+      if (attempt?.state === 'uncertain') expect(executions).toBe(0);
+    }
+  }, 30_000);
+
+  it('does not reserve when the process stops before reservation', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    await expect(
+      executeReview(RUNNER_ACTORS.requester, incidentId, {
+        beforeReserve: async () => {
+          throw new Error('stopped before reserve');
+        },
+      }),
+    ).rejects.toThrow(/stopped before reserve/);
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('approved');
+    expect(review.attempts).toHaveLength(0);
+  }, 60_000);
+
+  it('does not replay when a plan command is interrupted', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    let root = '';
+    await expect(
+      executeReview(RUNNER_ACTORS.requester, incidentId, {
+        observeWorkspace: (repoRoot) => {
+          root = repoRoot;
+        },
+        beforeEachCommand: () => {
+          throw new Error('killed during git');
+        },
+      }),
+    ).rejects.toThrow(/killed during git/);
+    expect(existsSync(root)).toBe(false);
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('uncertain');
+    expect(review.executions.filter((row) => row.authorized)).toHaveLength(0);
+    const retry = await executeReview(RUNNER_ACTORS.requester, incidentId);
+    expect(retry.authorized).toBe(false);
+    expect(retry.reasons.join(' ')).toMatch(/unknown/);
+  }, 120_000);
+
+  it('records a failed workspace cleanup', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    let root = '';
+    const held: { process: ChildProcess | null } = { process: null };
+    const hold = (file: string) =>
+      new Promise<ChildProcess>((resolve, reject) => {
+        const child = spawn(
+          'powershell.exe',
+          [
+            '-NoProfile',
+            '-Command',
+            `$fs = [System.IO.File]::Open('${file.replace(/'/g, "''")}', 'Open', 'Read', 'None'); Write-Output 'locked'; [void][Console]::In.ReadLine(); $fs.Dispose()`,
+          ],
+          { stdio: ['pipe', 'pipe', 'pipe'] },
+        );
+        let text = '';
+        const timer = setTimeout(() => reject(new Error('lock timeout')), 10_000);
+        child.stdout.on('data', (chunk: Buffer) => {
+          text += String(chunk);
+          if (text.includes('locked')) {
+            clearTimeout(timer);
+            resolve(child);
+          }
+        });
+        child.on('error', (error) => {
+          clearTimeout(timer);
+          reject(error);
+        });
+      });
+    try {
+      await expect(
+        executeReview(RUNNER_ACTORS.requester, incidentId, {
+          observeWorkspace: (repoRoot) => {
+            root = repoRoot;
+            writeFileSync(join(repoRoot, 'lock.bin'), 'held');
+          },
+          beforeIsolate: async () => {
+            held.process = await hold(join(root, 'lock.bin'));
+            throw new Error('disk gone');
+          },
+        }),
+      ).rejects.toThrow(/disk gone/);
+      const review = await getReview(incidentId);
+      expect(review.incident.status).not.toBe('executing');
+      expect(review.incident.status).not.toBe('uncertain');
+      expect(review.audit.some((event) => event.action === 'execution.cleanup_failed')).toBe(true);
+      expect(existsSync(root)).toBe(true);
+    } finally {
+      const holder = held.process;
+      if (holder?.stdin && !holder.stdin.destroyed) {
+        holder.stdin.write('\n');
+        holder.stdin.end();
+      }
+      if (holder) {
+        await new Promise<void>((resolve) => {
+          if (holder.exitCode !== null) resolve();
+          else holder.once('exit', () => resolve());
+          setTimeout(() => {
+            holder.kill();
+            resolve();
+          }, 2_000);
+        });
+      }
+      if (root) {
+        try {
+          rmSync(root, { recursive: true, force: true });
+        } catch {
+          // The assertion above already required the directory to survive the product cleanup.
+        }
+      }
+    }
   }, 60_000);
 
   it('an approval can be used only once', async () => {

@@ -1,8 +1,17 @@
 import type { PrismaClient } from '@prisma/review-client';
 import { appendAudit } from './audit';
 
-/** A live attempt older than this is treated as abandoned. Long Git runs stay inside the lease. */
-export const EXECUTION_LEASE_MS = 15 * 60 * 1000;
+/** How often the owning process refreshes a running attempt. */
+export const HEARTBEAT_INTERVAL_MS = 10_000;
+/**
+ * Missed-heartbeat window. A live owner refreshes inside this window, so a long Git run is not abandoned
+ * merely because it started a long time ago.
+ */
+export const EXECUTION_LEASE_MS = 45_000;
+/** Hard stop. A process that keeps heartbeating past this bound is still closed as uncertain. */
+export const MAX_EXECUTION_MS = 10 * 60 * 1000;
+/** Maintenance sweeps are bounded. Opening one review does not scan every incident. */
+export const SWEEP_BATCH_LIMIT = 20;
 
 export const UNCERTAIN_REASON =
   'previous attempt outcome is unknown; capture fresh evidence and approve a new review';
@@ -10,75 +19,154 @@ export const UNCERTAIN_REASON =
 const OPEN_STATES = ['reserved', 'running'] as const;
 
 export function abandonedAttemptAction(
-  attempt: { state: string; commandsStarted: boolean; heartbeatAt: Date },
+  attempt: { state: string; commandsStarted: boolean; heartbeatAt: Date; commandMarkedAt?: Date | null },
   now: Date,
   leaseMs: number,
+  maxExecutionMs: number = MAX_EXECUTION_MS,
 ): 'release' | 'uncertain' | null {
   if (attempt.state !== 'reserved' && attempt.state !== 'running') return null;
+  const mayHaveRun = attempt.commandsStarted || attempt.state === 'running';
+  if (mayHaveRun && attempt.commandMarkedAt && now.getTime() - attempt.commandMarkedAt.getTime() >= maxExecutionMs) {
+    return 'uncertain';
+  }
   if (now.getTime() - attempt.heartbeatAt.getTime() < leaseMs) return null;
-  // `running` is written in the same commit as commandsStarted. Either signal means Git may have started.
-  if (attempt.commandsStarted || attempt.state === 'running') return 'uncertain';
+  if (mayHaveRun) return 'uncertain';
   return 'release';
 }
 
+type AttemptTx = Pick<PrismaClient, 'executionAttempt' | 'executionRecord' | 'reviewIncident' | 'reviewAuditEvent'>;
+
+export interface TerminalExecutionWrite {
+  id: string;
+  incidentId: string;
+  decisionId: string | null;
+  actorId: string;
+  authorized: boolean;
+  authJson: string;
+  verdict: string;
+  resultJson: string | null;
+}
+
 /**
- * Close attempts whose worker disappeared. Commands are never replayed.
- * A pre-command reservation returns to its previous incident status.
- * Anything that might have touched Git becomes `uncertain` and needs a new review.
+ * Move an open attempt and its incident together. The execution row is inserted only after the attempt
+ * compare-and-set wins. A lost race commits nothing.
+ */
+export async function persistTerminalAttempt(
+  tx: AttemptTx,
+  input: {
+    attemptId: string;
+    incidentId: string;
+    fromStates: Array<(typeof OPEN_STATES)[number]>;
+    /** When set, the compare-and-set also requires this commandsStarted value. */
+    commandsStarted?: boolean;
+    attemptState: string;
+    incidentStatus: string;
+    actorId: string;
+    auditAction: string;
+    auditPayload: unknown;
+    decisionId?: string | null;
+    executionId?: string | null;
+    errorMessage?: string | null;
+    execution?: TerminalExecutionWrite | null;
+  },
+): Promise<'settled' | 'lost'> {
+  const attempt = await tx.executionAttempt.updateMany({
+    where: {
+      id: input.attemptId,
+      state: { in: input.fromStates },
+      ...(input.commandsStarted !== undefined ? { commandsStarted: input.commandsStarted } : {}),
+    },
+    data: {
+      state: input.attemptState,
+      decisionId: input.decisionId ?? null,
+      executionId: input.executionId ?? null,
+      errorMessage: input.errorMessage ?? null,
+    },
+  });
+  if (attempt.count !== 1) return 'lost';
+  if (input.execution) await tx.executionRecord.create({ data: input.execution });
+  const incident = await tx.reviewIncident.updateMany({
+    where: { id: input.incidentId, status: 'executing' },
+    data: { status: input.incidentStatus },
+  });
+  if (incident.count !== 1) throw new Error('incident was not in executing');
+  await appendAudit(tx, {
+    incidentId: input.incidentId,
+    actorId: input.actorId,
+    action: input.auditAction,
+    payload: input.auditPayload,
+  });
+  return 'settled';
+}
+
+/** Returns true only when this owner still holds a running attempt. */
+export async function renewAttemptHeartbeat(
+  db: PrismaClient,
+  attemptId: string,
+  ownerToken: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const { count } = await db.executionAttempt.updateMany({
+    where: { id: attemptId, ownerToken, state: 'running' },
+    data: { heartbeatAt: now },
+  });
+  return count === 1;
+}
+
+/**
+ * Close attempts whose owner stopped heartbeating, or that exceeded the hard bound.
+ * Pass `incidentId` for a review page. Omit it to sweep at most `limit` oldest open attempts.
+ * Git is never invoked here.
  */
 export async function reconcileExecutionAttempts(
   db: PrismaClient,
-  opts: { now?: Date; leaseMs?: number; actorId?: string } = {},
+  opts: { now?: Date; leaseMs?: number; maxExecutionMs?: number; actorId?: string; incidentId?: string; limit?: number } = {},
 ): Promise<{ released: number; uncertain: number }> {
   const now = opts.now ?? new Date();
   const leaseMs = opts.leaseMs ?? EXECUTION_LEASE_MS;
+  const maxExecutionMs = opts.maxExecutionMs ?? MAX_EXECUTION_MS;
   const actorId = opts.actorId ?? 'system';
-  const open = await db.executionAttempt.findMany({ where: { state: { in: [...OPEN_STATES] } } });
+  const open = await db.executionAttempt.findMany({
+    where: {
+      state: { in: [...OPEN_STATES] },
+      ...(opts.incidentId ? { incidentId: opts.incidentId } : {}),
+    },
+    orderBy: { heartbeatAt: 'asc' },
+    ...(opts.incidentId ? {} : { take: opts.limit ?? SWEEP_BATCH_LIMIT }),
+  });
   let released = 0;
   let uncertain = 0;
   for (const attempt of open) {
-    const action = abandonedAttemptAction(attempt, now, leaseMs);
+    const action = abandonedAttemptAction(attempt, now, leaseMs, maxExecutionMs);
     if (!action) continue;
     const applied = await db.$transaction(async (tx) => {
       if (action === 'release') {
-        const { count } = await tx.executionAttempt.updateMany({
-          where: { id: attempt.id, state: { in: [...OPEN_STATES] }, commandsStarted: false },
-          data: { state: 'blocked', errorMessage: 'abandoned before any isolated command' },
-        });
-        if (count !== 1) return false;
-        await tx.reviewIncident.updateMany({
-          where: { id: attempt.incidentId, status: 'executing' },
-          data: { status: attempt.previousStatus },
-        });
-        await appendAudit(tx, {
+        return persistTerminalAttempt(tx, {
+          attemptId: attempt.id,
           incidentId: attempt.incidentId,
+          fromStates: [...OPEN_STATES],
+          commandsStarted: false,
+          attemptState: 'blocked',
+          incidentStatus: attempt.previousStatus,
           actorId,
-          action: 'execution.failed',
-          payload: { attemptId: attempt.id, reason: 'abandoned before any isolated command' },
+          auditAction: 'execution.failed',
+          auditPayload: { attemptId: attempt.id, reason: 'abandoned before any isolated command' },
+          errorMessage: 'abandoned before any isolated command',
         });
-        return true;
       }
-      const { count } = await tx.executionAttempt.updateMany({
-        where: { id: attempt.id, state: { in: [...OPEN_STATES] } },
-        data: {
-          state: 'uncertain',
-          errorMessage: 'attempt ended without a saved result; commands were not rerun',
-        },
-      });
-      if (count !== 1) return false;
-      await tx.reviewIncident.updateMany({
-        where: { id: attempt.incidentId, status: 'executing' },
-        data: { status: 'uncertain' },
-      });
-      await appendAudit(tx, {
+      return persistTerminalAttempt(tx, {
+        attemptId: attempt.id,
         incidentId: attempt.incidentId,
+        fromStates: [...OPEN_STATES],
+        attemptState: 'uncertain',
+        incidentStatus: 'uncertain',
         actorId,
-        action: 'execution.uncertain',
-        payload: { attemptId: attempt.id, reason: UNCERTAIN_REASON },
+        auditAction: 'execution.uncertain',
+        auditPayload: { attemptId: attempt.id, reason: UNCERTAIN_REASON },
+        errorMessage: 'attempt ended without a saved result; commands were not rerun',
       });
-      return true;
     });
-    if (!applied) continue;
+    if (applied !== 'settled') continue;
     if (action === 'release') released += 1;
     else uncertain += 1;
   }

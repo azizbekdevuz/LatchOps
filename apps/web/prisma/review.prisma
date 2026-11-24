@@ -139,6 +139,10 @@ model ExecutionAttempt {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   heartbeatAt     DateTime
+  /// Set when commandsStarted is committed. The hard bound is measured from here, not from reservation.
+  commandMarkedAt DateTime?
+  /// Only this owner may refresh the heartbeat.
+  ownerToken      String?
   /// Status to restore when this attempt is abandoned before any command.
   previousStatus  String
   /// reserved | running | succeeded | failed | blocked | uncertain

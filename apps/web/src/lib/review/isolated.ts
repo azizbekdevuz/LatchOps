@@ -149,10 +149,17 @@ export async function executeAuthorized(input: {
   before: RepoSignalsV1;
   resolution: Record<string, string>;
   markerGuard?: boolean;
+  /** Epoch ms. Past this instant the run stops instead of issuing another Git command. */
+  deadlineMs?: number;
+  /** Test seam. Invoked before each plan command that is allowed to run. */
+  beforeEachCommand?: (display: string) => void;
 }): Promise<IsolatedRunResult> {
   const { ws, plan, auth } = input;
   const execution: ExecEvidence[] = [];
   const guard = { checked: [] as string[], blocked: [] as string[] };
+  if (input.deadlineMs !== undefined && Date.now() > input.deadlineMs) {
+    throw new Error('isolated execution exceeded its time bound');
+  }
   const remotes = (await ws.execGit(['remote', '-v'], { allowFail: true })).stdout.trim();
   const allowedDisplays = new Set(auth.commands.map((cmd) => cmd.display));
   const alternative = plan.alternatives.find((alt) => alt.id === input.alternativeId);
@@ -198,6 +205,10 @@ export async function executeAuthorized(input: {
     }
     for (const cmd of step.commands) {
       if (!allowedDisplays.has(cmd.display)) continue;
+      if (input.deadlineMs !== undefined && Date.now() > input.deadlineMs) {
+        throw new Error('isolated execution exceeded its time bound');
+      }
+      input.beforeEachCommand?.(cmd.display);
       const inspect = cmd.readOnly;
       const row = await ws.execGit(cmd.args, { allowFail: true, source: inspect ? 'inspect' : 'plan' });
       execution.push(row);
