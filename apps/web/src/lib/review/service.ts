@@ -3,6 +3,7 @@ import { SnapshotV1Schema, type RecoveryPlanV1, type RepoSignalsV1 } from '@latc
 import { generateRecoveryPlan } from '@latchops/recovery-engine';
 import { computeRepoSignals } from '@latchops/state-engine';
 import { appendAudit, verifyAuditChain } from './audit';
+import { reconcileExecutionAttempts, UNCERTAIN_REASON } from './lifecycle';
 import { APPROVAL_TTL_MS, authorizeExecution, canApprove, type DecisionLike } from './authorize';
 import { canonicalJson } from './canonical';
 import { reviewDb } from './db';
@@ -39,6 +40,14 @@ export interface ServiceDeps {
   beforeIsolate?: () => Promise<void>;
   /** Test seam. Runs after authorized commands return and before the result is saved. */
   beforePersist?: () => Promise<void>;
+  /** Test seam. Runs after `commandsStarted` is committed and before Git commands. */
+  afterCommandMark?: () => Promise<void>;
+  /** Test seam. Throws inside the result transaction when the audit action matches. */
+  onAudit?: (action: string) => void;
+  /** Test seam. Leave a started attempt `running` so reconciliation can observe a crash. */
+  skipUncertainPersist?: boolean;
+  /** Test seam. Receives the throwaway repository path before it is removed. */
+  observeWorkspace?: (repoRoot: string) => void;
 }
 
 function requireActor(actor: ReviewActor | null, roles: ReviewActor['role'][]): ReviewActor {
@@ -385,32 +394,71 @@ export async function recordDecision(
 const RESERVED_STATUS = 'executing';
 
 /**
- * Compare-and-set the incident to `executing` before any isolated Git work.
+ * Compare-and-set the incident to `executing` and insert a `reserved` attempt.
  * A second caller loses this update and must not run commands.
  */
-async function reserveExecution(incidentId: string): Promise<{ ok: true; previousStatus: string } | { ok: false; reason: string }> {
+async function reserveExecution(
+  incidentId: string,
+  actorId: string,
+): Promise<{ ok: true; previousStatus: string; attemptId: string } | { ok: false; reason: string }> {
   const db = await reviewDb();
+  const attemptId = newId('att');
+  const now = new Date();
   return db.$transaction(async (tx) => {
     const incident = await tx.reviewIncident.findUnique({ where: { id: incidentId } });
     if (!incident) return { ok: false, reason: 'Incident not found' };
+    if (incident.status === 'uncertain') return { ok: false, reason: UNCERTAIN_REASON };
     if (incident.status === 'executed') return { ok: false, reason: 'this approval was already used for an execution' };
     if (incident.status === RESERVED_STATUS) return { ok: false, reason: 'an execution is already in progress' };
     const prior = await tx.executionRecord.findFirst({ where: { incidentId, authorized: true } });
     if (prior) return { ok: false, reason: 'this approval was already used for an execution' };
+    const openAttempt = await tx.executionAttempt.findFirst({
+      where: { incidentId, state: { in: ['reserved', 'running', 'uncertain'] } },
+    });
+    if (openAttempt?.state === 'uncertain') return { ok: false, reason: UNCERTAIN_REASON };
+    if (openAttempt) return { ok: false, reason: 'an execution is already in progress' };
     const { count } = await tx.reviewIncident.updateMany({
       where: { id: incidentId, status: incident.status },
       data: { status: RESERVED_STATUS },
     });
     if (count !== 1) return { ok: false, reason: 'an execution is already in progress' };
-    return { ok: true, previousStatus: incident.status };
+    await tx.executionAttempt.create({
+      data: {
+        id: attemptId,
+        incidentId,
+        actorId,
+        previousStatus: incident.status,
+        state: 'reserved',
+        commandsStarted: false,
+        heartbeatAt: now,
+      },
+    });
+    await appendAudit(tx, {
+      incidentId,
+      actorId,
+      action: 'execution.reserved',
+      payload: { attemptId },
+    });
+    return { ok: true, previousStatus: incident.status, attemptId };
   });
 }
 
-async function releaseExecution(incidentId: string, previousStatus: string): Promise<void> {
+async function markCommandsStarted(incidentId: string, attemptId: string, actorId: string, onAudit?: (action: string) => void): Promise<void> {
   const db = await reviewDb();
-  await db.reviewIncident.updateMany({
-    where: { id: incidentId, status: RESERVED_STATUS },
-    data: { status: previousStatus },
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    onAudit?.('execution.started');
+    const { count } = await tx.executionAttempt.updateMany({
+      where: { id: attemptId, state: 'reserved', commandsStarted: false },
+      data: { state: 'running', commandsStarted: true, heartbeatAt: now },
+    });
+    if (count !== 1) throw new Error('could not mark the execution attempt as running');
+    await appendAudit(tx, {
+      incidentId,
+      actorId,
+      action: 'execution.started',
+      payload: { attemptId },
+    });
   });
 }
 
@@ -420,14 +468,16 @@ export async function executeReview(
   deps: ServiceDeps = {},
 ) {
   const db = await reviewDb();
+  await reconcileExecutionAttempts(db);
   const incident = await db.reviewIncident.findUnique({ where: { id: incidentId } });
   if (!incident) throw new ReviewError('Incident not found', 404);
-  const reservation = await reserveExecution(incidentId);
+  const actorId = actorIn?.id ?? 'anonymous';
+  const reservation = await reserveExecution(incidentId, actorId);
   if (!reservation.ok) {
     await db.$transaction((tx) =>
       appendAudit(tx, {
         incidentId,
-        actorId: actorIn?.id ?? 'anonymous',
+        actorId,
         action: 'execution.denied',
         payload: { reason: reservation.reason },
       }),
@@ -446,8 +496,10 @@ export async function executeReview(
   const scenario = incident.scenarioId ? getScenario(incident.scenarioId) : null;
   const now = deps.now?.() ?? new Date();
   const ws = scenario ? createReviewWorkspace() : null;
+  if (ws) deps.observeWorkspace?.(ws.repoRoot);
   let consumed = false;
   let commandsStarted = false;
+  const failureText = (error: unknown) => (error instanceof Error ? error.message.slice(0, 300) : 'execution failed');
 
   try {
     if (deps.beforeIsolate) await deps.beforeIsolate();
@@ -479,24 +531,33 @@ export async function executeReview(
 
     let result: IsolatedRunResult | null = null;
     if (auth.allowed && ws && scenario && before) {
+      await markCommandsStarted(incidentId, reservation.attemptId, actorId, deps.onAudit);
       commandsStarted = true;
+      if (deps.afterCommandMark) await deps.afterCommandMark();
       result = await executeAuthorized({ ws, plan, alternativeId, auth, before, resolution: scenario.repo.resolution });
     }
     if (deps.beforePersist) await deps.beforePersist();
     const verdict = result?.verdict ?? 'BLOCKED';
     const id = newId('exec');
+    const terminal = !auth.allowed ? 'blocked' : verdict === 'VERIFIED' ? 'succeeded' : verdict === 'FAILED' ? 'failed' : 'blocked';
     await db.$transaction(async (tx) => {
+      const auditAction = auth.allowed ? 'execution.completed' : 'execution.denied';
+      deps.onAudit?.(auditAction);
       await tx.executionRecord.create({
         data: {
           id,
           incidentId,
           decisionId: auth.decisionId,
-          actorId: actorIn?.id ?? 'anonymous',
+          actorId,
           authorized: auth.allowed,
           authJson: canonicalJson({ ...auth, currentEvidenceHash }),
           verdict,
           resultJson: result ? canonicalJson(result) : null,
         },
+      });
+      await tx.executionAttempt.updateMany({
+        where: { id: reservation.attemptId, state: { in: ['reserved', 'running'] } },
+        data: { state: terminal, decisionId: auth.decisionId, executionId: id, errorMessage: null },
       });
       await tx.reviewIncident.updateMany({
         where: { id: incidentId, status: RESERVED_STATUS },
@@ -504,24 +565,65 @@ export async function executeReview(
       });
       await appendAudit(tx, {
         incidentId,
-        actorId: actorIn?.id ?? 'anonymous',
-        action: auth.allowed ? 'execution.completed' : 'execution.denied',
-        payload: { executionId: id, verdict, reasons: auth.allowed ? result?.reasons : auth.reasons, alternativeId },
+        actorId,
+        action: auditAction,
+        payload: { executionId: id, attemptId: reservation.attemptId, verdict, reasons: auth.allowed ? result?.reasons : auth.reasons, alternativeId },
       });
     });
     consumed = true;
     return { id, authorized: auth.allowed, verdict, reasons: auth.allowed ? (result?.reasons ?? []) : auth.reasons, result };
   } catch (error) {
-    // Commands in the throwaway repo cannot be undone. Keep the reservation so the approval cannot run again.
-    if (!consumed && !commandsStarted) await releaseExecution(incidentId, reservation.previousStatus);
-    await db.$transaction((tx) =>
-      appendAudit(tx, {
-        incidentId,
-        actorId: actorIn?.id ?? 'anonymous',
-        action: 'execution.failed',
-        payload: { message: error instanceof Error ? error.message.slice(0, 300) : 'execution failed' },
-      }),
-    );
+    const message = failureText(error);
+    if (!consumed && !commandsStarted) {
+      const released = await db
+        .$transaction(async (tx) => {
+          const { count } = await tx.executionAttempt.updateMany({
+            where: { id: reservation.attemptId, commandsStarted: false, state: { in: ['reserved', 'running'] } },
+            data: { state: 'blocked', errorMessage: message },
+          });
+          if (count !== 1) return false;
+          await tx.reviewIncident.updateMany({
+            where: { id: incidentId, status: RESERVED_STATUS },
+            data: { status: reservation.previousStatus },
+          });
+          deps.onAudit?.('execution.failed');
+          await appendAudit(tx, {
+            incidentId,
+            actorId,
+            action: 'execution.failed',
+            payload: { attemptId: reservation.attemptId, message },
+          });
+          return true;
+        })
+        .catch(() => false);
+      if (released) throw error;
+    }
+    // The durable flag is the point of no return. Git and SQLite cannot commit together,
+    // so a missing result after that flag is unknown rather than safe to replay.
+    if (!consumed && !deps.skipUncertainPersist) {
+      try {
+        await db.$transaction(async (tx) => {
+          const { count } = await tx.executionAttempt.updateMany({
+            where: { id: reservation.attemptId, state: { in: ['reserved', 'running'] } },
+            data: { state: 'uncertain', errorMessage: message },
+          });
+          if (count !== 1) return;
+          await tx.reviewIncident.updateMany({
+            where: { id: incidentId, status: RESERVED_STATUS },
+            data: { status: 'uncertain' },
+          });
+          deps.onAudit?.('execution.uncertain');
+          await appendAudit(tx, {
+            incidentId,
+            actorId,
+            action: 'execution.uncertain',
+            payload: { attemptId: reservation.attemptId, message, reason: UNCERTAIN_REASON },
+          });
+        });
+      } catch {
+        // Leave the attempt `running`. The next read reconciles it after the lease and does not rerun Git.
+      }
+    }
     throw error;
   } finally {
     await ws?.dispose();
@@ -535,6 +637,7 @@ export async function listReviews() {
 
 export async function getReview(incidentId: string) {
   const db = await reviewDb();
+  await reconcileExecutionAttempts(db);
   const incident = await db.reviewIncident.findUnique({
     where: { id: incidentId },
     include: {
@@ -543,6 +646,7 @@ export async function getReview(incidentId: string) {
       explanations: { orderBy: { createdAt: 'desc' } },
       decisions: { orderBy: { createdAt: 'desc' } },
       executions: { orderBy: { createdAt: 'desc' } },
+      attempts: { orderBy: { createdAt: 'desc' } },
       audit: { orderBy: { seq: 'asc' } },
     },
   });
@@ -613,6 +717,15 @@ export async function getReview(incidentId: string) {
       auth: JSON.parse(x.authJson),
       result: x.resultJson ? JSON.parse(x.resultJson) : null,
       createdAt: x.createdAt.toISOString(),
+    })),
+    attempts: incident.attempts.map((attempt) => ({
+      id: attempt.id,
+      state: attempt.state,
+      commandsStarted: attempt.commandsStarted,
+      errorMessage: attempt.errorMessage,
+      executionId: attempt.executionId,
+      createdAt: attempt.createdAt.toISOString(),
+      updatedAt: attempt.updatedAt.toISOString(),
     })),
     audit: incident.audit.map((a) => ({
       seq: a.seq,

@@ -152,6 +152,9 @@ export function statusClass(status: string): string {
       return 'badge-red';
     case 'explained':
       return 'badge-purple';
+    case 'uncertain':
+    case 'executing':
+      return 'badge-yellow';
     default:
       return 'badge-blue';
   }

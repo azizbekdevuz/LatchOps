@@ -13,21 +13,39 @@ const globalForReview = globalThis as unknown as {
   reviewDbReady?: Promise<void>;
 };
 
-function migrationSql(): string {
-  const path = join(process.cwd(), 'prisma', 'review-migrations', '0001_init.sql');
-  return readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
+const MIGRATIONS = ['0001_init', '0002_execution_attempt'] as const;
+
+function migrationStatements(id: string): string[] {
+  const path = join(process.cwd(), 'prisma', 'review-migrations', `${id}.sql`);
+  return readFileSync(path, 'utf8')
+    .replace(/^\uFEFF/, '')
+    .split(/;\s*(?:\r?\n|$)/)
+    .map((statement) => statement.replace(/^\s*--.*$/gm, '').trim())
+    .filter(Boolean);
 }
 
 async function ensureSchema(db: PrismaClient): Promise<void> {
-  const rows = await db.$queryRawUnsafe<Array<{ name: string }>>(
-    "SELECT name FROM sqlite_master WHERE type='table' AND name='ReviewIncident'",
+  await db.$executeRawUnsafe(
+    'CREATE TABLE IF NOT EXISTS "_review_migration" ("id" TEXT NOT NULL PRIMARY KEY, "appliedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)',
   );
-  if (rows.length > 0) return;
-  const statements = migrationSql()
-    .split(/;\s*(?:\r?\n|$)/)
-    .map((s) => s.replace(/^\s*--.*$/gm, '').trim())
-    .filter(Boolean);
-  for (const statement of statements) await db.$executeRawUnsafe(statement);
+  for (const id of MIGRATIONS) {
+    const applied = await db.$queryRaw<Array<{ id: string }>>`SELECT id FROM "_review_migration" WHERE id = ${id}`;
+    if (applied.length > 0) continue;
+    if (id === '0001_init') {
+      const existing = await db.$queryRawUnsafe<Array<{ name: string }>>(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='ReviewIncident'",
+      );
+      if (existing.length > 0) {
+        await db.$executeRaw`INSERT INTO "_review_migration" ("id") VALUES (${id})`;
+        continue;
+      }
+    }
+    const statements = migrationStatements(id);
+    await db.$transaction(async (tx) => {
+      for (const statement of statements) await tx.$executeRawUnsafe(statement);
+      await tx.$executeRaw`INSERT INTO "_review_migration" ("id") VALUES (${id})`;
+    });
+  }
 }
 
 /** Local SQLite client. Creates tables on first use so setup is one command. */

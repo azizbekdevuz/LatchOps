@@ -22,7 +22,18 @@ function progress(detail: ReviewDetail): Record<(typeof STEPS)[number]['key'], '
     evidence: 'done',
     explanation: accepted ? 'done' : 'optional',
     decision: decision ? (decision.decision === 'approve' ? 'done' : 'blocked') : 'current',
-    run: execution ? (execution.verdict === 'VERIFIED' ? 'done' : 'blocked') : decision?.decision === 'approve' ? 'current' : 'todo',
+    run:
+      detail.incident.status === 'uncertain'
+        ? 'blocked'
+        : detail.incident.status === 'executing'
+          ? 'current'
+          : execution
+            ? execution.verdict === 'VERIFIED'
+              ? 'done'
+              : 'blocked'
+            : decision?.decision === 'approve'
+              ? 'current'
+              : 'todo',
   };
 }
 
@@ -94,6 +105,11 @@ export function ReviewRoom({ id }: { id: string }) {
                 <span className="text-text-muted font-mono">requested by {detail.incident.requestedBy}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-semibold text-text-primary">{detail.incident.title}</h1>
+              {detail.incident.status === 'uncertain' && (
+                <p className="rounded-lg border border-accent-yellow/50 bg-bg-secondary px-3 py-2 text-sm text-text-primary" role="status">
+                  The isolated run passed the point where its commands may have started, but no result was saved. LatchOps will not run them again. Capture the incident again and approve a new review.
+                </p>
+              )}
               {steps && (
                 <ol className="flex flex-wrap gap-2" aria-label="Review progress">
                   {STEPS.map((step, index) => {

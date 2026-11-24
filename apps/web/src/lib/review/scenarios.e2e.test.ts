@@ -1,9 +1,9 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appendAudit, verifyAuditChain } from './audit';
-import { resetReviewDbForTests } from './db';
+import { resetReviewDbForTests, reviewDb } from './db';
 import { groundedResponse } from './fixture-responses';
 import { fixtureProvider } from './llm';
 import { RUNNER_ACTORS, runScenario } from './scenario-runner';
@@ -127,20 +127,136 @@ describe('security regressions', () => {
       alternativeId: 'complete_merge',
       reason: 'Keep the production contract from the evidence',
     });
+    let root = '';
     await expect(
       executeReview(RUNNER_ACTORS.requester, incidentId, {
         beforePersist: async () => {
           throw new Error('database write failed');
         },
+        observeWorkspace: (repoRoot) => {
+          root = repoRoot;
+        },
       }),
     ).rejects.toThrow(/database write failed/);
+    expect(root).not.toBe('');
+    expect(existsSync(root)).toBe(false);
     const review = await getReview(incidentId);
-    expect(review.incident.status).toBe('executing');
+    expect(review.incident.status).toBe('uncertain');
+    expect(review.attempts[0]?.commandsStarted).toBe(true);
+    expect(review.attempts[0]?.state).toBe('uncertain');
+    expect(review.executions.filter((row) => row.authorized)).toHaveLength(0);
+    expect(review.audit.some((event) => event.action === 'execution.uncertain')).toBe(true);
+    expect(review.chain.valid).toBe(true);
+    const retry = await executeReview(RUNNER_ACTORS.requester, incidentId);
+    expect(retry.authorized).toBe(false);
+    expect(retry.reasons.join(' ')).toMatch(/unknown/);
+  }, 120_000);
+
+  it('keeps an unknown outcome when the process stops after the command flag', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    let root = '';
+    await expect(
+      executeReview(RUNNER_ACTORS.requester, incidentId, {
+        afterCommandMark: async () => {
+          throw new Error('process interrupted');
+        },
+        observeWorkspace: (repoRoot) => {
+          root = repoRoot;
+        },
+      }),
+    ).rejects.toThrow(/process interrupted/);
+    expect(existsSync(root)).toBe(false);
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('uncertain');
+    expect(review.attempts.some((attempt) => attempt.commandsStarted)).toBe(true);
     expect(review.executions.filter((row) => row.authorized)).toHaveLength(0);
     const retry = await executeReview(RUNNER_ACTORS.requester, incidentId);
     expect(retry.authorized).toBe(false);
-    expect(retry.reasons.join(' ')).toMatch(/already in progress/);
+    expect(retry.reasons.join(' ')).toMatch(/unknown/);
   }, 120_000);
+
+  it('does not save an authorized run when the result audit fails', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    await expect(
+      executeReview(RUNNER_ACTORS.requester, incidentId, {
+        onAudit: (action) => {
+          if (action === 'execution.completed') throw new Error('audit write failed');
+        },
+      }),
+    ).rejects.toThrow(/audit write failed/);
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('uncertain');
+    expect(review.executions.filter((row) => row.authorized)).toHaveLength(0);
+    expect(review.audit.some((event) => event.action === 'execution.uncertain')).toBe(true);
+    expect(review.chain.valid).toBe(true);
+    const retry = await executeReview(RUNNER_ACTORS.requester, incidentId);
+    expect(retry.authorized).toBe(false);
+    expect(retry.reasons.join(' ')).toMatch(/unknown/);
+  }, 120_000);
+
+  it('reconciles a crashed attempt without rerunning commands', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    await expect(
+      executeReview(RUNNER_ACTORS.requester, incidentId, {
+        afterCommandMark: async () => {
+          throw new Error('killed before git');
+        },
+        skipUncertainPersist: true,
+      }),
+    ).rejects.toThrow(/killed before git/);
+    const midway = await getReview(incidentId);
+    expect(midway.incident.status).toBe('executing');
+    const db = await reviewDb();
+    await db.executionAttempt.updateMany({
+      where: { incidentId, state: 'running' },
+      data: { heartbeatAt: new Date(Date.now() - 20 * 60 * 1000) },
+    });
+    const retry = await executeReview(RUNNER_ACTORS.requester, incidentId);
+    expect(retry.authorized).toBe(false);
+    expect(retry.reasons.join(' ')).toMatch(/unknown/);
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('uncertain');
+    expect(review.executions.filter((row) => row.authorized)).toHaveLength(0);
+    expect(review.audit.some((event) => event.action === 'execution.uncertain')).toBe(true);
+    expect(review.chain.valid).toBe(true);
+  }, 120_000);
+
+  it('releases an abandoned reservation that never started commands', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    const db = await reviewDb();
+    await db.reviewIncident.update({ where: { id: incidentId }, data: { status: 'executing' } });
+    await db.executionAttempt.create({
+      data: {
+        id: `att_abandoned_${incidentId}`,
+        incidentId,
+        actorId: 'minji',
+        previousStatus: 'approved',
+        state: 'reserved',
+        commandsStarted: false,
+        heartbeatAt: new Date(Date.now() - 20 * 60 * 1000),
+      },
+    });
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('approved');
+    expect(review.attempts[0]?.state).toBe('blocked');
+    expect(review.attempts[0]?.commandsStarted).toBe(false);
+    expect(review.chain.valid).toBe(true);
+  }, 60_000);
 
   it('an approval can be used only once', async () => {
     const scenario = REVIEW_SCENARIOS.find((s) => s.id === 'S01')!;

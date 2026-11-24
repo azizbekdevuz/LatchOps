@@ -466,6 +466,12 @@ export function DecisionPanel({ detail, actor, onCall }: { detail: ReviewDetail;
       )}
       {detail.incident.status === 'executed' ? (
         <p className="text-[11px] text-text-muted">The approved run has completed; this approval was single-use and the review is closed.</p>
+      ) : detail.incident.status === 'uncertain' || detail.incident.status === 'executing' ? (
+        <p className="text-[11px] text-accent-yellow">
+          {detail.incident.status === 'uncertain'
+            ? 'This approval cannot be reused. The previous attempt has no saved result.'
+            : 'An isolated run is already in progress.'}
+        </p>
       ) : (
         <>
           <fieldset className="space-y-2" disabled={busy !== null}>
@@ -536,6 +542,12 @@ export function ExecutionPanel({ detail, actor, onCall }: { detail: ReviewDetail
       </p>
       {detail.incident.source !== 'scenario' ? (
         <p className="text-xs text-accent-yellow">Imported CLI snapshots are review-only: nothing is ever executed against your repository.</p>
+      ) : detail.incident.status === 'uncertain' ? (
+        <p className="text-xs text-accent-yellow">
+          Outcome unknown. Commands are not replayed from this approval. Open a new review from fresh evidence before trying again.
+        </p>
+      ) : detail.incident.status === 'executing' ? (
+        <p className="text-xs text-accent-yellow">An isolated run is in progress. This page will not start a second one.</p>
       ) : detail.incident.status === 'executed' ? null : (
         <button
           type="button"

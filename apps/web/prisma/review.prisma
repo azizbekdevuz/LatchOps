@@ -23,13 +23,14 @@ model ReviewIncident {
   title        String
   incidentType String
   requestedBy  String
-  status       String   @default("evidence_ready") // evidence_ready | explained | executing | executed
+  status       String   @default("evidence_ready") // evidence_ready | explained | approved | rejected | executing | executed | uncertain
 
   snapshots    EvidenceSnapshotRecord[]
   consents     ConsentRecord[]
   explanations ExplanationRecord[]
   decisions    DecisionRecord[]
   executions   ExecutionRecord[]
+  attempts     ExecutionAttempt[]
   audit        ReviewAuditEvent[]
 }
 
@@ -125,6 +126,31 @@ model ExecutionRecord {
   incident ReviewIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
 
   @@index([incidentId])
+}
+
+// One row per isolated-run attempt. `commandsStarted` is committed before Git
+// runs. A crash after that flag cannot be replayed: the attempt becomes
+// `uncertain` instead of returning the approval to the pool.
+model ExecutionAttempt {
+  id              String   @id
+  incidentId      String
+  decisionId      String?
+  actorId         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  heartbeatAt     DateTime
+  /// Status to restore when this attempt is abandoned before any command.
+  previousStatus  String
+  /// reserved | running | succeeded | failed | blocked | uncertain
+  state           String
+  commandsStarted Boolean  @default(false)
+  executionId     String?
+  errorMessage    String?
+
+  incident ReviewIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId])
+  @@index([state])
 }
 
 // Append-only. Each row hashes its payload together with the previous row's

@@ -113,6 +113,20 @@ sequenceDiagram
 - `git add` 전에 충돌 마커(`<<<<<<<`, `=======`, `>>>>>>>`) 검사를 하여 마커가 남아 있으면 중단하고 **FAILED**로 판정합니다(S04).
 - 판정(VERIFIED/FAILED)은 기존 `verifyRecovery` + `decideVerdict`만 내립니다. 설명 텍스트는 판정에 관여하지 않습니다.
 
+### 2.1 실행 시도의 수명
+
+격리 실행은 승인 1회를 바로 `executed`로 바꾸지 않습니다. `ExecutionAttempt` 한 행이 상태를 가집니다.
+
+| 상태 | 의미 | 같은 승인으로 다시 실행 |
+|---|---|---|
+| `reserved` | 예약을 잡았고 Git 명령 플래그는 아직 없다 | 프로세스가 죽으면 임대(15분) 뒤 이전 상태로 되돌림 |
+| `running` | `commandsStarted`를 커밋한 뒤다. 이 다음부터 Git이 돌 수 있다 | 하지 않음 |
+| `succeeded` / `failed` | 결과를 저장했다. 판정은 VERIFIED 또는 FAILED | 하지 않음 |
+| `blocked` | 명령 전에 인가가 거부되었거나, 명령 전 예약을 버렸다 | 조건이 다시 맞으면 새 시도 가능 |
+| `uncertain` | 플래그 이후 결과가 없다. 명령을 재실행하지 않는다 | 하지 않음. 새 증거와 새 승인이 필요 |
+
+`commandsStarted`는 `executeAuthorized` 호출 전에 별도 트랜잭션으로 커밋됩니다. 그 커밋과 Git 명령, 결과 행은 한 트랜잭션이 될 수 없습니다. 그래서 플래그만 있고 결과 행이 없으면 성공으로도 실패로도 단정하지 않고 `uncertain`으로 남깁니다. 화면은 그 상태를 보여주고 실행 버튼을 치웁니다. 죽은 프로세스는 다음 `getReview` 또는 `executeReview`가 임대가 지난 `running` 시도를 `uncertain`으로 바꿉니다. 그 경로는 Git을 다시 호출하지 않습니다.
+
 ## 4. 증거 스냅샷과 비밀값 처리
 
 ```mermaid
@@ -161,6 +175,7 @@ erDiagram
   ReviewIncident ||--o{ ExplanationRecord : has
   ReviewIncident ||--o{ DecisionRecord : has
   ReviewIncident ||--o{ ExecutionRecord : has
+  ReviewIncident ||--o{ ExecutionAttempt : has
   ReviewIncident ||--o{ ReviewAuditEvent : has
   ReviewIncident { string id string source string scenarioId string incidentType string requestedBy string status }
   EvidenceSnapshotRecord { string evidenceHash string planHash text evidenceJson text planJson text signalsJson text redactionJson }
@@ -168,6 +183,7 @@ erDiagram
   ExplanationRecord { string mode string model string status text outputJson text rawOutput text validationJson int promptTokens int outputTokens int latencyMs }
   DecisionRecord { string decision string selectedAlternativeId string actorId string actorRole string reason string evidenceHash string planHash datetime expiresAt }
   ExecutionRecord { string decisionId bool authorized text authJson string verdict text resultJson }
+  ExecutionAttempt { string state bool commandsStarted string previousStatus datetime heartbeatAt string errorMessage }
   ReviewAuditEvent { int seq string action text payload string prevHash string hash }
 ```
 
