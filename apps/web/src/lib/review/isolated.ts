@@ -31,7 +31,12 @@ export function createReviewWorkspace(): GitWorkspace {
     repoRoot: dir,
     async execGit(args, opts = {}) {
       const started = Date.now();
-      const result = await runGit([...args], { cwd: dir, env, timeoutMs: opts.timeoutMs ?? 20_000 });
+      const result = await runGit([...args], {
+        cwd: dir,
+        env,
+        timeoutMs: opts.timeoutMs ?? 20_000,
+        signal: opts.signal,
+      });
       const evidence = toEvidence(
         'git',
         args,
@@ -149,17 +154,47 @@ export async function executeAuthorized(input: {
   before: RepoSignalsV1;
   resolution: Record<string, string>;
   markerGuard?: boolean;
-  /** Epoch ms. Past this instant the run stops instead of issuing another Git command. */
+  /** Epoch ms. Past this instant the current Git process is killed and no further command starts. */
   deadlineMs?: number;
+  /** Returns false when this worker no longer owns the attempt. */
+  ownerStillHeld?: () => Promise<boolean>;
   /** Test seam. Invoked before each plan command that is allowed to run. */
   beforeEachCommand?: (display: string) => void;
 }): Promise<IsolatedRunResult> {
-  const { ws, plan, auth } = input;
+  const { plan, auth } = input;
+  const cancel = new AbortController();
+  const stops: Array<() => void> = [];
+  if (input.deadlineMs !== undefined) {
+    const wait = input.deadlineMs - Date.now();
+    if (wait <= 0) cancel.abort();
+    else {
+      const timer = setTimeout(() => cancel.abort(), wait);
+      timer.unref?.();
+      stops.push(() => clearTimeout(timer));
+    }
+  }
+  if (input.ownerStillHeld) {
+    const timer = setInterval(() => {
+      void input.ownerStillHeld?.()
+        .then((held) => {
+          if (!held) cancel.abort();
+        })
+        .catch(() => cancel.abort());
+    }, 250);
+    timer.unref?.();
+    stops.push(() => clearInterval(timer));
+  }
+  const ws: GitWorkspace = {
+    ...input.ws,
+    execGit: (args, opts) => {
+      if (cancel.signal.aborted) return Promise.reject(new Error('isolated execution was cancelled'));
+      return input.ws.execGit(args, { ...opts, signal: cancel.signal });
+    },
+  };
   const execution: ExecEvidence[] = [];
   const guard = { checked: [] as string[], blocked: [] as string[] };
-  if (input.deadlineMs !== undefined && Date.now() > input.deadlineMs) {
-    throw new Error('isolated execution exceeded its time bound');
-  }
+  try {
+  if (cancel.signal.aborted) throw new Error('isolated execution was cancelled');
   const remotes = (await ws.execGit(['remote', '-v'], { allowFail: true })).stdout.trim();
   const allowedDisplays = new Set(auth.commands.map((cmd) => cmd.display));
   const alternative = plan.alternatives.find((alt) => alt.id === input.alternativeId);
@@ -205,8 +240,10 @@ export async function executeAuthorized(input: {
     }
     for (const cmd of step.commands) {
       if (!allowedDisplays.has(cmd.display)) continue;
-      if (input.deadlineMs !== undefined && Date.now() > input.deadlineMs) {
-        throw new Error('isolated execution exceeded its time bound');
+      if (cancel.signal.aborted) throw new Error('isolated execution was cancelled');
+      if (input.ownerStillHeld && !(await input.ownerStillHeld())) {
+        cancel.abort();
+        throw new Error('execution ownership was lost');
       }
       input.beforeEachCommand?.(cmd.display);
       const inspect = cmd.readOnly;
@@ -234,4 +271,7 @@ export async function executeAuthorized(input: {
     markerGuard: guard,
     remotes,
   };
+  } finally {
+    for (const stop of stops) stop();
+  }
 }

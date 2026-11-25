@@ -59,6 +59,8 @@ export interface ServiceDeps {
   beforeReserve?: () => Promise<void>;
   /** Test seam. Runs immediately before each authorized plan command. */
   beforeEachCommand?: (display: string) => void;
+  /** Overrides the hard execution deadline. Production uses the 10 minute bound. */
+  executionDeadlineMs?: number;
 }
 
 function requireActor(actor: ReviewActor | null, roles: ReviewActor['role'][]): ReviewActor {
@@ -528,6 +530,7 @@ export async function executeReview(
   if (ws) deps.observeWorkspace?.(ws.repoRoot);
   let consumed = false;
   let commandsStarted = false;
+  let commandOwner: string | null = null;
   let stopHeartbeat = () => {};
   const failureText = (error: unknown) => (error instanceof Error ? error.message.slice(0, 300) : 'execution failed');
 
@@ -563,6 +566,7 @@ export async function executeReview(
     if (auth.allowed && ws && scenario && before) {
       const marked = await markCommandsStarted(incidentId, reservation.attemptId, actorId, deps.onAudit);
       commandsStarted = true;
+      commandOwner = marked.ownerToken;
       stopHeartbeat = startAttemptHeartbeat(reservation.attemptId, marked.ownerToken);
       if (deps.afterCommandMark) await deps.afterCommandMark();
       result = await executeAuthorized({
@@ -572,8 +576,12 @@ export async function executeReview(
         auth,
         before,
         resolution: scenario.repo.resolution,
-        deadlineMs: marked.commandMarkedAt.getTime() + MAX_EXECUTION_MS,
+        deadlineMs: deps.executionDeadlineMs ?? marked.commandMarkedAt.getTime() + MAX_EXECUTION_MS,
         beforeEachCommand: deps.beforeEachCommand,
+        ownerStillHeld: async () => {
+          const row = await db.executionAttempt.findUnique({ where: { id: reservation.attemptId } });
+          return row?.state === 'running' && row.ownerToken === marked.ownerToken;
+        },
       });
     }
     if (deps.beforePersist) await deps.beforePersist();
@@ -587,6 +595,7 @@ export async function executeReview(
         attemptId: reservation.attemptId,
         incidentId,
         fromStates: auth.allowed ? ['running'] : ['reserved'],
+        ownerToken: auth.allowed ? commandOwner ?? undefined : undefined,
         attemptState: terminal,
         incidentStatus: auth.allowed ? 'executed' : reservation.previousStatus,
         actorId,

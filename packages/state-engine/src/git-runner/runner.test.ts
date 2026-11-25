@@ -37,6 +37,18 @@ describe('runGit safety and error handling', () => {
     );
   });
 
+  it('kills a running git process when the caller aborts', async () => {
+    const controller = new AbortController();
+    const pending = runGit(['hash-object', '--stdin'], {
+      keepStdinOpen: true,
+      signal: controller.signal,
+      timeoutMs: 30_000,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    controller.abort();
+    await expect(pending).rejects.toBeInstanceOf(GitAbortError);
+  });
+
   it('rejects immediately when the abort signal is already aborted', async () => {
     const controller = new AbortController();
     controller.abort();

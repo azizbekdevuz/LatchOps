@@ -59,6 +59,12 @@ export async function persistTerminalAttempt(
     fromStates: Array<(typeof OPEN_STATES)[number]>;
     /** When set, the compare-and-set also requires this commandsStarted value. */
     commandsStarted?: boolean;
+    /** Fences the write to the worker that was allowed to run Git. */
+    ownerToken?: string;
+    /** Re-check that the heartbeat is still at or before this instant. */
+    heartbeatNotAfter?: Date;
+    /** Re-check that the command flag is still at or before this instant. */
+    commandMarkedNotAfter?: Date;
     attemptState: string;
     incidentStatus: string;
     actorId: string;
@@ -70,11 +76,16 @@ export async function persistTerminalAttempt(
     execution?: TerminalExecutionWrite | null;
   },
 ): Promise<'settled' | 'lost'> {
+  const stale: Array<{ heartbeatAt: { lte: Date } } | { commandMarkedAt: { lte: Date } }> = [];
+  if (input.heartbeatNotAfter) stale.push({ heartbeatAt: { lte: input.heartbeatNotAfter } });
+  if (input.commandMarkedNotAfter) stale.push({ commandMarkedAt: { lte: input.commandMarkedNotAfter } });
   const attempt = await tx.executionAttempt.updateMany({
     where: {
       id: input.attemptId,
       state: { in: input.fromStates },
       ...(input.commandsStarted !== undefined ? { commandsStarted: input.commandsStarted } : {}),
+      ...(input.ownerToken ? { ownerToken: input.ownerToken } : {}),
+      ...(stale.length === 1 ? stale[0] : stale.length > 1 ? { OR: stale } : {}),
     },
     data: {
       state: input.attemptState,
@@ -120,7 +131,16 @@ export async function renewAttemptHeartbeat(
  */
 export async function reconcileExecutionAttempts(
   db: PrismaClient,
-  opts: { now?: Date; leaseMs?: number; maxExecutionMs?: number; actorId?: string; incidentId?: string; limit?: number } = {},
+  opts: {
+    now?: Date;
+    leaseMs?: number;
+    maxExecutionMs?: number;
+    actorId?: string;
+    incidentId?: string;
+    limit?: number;
+    /** Test seam. Runs after the stale read and before the terminal compare-and-set. */
+    beforeTerminalWrite?: (attemptId: string) => Promise<void>;
+  } = {},
 ): Promise<{ released: number; uncertain: number }> {
   const now = opts.now ?? new Date();
   const leaseMs = opts.leaseMs ?? EXECUTION_LEASE_MS;
@@ -139,6 +159,9 @@ export async function reconcileExecutionAttempts(
   for (const attempt of open) {
     const action = abandonedAttemptAction(attempt, now, leaseMs, maxExecutionMs);
     if (!action) continue;
+    if (opts.beforeTerminalWrite) await opts.beforeTerminalWrite(attempt.id);
+    const heartbeatNotAfter = new Date(now.getTime() - leaseMs);
+    const commandMarkedNotAfter = new Date(now.getTime() - maxExecutionMs);
     const applied = await db.$transaction(async (tx) => {
       if (action === 'release') {
         return persistTerminalAttempt(tx, {
@@ -146,6 +169,7 @@ export async function reconcileExecutionAttempts(
           incidentId: attempt.incidentId,
           fromStates: [...OPEN_STATES],
           commandsStarted: false,
+          heartbeatNotAfter,
           attemptState: 'blocked',
           incidentStatus: attempt.previousStatus,
           actorId,
@@ -158,6 +182,8 @@ export async function reconcileExecutionAttempts(
         attemptId: attempt.id,
         incidentId: attempt.incidentId,
         fromStates: [...OPEN_STATES],
+        heartbeatNotAfter,
+        commandMarkedNotAfter,
         attemptState: 'uncertain',
         incidentStatus: 'uncertain',
         actorId,

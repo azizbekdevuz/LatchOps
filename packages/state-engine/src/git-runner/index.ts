@@ -27,8 +27,13 @@ export interface GitRunOptions {
   env?: NodeJS.ProcessEnv;
   /** Optional stdin payload (e.g. for `git hash-object --stdin`). */
   input?: string;
-  /** External cancellation. */
+  /** External cancellation. Aborts an in-flight child; it does not rely on the signal alone. */
   signal?: AbortSignal;
+  /**
+   * Leave stdin open so a command such as `git hash-object --stdin` stays running.
+   * Production callers keep the default, which closes stdin immediately.
+   */
+  keepStdinOpen?: boolean;
   /** Normalize CRLF/CR to LF in decoded stdout/stderr. Defaults to true. */
   normalizeNewlines?: boolean;
 }
@@ -200,7 +205,7 @@ export function runGit(args: string[], options: GitRunOptions = {}): Promise<Git
 
     if (options.input != null) {
       child.stdin.end(options.input);
-    } else {
+    } else if (!options.keepStdinOpen) {
       child.stdin.end();
     }
   });

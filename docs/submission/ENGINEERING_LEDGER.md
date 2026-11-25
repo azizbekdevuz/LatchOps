@@ -12,12 +12,21 @@ Execution ownership is a heartbeat, not a 15-minute timer from the start.
 - Another token cannot refresh that row.
 - Reconciliation of one review looks only at that incident. A sweep without an incident id takes at most 20 oldest open attempts and does not run Git.
 - A running attempt is abandoned only when its heartbeat is at least 45 seconds old, or when `commandMarkedAt` is at least 10 minutes old even if the heartbeat is fresh.
-- The result row is inserted only after the attempt compare-and-set changes an open state. Reconciliation and completion cannot both commit.
+- The result row is inserted only after the attempt compare-and-set changes an open state, and only for the `ownerToken` that started the commands.
+- Stale reconciliation rechecks `heartbeatAt` and the 10-minute command bound in the update itself. A heartbeat renewed after the read does not lose.
+- A passed deadline aborts the in-flight Git process through the shared runner, which sends SIGTERM and then SIGKILL. Grandchildren are not assumed to die. The attempt stays `uncertain` when the side effect cannot be proven.
 - This is at-most-once authorization. It is not exactly-once Git execution. A crash after the flag and before the first Git command is still `uncertain`.
 
 ## Not started in this change
 
 Groq and OpenRouter keys are not configured. Ollama was down on the last check. No new model evaluation was run. The checked-in sample remains 0 of 4 accepted explanations. Monaco, React Flow, Tree-sitter, PostgreSQL review migration, GitHub App access, GitHub Actions runners, and any VPS change are not in this commit. No macOS or Linux process was executed here.
+
+## Checks on 2026-11-25
+
+- `pnpm --filter @latchops/state-engine test`: 7 files, 46 passed. Includes killing a live `git hash-object --stdin` when the abort signal fires.
+- `pnpm --filter @latchops/web typecheck`: exit 0.
+- `npx vitest run --config vitest.review.config.ts src/lib/review/scenarios.e2e.test.ts`: 44 passed, exit 0, about 330s. Includes the stale-read heartbeat renewal, a mismatched owner token, and a deadline that cancels before Git commands.
+- `next build` was not run for this commit.
 
 ## Checks on 2026-11-24
 

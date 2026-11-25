@@ -324,6 +324,107 @@ describe('security regressions', () => {
     expect((await db.executionAttempt.findUnique({ where: { id: attemptId } }))?.state).toBe('running');
   }, 30_000);
 
+  it('does not close an attempt when the owner renews the heartbeat after the stale read', async () => {
+    const db = await reviewDb();
+    const incidentId = 'inc_stale_read';
+    const attemptId = 'att_stale_read';
+    await db.reviewIncident.create({
+      data: { id: incidentId, source: 'scenario', title: 'stale', incidentType: 'merge_conflict', requestedBy: 'minji', status: 'executing' },
+    });
+    await db.executionAttempt.create({
+      data: {
+        id: attemptId,
+        incidentId,
+        actorId: 'minji',
+        previousStatus: 'approved',
+        state: 'running',
+        commandsStarted: true,
+        ownerToken: 'live-owner',
+        commandMarkedAt: new Date(),
+        heartbeatAt: new Date(Date.now() - 120_000),
+      },
+    });
+    const reconciled = await reconcileExecutionAttempts(db, {
+      incidentId,
+      leaseMs: 45_000,
+      beforeTerminalWrite: async (id) => {
+        expect(id).toBe(attemptId);
+        expect(await renewAttemptHeartbeat(db, attemptId, 'live-owner')).toBe(true);
+      },
+    });
+    expect(reconciled.uncertain).toBe(0);
+    expect((await db.executionAttempt.findUnique({ where: { id: attemptId } }))?.state).toBe('running');
+    expect(await db.executionRecord.count({ where: { incidentId } })).toBe(0);
+  }, 30_000);
+
+  it('does not accept a result from a worker that lost ownership', async () => {
+    const db = await reviewDb();
+    const incidentId = 'inc_owner_fence';
+    const attemptId = 'att_owner_fence';
+    await db.reviewIncident.create({
+      data: { id: incidentId, source: 'scenario', title: 'fence', incidentType: 'merge_conflict', requestedBy: 'minji', status: 'executing' },
+    });
+    await db.executionAttempt.create({
+      data: {
+        id: attemptId,
+        incidentId,
+        actorId: 'minji',
+        previousStatus: 'approved',
+        state: 'running',
+        commandsStarted: true,
+        ownerToken: 'owner-a',
+        commandMarkedAt: new Date(),
+        heartbeatAt: new Date(),
+      },
+    });
+    const lost = await db.$transaction((tx) =>
+      persistTerminalAttempt(tx, {
+        attemptId,
+        incidentId,
+        fromStates: ['running'],
+        ownerToken: 'owner-b',
+        attemptState: 'succeeded',
+        incidentStatus: 'executed',
+        actorId: 'minji',
+        auditAction: 'execution.completed',
+        auditPayload: { attemptId },
+        executionId: 'exec_owner_fence',
+        execution: {
+          id: 'exec_owner_fence',
+          incidentId,
+          decisionId: null,
+          actorId: 'minji',
+          authorized: true,
+          authJson: '{}',
+          verdict: 'VERIFIED',
+          resultJson: null,
+        },
+      }),
+    );
+    expect(lost).toBe('lost');
+    expect((await db.executionAttempt.findUnique({ where: { id: attemptId } }))?.state).toBe('running');
+    expect(await db.executionRecord.count({ where: { incidentId } })).toBe(0);
+    expect((await db.reviewIncident.findUnique({ where: { id: incidentId } }))?.status).toBe('executing');
+  }, 30_000);
+
+  it('cancels isolated git when the execution deadline has already passed', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S01');
+    await recordDecision(RUNNER_ACTORS.approver, incidentId, {
+      decision: 'approve',
+      alternativeId: 'complete_merge',
+      reason: 'Keep the production contract from the evidence',
+    });
+    await expect(
+      executeReview(RUNNER_ACTORS.requester, incidentId, { executionDeadlineMs: Date.now() - 1_000 }),
+    ).rejects.toThrow(/cancelled/);
+    const review = await getReview(incidentId);
+    expect(review.incident.status).toBe('uncertain');
+    expect(review.executions.filter((row) => row.authorized)).toHaveLength(0);
+    const retry = await executeReview(RUNNER_ACTORS.requester, incidentId);
+    expect(retry.authorized).toBe(false);
+    expect(retry.reasons.join(' ')).toMatch(/unknown/);
+  }, 120_000);
+
   it('does not let reconciliation and completion both commit', async () => {
     const db = await reviewDb();
     for (let i = 0; i < 6; i++) {

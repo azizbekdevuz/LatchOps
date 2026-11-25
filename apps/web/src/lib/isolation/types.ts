@@ -15,6 +15,8 @@ export interface ExecOptions {
   allowFail?: boolean;
   source?: ExecEvidence['source'];
   timeoutMs?: number;
+  /** Cancels the running Git process. The runner sends SIGTERM and then SIGKILL. */
+  signal?: AbortSignal;
 }
 
 /** Local throwaway repository. Remote sandboxes are not part of this product. */
