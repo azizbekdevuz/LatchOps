@@ -21,6 +21,11 @@ out/
 .vscode/
 .idea/
 
+# Local milestone review artifacts. Agents and hooks stay tracked.
+.cursor/review-runs/
+.cursor/milestones/active.json
+.cursor/milestones/*/
+
 # OS
 .DS_Store
 Thumbs.db
