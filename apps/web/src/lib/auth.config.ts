@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from 'next-auth';
+import { canonicalAuthOrigin, configuredAuthOrigin, safeCallbackPath } from '@/lib/auth-origin';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import Kakao from 'next-auth/providers/kakao';
@@ -48,7 +49,8 @@ export const authConfig: NextAuthConfig = {
     error: '/auth/error',
   },
   callbacks: {
-    authorized({ auth, request: { nextUrl } }) {
+    authorized({ auth, request }) {
+      const { nextUrl } = request;
       const isLoggedIn = !!auth?.user;
       const pathname = nextUrl.pathname;
 
@@ -63,12 +65,20 @@ export const authConfig: NextAuthConfig = {
         return true;
       }
 
-      // All other routes require authentication
-      if (!isLoggedIn) {
-        return false;
-      }
+      if (isLoggedIn) return true;
 
-      return true;
+      let origin: string;
+      try {
+        origin = canonicalAuthOrigin({
+          hostHeader: request.headers.get('host'),
+          configuredOrigin: configuredAuthOrigin(),
+        });
+      } catch {
+        return new Response('Authentication origin is not configured', { status: 500 });
+      }
+      const signIn = new URL('/auth/signin', origin);
+      signIn.searchParams.set('callbackUrl', safeCallbackPath(`${pathname}${nextUrl.search}`));
+      return Response.redirect(signIn);
     },
     async session({ session, token }) {
       if (token.sub && session.user) {

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { signOutHere } from '@/lib/auth-signout';
 import { Home, History, LogOut, User, Menu, X, ClipboardCheck } from 'lucide-react';
 import { useState } from 'react';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -18,7 +19,7 @@ export function Header() {
   const isActive = (path: string) => pathname === path;
 
   const handleSignOut = async () => {
-    await signOut({ callbackUrl: '/' });
+    await signOutHere();
   };
 
   return (

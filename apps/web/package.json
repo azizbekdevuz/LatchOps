@@ -9,6 +9,7 @@
     "start": "next start -H 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:auth-origin": "playwright test",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:review-e2e": "vitest run --config vitest.review.config.ts src/lib/review",
     "review:setup": "prisma generate --schema prisma/review.prisma",
@@ -22,9 +23,9 @@
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.4",
+    "@latchops/recovery-engine": "workspace:*",
     "@latchops/schema": "workspace:*",
     "@latchops/state-engine": "workspace:*",
-    "@latchops/recovery-engine": "workspace:*",
     "@prisma/client": "^6.1.0",
     "@radix-ui/react-slot": "^1.2.4",
     "bcryptjs": "^2.4.3",
@@ -40,15 +41,17 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "autoprefixer": "^10.4.20",
+    "embedded-postgres": "19.0.0-beta.20",
     "postcss": "^8.4.49",
     "prisma": "^6.1.0",
-    "tsx": "^4.19.2",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

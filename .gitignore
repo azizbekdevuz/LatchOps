@@ -33,6 +33,9 @@ npm-debug.log*
 .turbo/
 .cache/
 .vercel/
+playwright-report/
+test-results/
+apps/web/e2e/.auth-pg-dir
 
 # Codetracker - thinktrace
 .codetracker/credentials.json

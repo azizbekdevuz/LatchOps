@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { signOutHere } from '@/lib/auth-signout';
 import Link from 'next/link';
 import { AlertTriangle, Link2, RefreshCw, CheckCircle, HelpCircle, XCircle, FileEdit } from 'lucide-react';
 
@@ -136,7 +137,7 @@ export default function IncidentRoomPage() {
                 {authSession?.user?.name || authSession?.user?.email}
               </span>
               <button
-                onClick={() => signOut({ callbackUrl: '/' })}
+                onClick={() => void signOutHere()}
                 className="px-3 py-1.5 text-sm rounded-md border border-border-color hover:bg-bg-tertiary"
               >
                 Sign Out
