@@ -9,7 +9,7 @@
     "start": "next start -H 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:auth-origin": "playwright test",
+    "test:auth-origin": "node e2e/run.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:review-e2e": "vitest run --config vitest.review.config.ts src/lib/review",
     "review:setup": "prisma generate --schema prisma/review.prisma",

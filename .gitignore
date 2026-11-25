@@ -35,7 +35,7 @@ npm-debug.log*
 .vercel/
 playwright-report/
 test-results/
-apps/web/e2e/.auth-pg-dir
+apps/web/e2e/.auth-pg.json
 
 # Codetracker - thinktrace
 .codetracker/credentials.json

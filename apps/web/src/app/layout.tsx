@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import { Providers } from '@/components/Providers';
+import { requireConfiguredAuthUrl } from '@/lib/auth-origin';
 import './globals.css';
 
 const inter = Inter({
@@ -21,18 +22,8 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 });
 
-function metadataBaseFromAuth(): URL | undefined {
-  const raw = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
-  if (!raw) return undefined;
-  try {
-    return new URL(raw);
-  } catch {
-    return undefined;
-  }
-}
-
 export const metadata: Metadata = {
-  metadataBase: metadataBaseFromAuth(),
+  metadataBase: requireConfiguredAuthUrl(),
   title: 'LatchOps — AI agent safety layer for Git & CI/CD resilience',
   description:
     'LatchOps detects dangerous repository states and produces deterministic recovery plans with explicit undo paths via git reflog.',

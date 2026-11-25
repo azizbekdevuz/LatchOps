@@ -1,7 +1,14 @@
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '::1']);
 
+/** Set only for local and Playwright runs. Production must leave this unset. */
+export const DYNAMIC_LOOPBACK_ENV = 'AUTH_ALLOW_DYNAMIC_LOOPBACK';
+
 export function isLoopbackHost(hostname: string): boolean {
   return LOOPBACK.has(hostname.toLowerCase().replace(/^\[|\]$/g, ''));
+}
+
+export function dynamicLoopbackEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[DYNAMIC_LOOPBACK_ENV] === 'true';
 }
 
 /** Parse a Host header. Rejects lists, spaces, and userinfo so it cannot smuggle another origin. */
@@ -38,31 +45,63 @@ export function parseHostHeader(value: string | null): { hostname: string; host:
   return { hostname, host };
 }
 
-export function configuredAuthOrigin(env: NodeJS.ProcessEnv = process.env): string | null {
-  const raw = env.AUTH_URL ?? env.NEXTAUTH_URL;
-  if (!raw) return null;
+/** Canonical public origin. Invalid or missing values throw; nothing is invented. */
+export function parseAuthUrl(raw: string | undefined): URL {
+  if (!raw) throw new Error('Set AUTH_URL to the canonical origin');
+  let url: URL;
   try {
-    return new URL(raw).origin;
+    url = new URL(raw);
+  } catch {
+    throw new Error('AUTH_URL must be an absolute URL');
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('AUTH_URL must use http or https');
+  if (url.username || url.password) throw new Error('AUTH_URL must not include credentials');
+  return url;
+}
+
+export function requireConfiguredAuthUrl(env: NodeJS.ProcessEnv = process.env): URL {
+  return parseAuthUrl(env.AUTH_URL ?? env.NEXTAUTH_URL);
+}
+
+export function configuredAuthOrigin(env: NodeJS.ProcessEnv = process.env): string | null {
+  try {
+    return requireConfiguredAuthUrl(env).origin;
   } catch {
     return null;
   }
 }
 
-/**
- * Origin used for auth redirects.
- * A loopback request keeps the host and port it arrived on, so a server on :3020
- * does not send the browser to a configured :3000.
- * Any other host is ignored. The configured AUTH_URL is the only public origin.
- */
-export function canonicalAuthOrigin(input: { hostHeader: string | null; configuredOrigin: string | null }): string {
-  const parsed = parseHostHeader(input.hostHeader);
-  if (parsed && isLoopbackHost(parsed.hostname)) return `http://${parsed.host}`;
-  if (input.configuredOrigin) return input.configuredOrigin;
-  throw new Error('AUTH_URL is required when the request host is not loopback');
+export interface AuthOriginInput {
+  hostHeader: string | null;
+  /** Accepted so callers can prove it is ignored. A proxy must not supply the auth origin. */
+  forwardedHost: string | null;
+  configuredOrigin: string | null;
+  /** Explicit local/test switch. Production leaves this false. */
+  allowDynamicLoopback: boolean;
 }
 
-/** Allow relative paths and a loopback port change. Refuse every other origin. */
-export function resolveAuthRedirect(url: string, baseUrl: string): string {
+/**
+ * Production always returns the configured origin.
+ * A loopback Host can replace the port only when dynamic loopback is explicitly enabled
+ * and the configured origin is itself loopback.
+ */
+export function canonicalAuthOrigin(input: AuthOriginInput): string {
+  if (!input.configuredOrigin) throw new Error('AUTH_URL is required');
+  if (!input.allowDynamicLoopback) return input.configuredOrigin;
+  let configuredHost: string;
+  try {
+    configuredHost = new URL(input.configuredOrigin).hostname;
+  } catch {
+    throw new Error('AUTH_URL is required');
+  }
+  if (!isLoopbackHost(configuredHost)) return input.configuredOrigin;
+  const parsed = parseHostHeader(input.hostHeader);
+  if (parsed && isLoopbackHost(parsed.hostname)) return `http://${parsed.host}`;
+  return input.configuredOrigin;
+}
+
+/** Allow relative paths. A different loopback port is allowed only in the explicit local mode. */
+export function resolveAuthRedirect(url: string, baseUrl: string, allowDynamicLoopback = false): string {
   const base = new URL(baseUrl);
   if (url.startsWith('/') && !url.startsWith('//')) return new URL(url, base).toString();
   let target: URL;
@@ -72,11 +111,55 @@ export function resolveAuthRedirect(url: string, baseUrl: string): string {
     return base.origin;
   }
   if (target.origin === base.origin) return target.toString();
-  if (isLoopbackHost(target.hostname) && isLoopbackHost(base.hostname)) return target.toString();
+  if (
+    allowDynamicLoopback &&
+    isLoopbackHost(target.hostname) &&
+    isLoopbackHost(base.hostname)
+  ) {
+    return target.toString();
+  }
   return base.origin;
 }
 
 export function safeCallbackPath(value: string | null | undefined): string {
   if (value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value;
   return '/dashboard';
+}
+
+/** OAuth redirect target derived only from the configured origin. No provider HTTP call. */
+export function oauthCallbackUrl(provider: string, authUrl: string): string {
+  if (!/^[a-z0-9-]+$/i.test(provider)) throw new Error('invalid OAuth provider id');
+  const origin = parseAuthUrl(authUrl);
+  return new URL(`/api/auth/callback/${provider}`, origin).toString();
+}
+
+/**
+ * Cookie name and Secure flag Auth.js 0.41 applies for an origin.
+ * HTTPS uses the `__Secure-` prefix. Sign-out must expire that same cookie.
+ */
+/** Expire the session cookie Auth.js would have set for this protocol, including one chunk. */
+export function expiredSessionCookies(secure: boolean): string[] {
+  const prefix = secure ? '__Secure-' : '';
+  const secureFlag = secure ? '; Secure' : '';
+  return [0, 1].map(
+    (chunk) =>
+      `${prefix}authjs.session-token${chunk === 0 ? '' : `.${chunk}`}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax${secureFlag}`,
+  );
+}
+
+export function authSessionCookie(authUrl: string): {
+  name: string;
+  secure: boolean;
+  httpOnly: true;
+  sameSite: 'lax';
+  path: '/';
+} {
+  const secure = parseAuthUrl(authUrl).protocol === 'https:';
+  return {
+    name: `${secure ? '__Secure-' : ''}authjs.session-token`,
+    secure,
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+  };
 }

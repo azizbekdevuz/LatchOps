@@ -1,51 +1,112 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalAuthOrigin, resolveAuthRedirect, safeCallbackPath } from './auth-origin';
+import {
+  authSessionCookie,
+  canonicalAuthOrigin,
+  expiredSessionCookies,
+  oauthCallbackUrl,
+  requireConfiguredAuthUrl,
+  resolveAuthRedirect,
+  safeCallbackPath,
+} from './auth-origin';
 
-describe('canonical auth origin', () => {
-  it('keeps the loopback port the request arrived on', () => {
+const publicOrigin = 'https://latchops.dev';
+
+describe('production canonical origin', () => {
+  it('ignores a forged loopback Host and X-Forwarded-Host', () => {
     expect(
       canonicalAuthOrigin({
-        hostHeader: '127.0.0.1:3020',
-        configuredOrigin: 'http://localhost:3000',
+        hostHeader: '127.0.0.1:4444',
+        forwardedHost: '127.0.0.1:4444',
+        configuredOrigin: publicOrigin,
+        allowDynamicLoopback: false,
       }),
-    ).toBe('http://127.0.0.1:3020');
+    ).toBe(publicOrigin);
+    expect(
+      canonicalAuthOrigin({
+        hostHeader: 'localhost:3020',
+        forwardedHost: 'evil.example',
+        configuredOrigin: publicOrigin,
+        allowDynamicLoopback: true,
+      }),
+    ).toBe(publicOrigin);
   });
 
-  it('does not follow a public host header', () => {
+  it('ignores a malicious public Host even in local mode', () => {
     expect(
       canonicalAuthOrigin({
         hostHeader: 'evil.example',
-        configuredOrigin: 'https://latchops.dev',
+        forwardedHost: '127.0.0.1:3020',
+        configuredOrigin: 'http://localhost:3000',
+        allowDynamicLoopback: true,
       }),
-    ).toBe('https://latchops.dev');
+    ).toBe('http://localhost:3000');
   });
 
-  it('rejects a non-loopback request when no origin is configured', () => {
-    expect(() => canonicalAuthOrigin({ hostHeader: 'evil.example', configuredOrigin: null })).toThrow(/AUTH_URL/);
-  });
-
-  it('rejects a host header that tries to smuggle another origin', () => {
+  it('uses a non-default loopback port only when that mode is enabled', () => {
     expect(
       canonicalAuthOrigin({
-        hostHeader: 'evil.example, 127.0.0.1:3020',
-        configuredOrigin: 'https://latchops.dev',
+        hostHeader: '127.0.0.1:3020',
+        forwardedHost: null,
+        configuredOrigin: 'http://localhost:3000',
+        allowDynamicLoopback: true,
       }),
-    ).toBe('https://latchops.dev');
+    ).toBe('http://127.0.0.1:3020');
+    expect(
+      canonicalAuthOrigin({
+        hostHeader: '127.0.0.1:3020',
+        forwardedHost: null,
+        configuredOrigin: 'http://localhost:3000',
+        allowDynamicLoopback: false,
+      }),
+    ).toBe('http://localhost:3000');
+  });
+
+  it('requires a valid AUTH_URL and does not invent one', () => {
+    expect(() => requireConfiguredAuthUrl({} as NodeJS.ProcessEnv)).toThrow(/AUTH_URL/);
+    expect(() => requireConfiguredAuthUrl({ AUTH_URL: '/relative', NODE_ENV: 'test' })).toThrow(/absolute/);
+    expect(() => requireConfiguredAuthUrl({ AUTH_URL: 'https://user:secret@latchops.dev', NODE_ENV: 'test' })).toThrow(/credentials/);
+    expect(requireConfiguredAuthUrl({ AUTH_URL: publicOrigin, NODE_ENV: 'test' }).origin).toBe(publicOrigin);
   });
 });
 
-describe('auth redirects', () => {
-  it('allows a different loopback port and refuses an outside origin', () => {
-    expect(resolveAuthRedirect('http://127.0.0.1:3020/dashboard', 'http://localhost:3000')).toBe(
+describe('oauth callbacks and redirects', () => {
+  it('builds Google and Kakao callbacks from the configured HTTPS origin', () => {
+    expect(oauthCallbackUrl('google', publicOrigin)).toBe('https://latchops.dev/api/auth/callback/google');
+    expect(oauthCallbackUrl('kakao', publicOrigin)).toBe('https://latchops.dev/api/auth/callback/kakao');
+    expect(() => oauthCallbackUrl('../google', publicOrigin)).toThrow(/provider/);
+  });
+
+  it('refuses a loopback callback port unless local mode is on', () => {
+    expect(resolveAuthRedirect('http://127.0.0.1:3020/', 'http://localhost:3000', false)).toBe('http://localhost:3000');
+    expect(resolveAuthRedirect('http://127.0.0.1:3020/dashboard', 'http://localhost:3000', true)).toBe(
       'http://127.0.0.1:3020/dashboard',
     );
-    expect(resolveAuthRedirect('https://evil.example/phish', 'https://latchops.dev')).toBe('https://latchops.dev');
-    expect(resolveAuthRedirect('//evil.example', 'http://localhost:3000')).toBe('http://localhost:3000');
+    expect(resolveAuthRedirect('https://evil.example/phish', publicOrigin, true)).toBe(publicOrigin);
   });
 
   it('keeps callback paths on this origin', () => {
     expect(safeCallbackPath('/history')).toBe('/history');
     expect(safeCallbackPath('https://evil.example')).toBe('/dashboard');
     expect(safeCallbackPath('//evil.example')).toBe('/dashboard');
+  });
+});
+
+describe('HTTPS session cookies', () => {
+  it('matches the Auth.js secure-cookie prefix on https and leaves it off for http', () => {
+    expect(authSessionCookie(publicOrigin)).toEqual({
+      name: '__Secure-authjs.session-token',
+      secure: true,
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+    });
+    expect(authSessionCookie('http://127.0.0.1:3021')).toMatchObject({
+      name: 'authjs.session-token',
+      secure: false,
+    });
+    expect(expiredSessionCookies(true)[0]).toContain('__Secure-authjs.session-token=;');
+    expect(expiredSessionCookies(true)[0]).toContain('Secure');
+    expect(expiredSessionCookies(false)[0]).not.toContain('__Secure-');
+    expect(expiredSessionCookies(false)[0]).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
   });
 });

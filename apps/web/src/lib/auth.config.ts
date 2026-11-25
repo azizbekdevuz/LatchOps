@@ -1,5 +1,5 @@
 import type { NextAuthConfig } from 'next-auth';
-import { canonicalAuthOrigin, configuredAuthOrigin, safeCallbackPath } from '@/lib/auth-origin';
+import { canonicalAuthOrigin, configuredAuthOrigin, dynamicLoopbackEnabled, safeCallbackPath } from '@/lib/auth-origin';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import Kakao from 'next-auth/providers/kakao';
@@ -71,7 +71,9 @@ export const authConfig: NextAuthConfig = {
       try {
         origin = canonicalAuthOrigin({
           hostHeader: request.headers.get('host'),
+          forwardedHost: request.headers.get('x-forwarded-host'),
           configuredOrigin: configuredAuthOrigin(),
+          allowDynamicLoopback: dynamicLoopbackEnabled(),
         });
       } catch {
         return new Response('Authentication origin is not configured', { status: 500 });

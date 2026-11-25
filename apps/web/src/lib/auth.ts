@@ -7,7 +7,7 @@ import type { Provider } from 'next-auth/providers';
 import bcrypt from 'bcryptjs';
 import prisma from './prisma';
 import { createAuthLog } from './db';
-import { resolveAuthRedirect } from './auth-origin';
+import { dynamicLoopbackEnabled, resolveAuthRedirect } from './auth-origin';
 
 // Build providers array dynamically with actual implementations
 const providers: Provider[] = [
@@ -116,7 +116,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return token;
     },
     async redirect({ url, baseUrl }) {
-      return resolveAuthRedirect(url, baseUrl);
+      return resolveAuthRedirect(url, baseUrl, dynamicLoopbackEnabled());
     },
     async signIn({ user }) {
       if (user.id) {
