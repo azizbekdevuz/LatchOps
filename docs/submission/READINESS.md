@@ -18,6 +18,7 @@ Status words: **verified** means a command in this checkout passed; **unverified
 | macOS and Linux CLI | Pre-existing | unsupported | No runner executed those OS images in this pass. There is no GitHub Actions workflow in the repository. |
 | Public deploy at latchops.dev on the existing VPS | Long-term | unsupported | No deploy, DNS, or VPS change was made. Trainium was not contacted. The earlier deployment guide and nginx example are deleted on `main` and were not restored. |
 | Real participant usability study | University | unsupported | No participants were interviewed. |
+| Public HTTPS auth behind a proxy | Local milestone `b858321` | incomplete | Loopback port override is tested only with `AUTH_ALLOW_DYNAMIC_LOOPBACK=true` and a loopback `AUTH_URL`. A real reverse proxy, HTTPS browser cookies, cookie chunks beyond the unit contract, and live Google/Kakao callbacks were not run. Production must leave `AUTH_ALLOW_DYNAMIC_LOOPBACK` unset. |
 
 ## Execution lifecycle that this branch does implement
 

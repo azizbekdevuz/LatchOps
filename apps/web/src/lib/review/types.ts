@@ -64,6 +64,8 @@ export type ExplanationMode = 'direct' | 'rag';
 
 export const ClaimTypeSchema = z.enum(['state', 'cause', 'risk', 'option']);
 
+export const EXPLANATION_SCHEMA_VERSION = 1 as const;
+
 export const ExplanationClaimSchema = z.object({
   id: z.string().max(8),
   text: z.string().min(1).max(400),
@@ -71,6 +73,10 @@ export const ExplanationClaimSchema = z.object({
   key: z.boolean(),
   citations: z.array(z.string().max(8)).max(6),
   confidence: z.enum(['high', 'medium', 'low']),
+  /** fact copies evidence, inference draws a consequence, unknown names a gap. Omitted on older outputs. */
+  basis: z.enum(['fact', 'inference', 'unknown']).optional(),
+  /** Evidence id plus the snapshot source of a cited assignment. Omitted on older outputs. */
+  spans: z.array(z.string().min(1).max(180)).max(4).optional(),
 });
 export type ExplanationClaim = z.infer<typeof ExplanationClaimSchema>;
 
@@ -81,6 +87,8 @@ export const ExplanationOutputSchema = z.object({
   uncertainties: z.array(z.string().min(1).max(300)).min(1).max(6),
   recommendedAlternativeId: z.string().max(40).nullable(),
   humanDecisionNeeded: z.string().min(1).max(400),
+  /** Omitted outputs are version 1. A present value must be 1. */
+  schemaVersion: z.literal(EXPLANATION_SCHEMA_VERSION).optional(),
 });
 export type ExplanationOutput = z.infer<typeof ExplanationOutputSchema>;
 
@@ -89,6 +97,7 @@ export type ClaimSupport = 'supported' | 'unsupported';
 export interface ClaimCheck {
   claimId: string;
   key: boolean;
+  basis?: ExplanationClaim['basis'];
   support: ClaimSupport;
   reasons: string[];
   missingEntities: string[];

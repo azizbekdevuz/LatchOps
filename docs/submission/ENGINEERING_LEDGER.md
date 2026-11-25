@@ -21,6 +21,12 @@ Execution ownership is a heartbeat, not a 15-minute timer from the start.
 
 `pnpm --filter @latchops/web build` exited 0. `pnpm exec next start -H 127.0.0.1 -p 3020` became ready. `/`, `/review`, and `/auth/signin` rendered. At 390px the home page did not overflow, and the mobile menu opened. Unsigned `/dashboard` and `/history` redirected to `http://localhost:3000/auth/signin`, and the browser lost the page. The server log showed no exception. Details are in `docs/qa/`. Playwright, axe, Firefox, WebKit, a signed-in session, and a browser click-through of isolated execution were not done.
 
+## S01 explanation slice on 2026-11-25
+
+Conflict and branch evidence are now pinned for retrieval. A version 1 fact sheet copies ours/theirs assignments from the captured hunk and marks the pre-merge base as unknown. Key facts that state an assignment need a span matching that evidence source. Instruction lines in repository text are not support for a value, and an output that opens by repeating such an instruction is rejected. Validation was not loosened.
+
+The S01 fixture sides match the extracted hunk for `ENVIRONMENT`, `HEALTHCHECK_PATH`, `PORT`, and `REPLICAS`. A deterministic draft of that sheet was accepted with 0 unsupported key claims. It is not a model result. Ollama did not accept a connection. Groq and OpenRouter keys are unset. An Anthropic key present in `apps/web/.env` was not sent. The checked-in qwen sample from 2026-11-22 was not rewritten and was not rerun. The repository-aware model milestone is not complete.
+
 ## Not started in this change
 
 Groq and OpenRouter keys are not configured. Ollama was down on the last check. No new model evaluation was run. The checked-in sample remains 0 of 4 accepted explanations. Monaco, React Flow, Tree-sitter, PostgreSQL review migration, GitHub App access, GitHub Actions runners, and any VPS change are not in this commit. No macOS or Linux process was executed here.

@@ -35,6 +35,13 @@ describe('selectRagContext', () => {
     expect(ctx.knowledge.length).toBeGreaterThan(0);
   });
 
+  it('keeps the checkout conflict hunk and the configuration runbook', () => {
+    const ctx = selectRagContext(evidence.items, KNOWLEDGE_BASE);
+    expect(ctx.evidence.some((item) => item.kind === 'conflict' && item.text.includes('PORT=8443'))).toBe(true);
+    expect(ctx.knowledge.map((chunk) => chunk.id)).toContain('K6');
+    expect(ctx.knowledge.map((chunk) => chunk.id)).not.toContain('K5');
+  });
+
   it('produces a smaller prompt than direct injection', () => {
     expect(buildPrompt(evidence.items, 'rag').user.length).toBeLessThan(buildPrompt(evidence.items, 'direct').user.length);
   });

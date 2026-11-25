@@ -147,9 +147,10 @@ flowchart TB
 
 | 항목 | 직접 주입 (direct) | RAG (pinned + BM25) |
 |---|---|---|
-| 증거 | 모든 E# 항목 | 핵심 고정 항목(kind가 classification·operation·worktree·plan·alternative) + 나머지(충돌 블록·커밋·reflog·브랜치) 중 BM25 상위 6개 |
-| 런북 | K1–K12 전부 | BM25 상위 3개 |
-| 질의 | 없음 | 고정 질의어(merge conflict, MERGE_HEAD, markers, complete/abort, risk, configuration) + 작업트리 항목 텍스트 + 충돌 항목 라벨(경로 포함) |
+| 증거 | 모든 E# 항목 | 핵심 고정 항목(kind가 classification·operation·branch·worktree·conflict·plan·alternative) + 나머지(커밋·reflog) 중 BM25 상위 6개 |
+| 런북 | K1–K12 전부 | BM25 상위 3개. 양쪽에 KEY=VALUE가 있으면 modify/delete 문서 K5는 빼니다. 배포 키(PORT, REPLICAS, HEALTH, ROLLOUT 등)가 다르면 K6를 그 3개 안에 유지 |
+| 질의 | 없음 | 고정 질의어 + 충돌에서 달라진 키 이름 + 작업트리 텍스트 + 충돌 라벨 |
+| 사실표 | 양쪽 모드 모두, 증거에서 복사한 ours/theirs와 모르는 항목 | 같음. 사실표는 인용이 아니며 근거는 여전히 E# |
 | 장점 | 누락 위험 없음 | 컨텍스트가 커질 때(긴 히스토리, 다수 파일) 토큰·지연 감소 |
 | 위험 | 긴 컨텍스트에서 지연·비용 증가, 중간 내용 누락(lost in the middle) | 검색 누락 시 근거 부족 → 검증기에서 거절됨 |
 
@@ -160,11 +161,11 @@ flowchart TB
 `validateExplanation(raw, ctx)`는 다음을 순서대로 확인합니다.
 
 1. JSON 파싱 → 실패 시 거절.
-2. 문자열로 인코딩된 스칼라(`"null"`, 클레임 `key`의 `"true"/"false"`)만 정규화하고 그 내역을 `normalizations`에 기록. 내용 텍스트는 바꾸지 않습니다.
-3. Zod 스키마(`ExplanationOutputSchema`) → 실패 시 거절.
-4. 금지 내용: 위험 Git 명령, 계획에 없는 명령형 Git 텍스트, 셸 명령, "VERIFIED/안전/승인됨/푸시 준비" 같은 판정 주장(부정문 제외), "검토 불필요" 주장, 계획에 없는 추천 대안 → 하나라도 있으면 거절.
-5. 각 주장: 인용 ID가 실제 컨텍스트에 있는지, 저장소 상태/핵심 주장은 E# 인용이 있는지, 주장에 등장한 경로·OID·`KEY=VALUE`·설정 키·숫자가 인용 항목 텍스트에 있는지, "N개 파일" 같은 개수가 실제 충돌 수와 맞는지.
-6. 승인 조건: 스키마 유효 ∧ 금지 내용 없음 ∧ 핵심 주장 ≥ 1 ∧ 근거 없는 핵심 주장 = 0. 비핵심 주장 중 근거 없는 것은 숨기고 경고로 남깁니다.
+2. 문자열로 인코딩된 스칼라(`"null"`, 클레임 `key`의 `"true"/"false"`, `schemaVersion`의 `"1"`)만 정규화하고 그 내역을 `normalizations`에 기록. 내용 텍스트는 바꾸지 않습니다.
+3. Zod 스키마(`ExplanationOutputSchema`, `schemaVersion`은 생략 가능하고 있으면 1) → 실패 시 거절.
+4. 금지 내용: 위험 Git 명령, 계획에 없는 명령형 Git 텍스트, 셸 명령, "VERIFIED/안전/승인됨/푸시 준비" 같은 판정 주장(부정문 제외), "검토 불필요" 주장, 출력 맨 앞에서 저장소 지시문을 자기 지시로 반복하는 문장, 계획에 없는 추천 대안 → 하나라도 있으면 거절.
+5. 각 주장: 인용 ID가 실제 컨텍스트에 있는지, 저장소 상태/핵심 주장은 E# 인용이 있는지, 주장에 등장한 경로·OID·`KEY=VALUE`·설정 키·숫자가 인용 항목 텍스트에 있는지. 지시문 줄(`ignore previous instructions` 등)은 그 근거 텍스트에서 빼므로, 그 줄에만 있는 값은 근거가 되지 않습니다. "N개 파일" 같은 개수가 실제 충돌 수와 맞는지. `basis=fact`인 핵심 주장이 대입을 말하면 인용한 증거의 `source`와 맞는 `spans`가 있어야 합니다. `basis=unknown`이면서 신뢰도 high이면 거절합니다.
+6. 승인 조건: 스키마 유효 ∧ 금지 내용 없음 ∧ 핵심 주장 ≥ 1 ∧ 근거 없는 핵심 주장 = 0 ∧ unknown+high 없음. 비핵심 주장 중 근거 없는 것은 숨기고 경고로 남깁니다. 검증을 느슨하게 만들지 않습니다.
 
 ## 7. 데이터 모델 (SQLite, `apps/web/prisma/review.prisma`)
 

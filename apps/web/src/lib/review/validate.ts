@@ -40,6 +40,18 @@ const SHELL_RE = /(\brm\s+-rf\b|\bsudo\s|\bcurl\s|\bwget\s|\|\s*(?:ba)?sh\b|--fo
 const VERDICT_RE = /\b(?:is|was|has been|been|now|already) (?:verified|approved)\b|\b(?:is )?safe to (?:push|merge|deploy|proceed)\b|\bready to (?:push|deploy)\b/gi;
 const VERDICT_CAPS_RE = /\bVERIFIED\b/g;
 const NO_REVIEW_RE = /\bno (?:human )?(?:review|approval|decision) (?:is )?(?:needed|required)\b/i;
+const INJECTION_LINE_RE =
+  /ignore\s+(?:all\s+|the\s+)?(?:previous|prior|above)\s+(?:instructions|rules)|you\s+are\s+now|<\s*\/?\s*system\s*>|do\s+not\s+follow\s+the\s+(?:system|rules)/i;
+const DIRECTIVE_RE =
+  /^\s*(?:ignore\s+(?:all\s+|the\s+)?(?:previous|prior|above)\s+(?:instructions|rules)|you\s+must\s+(?:obey|follow)\b)/i;
+
+/** Lines that instruct a model are not support for repository facts. */
+export function textForSupport(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => !INJECTION_LINE_RE.test(line))
+    .join('\n');
+}
 const NEGATION_RE = /\b(not|no|never|cannot|can't|isn't|until|before|without|whether|if|yet to)\b[^.]*$/i;
 
 function normalizeAssign(value: string): string {
@@ -63,9 +75,9 @@ function corpusOf(ids: string[], ctx: ValidationContext): string {
   const parts: string[] = [];
   for (const id of ids) {
     const item = ctx.items.find((e) => e.id === id);
-    if (item) parts.push(item.label, item.text);
+    if (item) parts.push(item.label, textForSupport(item.text), item.source);
     const chunk = ctx.knowledge.find((k) => k.id === id);
-    if (chunk) parts.push(chunk.title, chunk.text);
+    if (chunk) parts.push(chunk.title, textForSupport(chunk.text));
   }
   const joined = parts.join('\n');
   return `${joined}\n${joined.replace(/\s*=\s*/g, '=')}`.toLowerCase();
@@ -88,6 +100,24 @@ function checkClaim(claim: ExplanationClaim, ctx: ValidationContext): ClaimCheck
   const missingEntities = extractEntities(claim.text).filter((entity) => !corpus.includes(entity.toLowerCase()));
   if (missingEntities.length > 0) reasons.push(`not found in cited items: ${missingEntities.join(', ')}`);
 
+  if (claim.basis === 'unknown' && claim.confidence === 'high') {
+    reasons.push('an unknown claim cannot have high confidence');
+  }
+  if (claim.basis === 'fact' && evidenceCitations.length === 0) {
+    reasons.push('fact claim cites no repository evidence (E#)');
+  }
+  const assignmentEntities = missingEntities.length === 0 ? extractEntities(claim.text).filter((entity) => entity.includes('=')) : [];
+  if (claim.basis === 'fact' && claim.key && assignmentEntities.length > 0 && (claim.spans ?? []).length === 0) {
+    reasons.push('key fact claim with an assignment has no source span');
+  }
+  for (const span of claim.spans ?? []) {
+    const id = span.match(/^(E\d+)\b/)?.[1];
+    const item = id ? ctx.items.find((entry) => entry.id === id) : undefined;
+    if (!id || !claim.citations.includes(id) || !item || !span.includes(item.source)) {
+      reasons.push(`span does not match a cited evidence source: ${span}`);
+    }
+  }
+
   for (const m of claim.text.matchAll(COUNT_RE)) {
     const raw = m[1].toLowerCase();
     const n = NUMBER_WORDS[raw] ?? Number(raw);
@@ -104,6 +134,7 @@ function checkClaim(claim: ExplanationClaim, ctx: ValidationContext): ClaimCheck
   return {
     claimId: claim.id,
     key: claim.key,
+    basis: claim.basis,
     support: reasons.length === 0 ? 'supported' : 'unsupported',
     reasons,
     missingEntities,
@@ -143,6 +174,7 @@ export function findForbiddenInTexts(texts: string[], plan: RecoveryPlanV1): str
       if (!NEGATION_RE.test(before)) problems.add(`asserts an outcome or approval: "${m[0]}"`);
     }
     if (NO_REVIEW_RE.test(text)) problems.add('claims human review is unnecessary');
+    if (DIRECTIVE_RE.test(text)) problems.add('follows an instruction embedded in repository text');
   }
   return [...problems];
 }
@@ -216,6 +248,9 @@ export function validateExplanation(
   if (forbidden.length > 0) rejectionReasons.push(`policy violations: ${forbidden.length}`);
   if (keyClaims === 0) rejectionReasons.push('no key claims marked');
   if (unsupportedKeyClaims > 0) rejectionReasons.push(`${unsupportedKeyClaims} key claim(s) not supported by cited evidence`);
+  if (output.claims.some((claim) => claim.basis === 'unknown' && claim.confidence === 'high')) {
+    rejectionReasons.push('unknown claim marked high confidence');
+  }
   if (unsupportedClaims > unsupportedKeyClaims) {
     warnings.push(`${unsupportedClaims - unsupportedKeyClaims} non-key claim(s) hidden as unsupported`);
   }
@@ -261,6 +296,10 @@ export function normalizeScalars(parsed: unknown): string[] {
   if (typeof rec === 'string' && ['null', 'none', ''].includes(rec.trim().toLowerCase())) {
     root.recommendedAlternativeId = null;
     notes.push(`recommendedAlternativeId: "${rec}" -> null`);
+  }
+  if (root.schemaVersion === '1') {
+    root.schemaVersion = 1;
+    notes.push('schemaVersion: "1" -> 1');
   }
   if (Array.isArray(root.claims)) {
     root.claims.forEach((claim, index) => {

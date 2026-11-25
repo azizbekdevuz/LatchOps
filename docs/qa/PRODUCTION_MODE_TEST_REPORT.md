@@ -33,3 +33,5 @@ Creating S01, approving, isolated execution, explanation failure, and the uncert
 ## Defect
 
 Auth redirects use `http://localhost:3000` even when the process is bound to port 3020. A production origin that is not that exact URL will send people to the wrong host. Set `AUTH_URL` to the real origin before a public start. This pass did not change that environment value.
+
+Later local commits `0fcb6e2` and `b858321` keep a loopback sign-in on the port that received the request only when `AUTH_ALLOW_DYNAMIC_LOOPBACK=true` and the configured origin is itself loopback. Forged `Host` and `X-Forwarded-Host` values do not change the public origin. Still required before a public HTTPS deployment, and not run: a real reverse proxy, HTTPS session cookies in a browser, session-cookie chunks beyond the unit contract, and live Google or Kakao callbacks. Production must leave `AUTH_ALLOW_DYNAMIC_LOOPBACK` unset.

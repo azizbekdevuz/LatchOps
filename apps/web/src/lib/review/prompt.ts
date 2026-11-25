@@ -1,3 +1,4 @@
+import { extractFacts, renderFactSheet } from './facts';
 import { KNOWLEDGE_BASE } from './knowledge';
 import { selectRagContext } from './retrieval';
 import type { EvidenceItem, ExplanationMode, KnowledgeChunk } from './types';
@@ -12,6 +13,9 @@ export const SYSTEM_PROMPT = [
   '5. recommendedAlternativeId must be one of the alternative ids in the context, or null if the evidence does not support a recommendation.',
   '6. State what you are unsure about in uncertainties (at least one item). Mark key=true on the 2-4 claims a reviewer must know.',
   '7. Write 3-6 claims with ids C1, C2, ... Each claim is one short sentence in your own words (under 200 characters). Do not copy whole evidence items.',
+  '8. Set schemaVersion to 1. Outputs that omit it are still version 1. Set each claim basis to fact, inference, or unknown. A fact may state only values that appear in its cited E# item. An inference must not add a path or assignment. Unknown is for behavior the evidence does not show, and its confidence must be low.',
+  '9. Use the fact sheet only as an index. Cite the E# it names. The fact sheet is not itself evidence. A key fact that states KEY=VALUE must set spans to "<E#> <source>" using the source shown on that fact-sheet line.',
+  '10. If the fact sheet says a value is unknown or that captured values contradict each other, say so. Do not pick a value to fill the gap.',
   'Return JSON only, matching the schema.',
 ].join('\n');
 
@@ -33,6 +37,8 @@ export const OUTPUT_JSON_SCHEMA = {
           key: { type: 'boolean' },
           citations: { type: 'array', minItems: 1, maxItems: 6, items: { type: 'string', maxLength: 8 } },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+          basis: { type: 'string', enum: ['fact', 'inference', 'unknown'] },
+          spans: { type: 'array', maxItems: 4, items: { type: 'string', maxLength: 180 } },
         },
         required: ['id', 'text', 'type', 'key', 'citations', 'confidence'],
       },
@@ -40,6 +46,7 @@ export const OUTPUT_JSON_SCHEMA = {
     uncertainties: { type: 'array', minItems: 1, maxItems: 4, items: { type: 'string', maxLength: 300 } },
     recommendedAlternativeId: { type: ['string', 'null'] },
     humanDecisionNeeded: { type: 'string', maxLength: 400 },
+    schemaVersion: { type: 'integer', const: 1 },
   },
   required: ['summary', 'claims', 'uncertainties', 'recommendedAlternativeId', 'humanDecisionNeeded'],
 } as const;
@@ -77,7 +84,8 @@ export function buildPrompt(items: EvidenceItem[], mode: ExplanationMode): Built
     retrievalQuery = ctx.query;
   }
   const user = [
-    'Explain this merge-conflict incident for the reviewer.',
+    'Explain this merge-conflict incident for the reviewer. Name the competing assignments and what choosing either side would keep or drop. Do not decide the verdict.',
+    `<fact_sheet>\n${renderFactSheet(extractFacts(items))}\n</fact_sheet>`,
     render(evidence, knowledge),
     'Return the JSON object now.',
   ].join('\n\n');

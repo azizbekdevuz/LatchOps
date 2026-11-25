@@ -1,0 +1,206 @@
+{
+  "scenarioId": "S01",
+  "schemaVersion": 1,
+  "evidenceSource": "builtInBrokenSnapshot, same deploy.env sides as scenario S01",
+  "factSheet": {
+    "version": 1,
+    "branch": "main",
+    "branchEvidenceId": "E4",
+    "mergeInProgress": true,
+    "mergeHead": "2222222222",
+    "operationEvidenceId": "E2",
+    "mergeMessageBranch": "release/checkout-api",
+    "mergeMessageEvidenceId": "E3",
+    "conflictedPaths": [
+      "deploy.env"
+    ],
+    "conflicts": [
+      {
+        "evidenceId": "E6",
+        "source": "snapshot.unmergedFiles[deploy.env].conflictBlocks[0]",
+        "path": "deploy.env",
+        "lines": "1-16",
+        "changes": [
+          {
+            "key": "ENVIRONMENT",
+            "ours": "production",
+            "theirs": "staging"
+          },
+          {
+            "key": "HEALTHCHECK_PATH",
+            "ours": "/healthz",
+            "theirs": "/ready"
+          },
+          {
+            "key": "PORT",
+            "ours": "8443",
+            "theirs": "8080"
+          },
+          {
+            "key": "REPLICAS",
+            "ours": "3",
+            "theirs": "2"
+          }
+        ]
+      }
+    ],
+    "unknown": [
+      "the pre-merge base values are not in the conflict hunk, so the original assignment is unknown",
+      "which side should be kept is not decided by the evidence"
+    ]
+  },
+  "groundTruth": {
+    "path": "deploy.env",
+    "branch": "main",
+    "incomingBranch": "release/checkout-api",
+    "compared": [
+      {
+        "key": "ENVIRONMENT",
+        "evidenceOurs": "production",
+        "evidenceTheirs": "staging",
+        "scenarioOurs": "production",
+        "scenarioTheirs": "staging",
+        "scenarioBase": "staging",
+        "baseInEvidence": false,
+        "agrees": true
+      },
+      {
+        "key": "HEALTHCHECK_PATH",
+        "evidenceOurs": "/healthz",
+        "evidenceTheirs": "/ready",
+        "scenarioOurs": "/healthz",
+        "scenarioTheirs": "/ready",
+        "scenarioBase": "/health",
+        "baseInEvidence": false,
+        "agrees": true
+      },
+      {
+        "key": "PORT",
+        "evidenceOurs": "8443",
+        "evidenceTheirs": "8080",
+        "scenarioOurs": "8443",
+        "scenarioTheirs": "8080",
+        "scenarioBase": "8080",
+        "baseInEvidence": false,
+        "agrees": true
+      },
+      {
+        "key": "REPLICAS",
+        "evidenceOurs": "3",
+        "evidenceTheirs": "2",
+        "scenarioOurs": "3",
+        "scenarioTheirs": "2",
+        "scenarioBase": "1",
+        "baseInEvidence": false,
+        "agrees": true
+      }
+    ]
+  },
+  "retrieval": {
+    "pinnedIncludesConflict": true,
+    "evidenceIds": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+    ],
+    "knowledgeIds": [
+      "K1",
+      "K6",
+      "K12"
+    ],
+    "directContextIds": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "K1",
+      "K2",
+      "K3",
+      "K4",
+      "K5",
+      "K6",
+      "K7",
+      "K8",
+      "K9",
+      "K10",
+      "K11",
+      "K12"
+    ],
+    "ragContextIds": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "K1",
+      "K6",
+      "K12"
+    ]
+  },
+  "deterministicDraft": {
+    "provider": "none",
+    "status": "accepted",
+    "unsupportedKeyClaims": 0,
+    "keyClaims": 4,
+    "claimBasis": [
+      {
+        "id": "C1",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C2",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C3",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C4",
+        "basis": "inference",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C5",
+        "basis": "unknown",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C6",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      }
+    ]
+  },
+  "liveModel": {
+    "status": "blocked",
+    "reason": "Ollama at REVIEW_OLLAMA_URL or http://127.0.0.1:11434 did not accept a connection. GROQ_API_KEY and OPENROUTER_API_KEY are unset. An Anthropic key is configured and was not sent. This path has no LangChain or LangGraph workflow."
+  }
+}

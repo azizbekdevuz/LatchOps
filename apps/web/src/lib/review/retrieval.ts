@@ -1,3 +1,4 @@
+import { changedKeyNames, extractFacts } from './facts';
 import type { EvidenceItem, KnowledgeChunk } from './types';
 
 export interface RetrievalDoc {
@@ -56,7 +57,7 @@ export function bm25(docs: RetrievalDoc[], query: string, k: number): RetrievalH
 }
 
 /** Evidence kinds always included in RAG mode: the facts a reviewer cannot do without. */
-export const PINNED_KINDS = new Set(['classification', 'operation', 'worktree', 'plan', 'alternative']);
+export const PINNED_KINDS = new Set(['classification', 'operation', 'branch', 'worktree', 'conflict', 'plan', 'alternative']);
 
 export interface RagContext {
   evidence: EvidenceItem[];
@@ -67,13 +68,17 @@ export interface RagContext {
 export const RAG_EVIDENCE_K = 6;
 export const RAG_KNOWLEDGE_K = 3;
 
+const DEPLOY_KEY = /PORT|REPLICAS|HEALTH|ROLLOUT|ENVIRONMENT|SURGE|UNAVAILABLE/;
+
 export function buildRagQuery(items: EvidenceItem[]): string {
+  const sheet = extractFacts(items);
+  const keyTerms = changedKeyNames(sheet).flatMap((key) => [key, key.toLowerCase().replace(/_/g, ' ')]);
   const worktree = items.find((item) => item.kind === 'worktree')?.text ?? '';
   const conflictPaths = items
     .filter((item) => item.kind === 'conflict')
     .map((item) => item.label)
     .join(' ');
-  return `merge conflict MERGE_HEAD unmerged conflict markers complete abort risk deployment configuration ${worktree} ${conflictPaths}`;
+  return `merge conflict MERGE_HEAD unmerged conflict markers complete abort risk deployment configuration ${keyTerms.join(' ')} ${worktree} ${conflictPaths}`;
 }
 
 /**
@@ -90,16 +95,23 @@ export function selectRagContext(items: EvidenceItem[], knowledge: KnowledgeChun
     RAG_EVIDENCE_K,
   );
   const chosen = new Set([...pinned.map((item) => item.id), ...evidenceHits.map((hit) => hit.id)]);
-  const knowledgeHits = new Set(
-    bm25(
-      knowledge.map((chunk) => ({ id: chunk.id, text: `${chunk.title} ${chunk.text}` })),
-      query,
-      RAG_KNOWLEDGE_K,
-    ).map((hit) => hit.id),
-  );
+  const sheet = extractFacts(items);
+  const textualHunk = sheet.conflicts.some((conflict) => conflict.changes.length > 0);
+  let knowledgeHits = bm25(
+    knowledge.map((chunk) => ({ id: chunk.id, text: `${chunk.title} ${chunk.text}` })),
+    query,
+    textualHunk ? RAG_KNOWLEDGE_K + 2 : RAG_KNOWLEDGE_K,
+  ).map((hit) => hit.id);
+  if (textualHunk) knowledgeHits = knowledgeHits.filter((id) => id !== 'K5');
+  const deployKeys = changedKeyNames(sheet).some((key) => DEPLOY_KEY.test(key));
+  if (deployKeys && knowledge.some((chunk) => chunk.id === 'K6') && !knowledgeHits.includes('K6')) {
+    knowledgeHits = ['K6', ...knowledgeHits];
+  }
+  knowledgeHits = knowledgeHits.slice(0, RAG_KNOWLEDGE_K);
+  const knowledgeIds = new Set(knowledgeHits);
   return {
     evidence: items.filter((item) => chosen.has(item.id)),
-    knowledge: knowledge.filter((chunk) => knowledgeHits.has(chunk.id)),
+    knowledge: knowledge.filter((chunk) => knowledgeIds.has(chunk.id)),
     query,
   };
 }
