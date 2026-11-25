@@ -17,6 +17,10 @@ Execution ownership is a heartbeat, not a 15-minute timer from the start.
 - A passed deadline aborts the in-flight Git process through the shared runner, which sends SIGTERM and then SIGKILL. Grandchildren are not assumed to die. The attempt stays `uncertain` when the side effect cannot be proven.
 - This is at-most-once authorization. It is not exactly-once Git execution. A crash after the flag and before the first Git command is still `uncertain`.
 
+## Production browser pass on 2026-11-25
+
+`pnpm --filter @latchops/web build` exited 0. `pnpm exec next start -H 127.0.0.1 -p 3020` became ready. `/`, `/review`, and `/auth/signin` rendered. At 390px the home page did not overflow, and the mobile menu opened. Unsigned `/dashboard` and `/history` redirected to `http://localhost:3000/auth/signin`, and the browser lost the page. The server log showed no exception. Details are in `docs/qa/`. Playwright, axe, Firefox, WebKit, a signed-in session, and a browser click-through of isolated execution were not done.
+
 ## Not started in this change
 
 Groq and OpenRouter keys are not configured. Ollama was down on the last check. No new model evaluation was run. The checked-in sample remains 0 of 4 accepted explanations. Monaco, React Flow, Tree-sitter, PostgreSQL review migration, GitHub App access, GitHub Actions runners, and any VPS change are not in this commit. No macOS or Linux process was executed here.
