@@ -155,7 +155,38 @@ export function renderFactSheet(sheet: FactSheet): string {
   return lines.join('\n');
 }
 
-/** Keys whose two sides differ. Used to point retrieval at the runbook section that discusses those settings. */
+/** Keys whose two sides differ. */
 export function changedKeyNames(sheet: FactSheet): string[] {
   return [...new Set(sheet.conflicts.flatMap((conflict) => conflict.changes.map((change) => change.key)))].sort();
+}
+
+/** Evidence ids named by the sheet. A prompt may include a sheet only for ids it actually retrieved. */
+export function factSheetEvidenceIds(sheet: FactSheet): string[] {
+  const ids = [sheet.branchEvidenceId, sheet.operationEvidenceId, sheet.mergeMessageEvidenceId, ...sheet.conflicts.map((conflict) => conflict.evidenceId)];
+  return [...new Set(ids.filter((id): id is string => Boolean(id)))];
+}
+
+export interface ConflictSides {
+  evidenceId: string;
+  source: string;
+  path: string;
+  ours: Map<string, string>;
+  theirs: Map<string, string>;
+}
+
+/** Every KEY=VALUE on each side, including keys whose values match. */
+export function conflictSides(items: EvidenceItem[]): ConflictSides[] {
+  const sides: ConflictSides[] = [];
+  for (const item of items.filter((entry) => entry.kind === 'conflict')) {
+    const parsed = parseConflict(item.text);
+    if (!parsed.path || !parsed.ours || !parsed.theirs) continue;
+    sides.push({
+      evidenceId: item.id,
+      source: item.source,
+      path: parsed.path,
+      ours: parseAssignments(parsed.ours),
+      theirs: parseAssignments(parsed.theirs),
+    });
+  }
+  return sides;
 }

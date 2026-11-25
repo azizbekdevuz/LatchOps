@@ -78,12 +78,17 @@ describe('draftExplanation', () => {
 
 describe('S01 evidence record', () => {
   it('matches the fixture sides and does not call a model', () => {
-    const record = buildS01EvidenceRecord({ status: 'blocked', reason: 'probe not run in this test' });
+    const record = buildS01EvidenceRecord({ status: 'blocked', countsAsModelEvaluation: false, reason: 'probe not run in this test' });
     expect(record.groundTruth.compared.every((row) => row.agrees)).toBe(true);
     expect(record.groundTruth.compared.every((row) => row.baseInEvidence === false)).toBe(true);
     expect(record.retrieval.pinnedIncludesConflict).toBe(true);
     expect(record.retrieval.knowledgeIds).toContain('K6');
     expect(record.deterministicDraft.status).toBe('accepted');
     expect(record.liveModel.status).toBe('blocked');
+    expect(record.liveModel.countsAsModelEvaluation).toBe(false);
+    expect(record.deterministicDraft.countsAsModelEvaluation).toBe(false);
+    expect(record.retrieval.directFactsOutsideContext).toEqual([]);
+    expect(record.retrieval.ragFactsOutsideContext).toEqual([]);
+    expect(record.retrieval.crowding.unpinnedRetrievesRelevant).toBe(false);
   });
 });

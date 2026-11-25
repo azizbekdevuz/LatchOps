@@ -111,7 +111,7 @@
       "E10"
     ],
     "knowledgeIds": [
-      "K1",
+      "K5",
       "K6",
       "K12"
     ],
@@ -150,13 +150,24 @@
       "E8",
       "E9",
       "E10",
-      "K1",
+      "K5",
       "K6",
       "K12"
-    ]
+    ],
+    "directFactsOutsideContext": [],
+    "ragFactsOutsideContext": [],
+    "crowding": {
+      "relevantId": "E900",
+      "assignment": "PORT=7171",
+      "distractors": 24,
+      "k": 6,
+      "pinnedRetrievesRelevant": true,
+      "unpinnedRetrievesRelevant": false
+    }
   },
   "deterministicDraft": {
     "provider": "none",
+    "countsAsModelEvaluation": false,
     "status": "accepted",
     "unsupportedKeyClaims": 0,
     "keyClaims": 4,
@@ -201,6 +212,7 @@
   },
   "liveModel": {
     "status": "blocked",
+    "countsAsModelEvaluation": false,
     "reason": "Ollama at REVIEW_OLLAMA_URL or http://127.0.0.1:11434 did not accept a connection. GROQ_API_KEY and OPENROUTER_API_KEY are unset. An Anthropic key is configured and was not sent. This path has no LangChain or LangGraph workflow."
   }
 }

@@ -1,0 +1,108 @@
+import type { RecoveryPlanV1, RepoSignalsV1 } from '@latchops/schema';
+import { EXPLANATION_SAMPLING, type LlmProvider } from './llm';
+import { buildPrompt } from './prompt';
+import { EXPLANATION_SCHEMA_VERSION, type EvidenceItem, type ExplanationMode, type KnowledgeChunk } from './types';
+import { validateExplanation } from './validate';
+
+export interface ModeCallRecord {
+  mode: ExplanationMode;
+  provider: string;
+  model: string;
+  /** Fixture and draft outputs stay false. Only a live provider call can be true. */
+  countsAsModelEvaluation: boolean;
+  schemaVersion: number;
+  settings: { temperature: number; seed: number; maxOutputTokens: number };
+  evidenceIds: string[];
+  factEvidenceIds: string[];
+  leakedFactIds: string[];
+  promptChars: number;
+  rawOutput: string | null;
+  validatedOutput: unknown;
+  validationStatus: 'accepted' | 'rejected' | 'error';
+  rejectionReasons: string[];
+  unsupportedKeyClaims: number;
+  keyClaims: number;
+  latencyMs: number | null;
+  promptTokens: number | null;
+  outputTokens: number | null;
+  error: string | null;
+}
+
+export function countsAsModelEvaluation(providerId: string): boolean {
+  return providerId !== 'fixture' && providerId !== 'none';
+}
+
+/**
+ * Direct and RAG use the same provider, sampling settings, and validator.
+ * A thrown provider call is stored on that mode and does not invent a score.
+ */
+export async function compareExplanationModes(input: {
+  items: EvidenceItem[];
+  knowledge: KnowledgeChunk[];
+  plan: RecoveryPlanV1;
+  signals: RepoSignalsV1;
+  provider: LlmProvider;
+}): Promise<ModeCallRecord[]> {
+  const countable = countsAsModelEvaluation(input.provider.id);
+  const calls: ModeCallRecord[] = [];
+  for (const mode of ['direct', 'rag'] as const) {
+    const prompt = buildPrompt(input.items, mode);
+    const leakedFactIds = prompt.factEvidenceIds.filter((id) => !prompt.contextIds.includes(id));
+    try {
+      const result = await input.provider.complete(prompt);
+      const { report, output } = validateExplanation(result.raw, {
+        prompt,
+        items: input.items,
+        knowledge: input.knowledge,
+        plan: input.plan,
+        signals: input.signals,
+      });
+      calls.push({
+        mode,
+        provider: result.provider,
+        model: result.model,
+        countsAsModelEvaluation: countable,
+        schemaVersion: EXPLANATION_SCHEMA_VERSION,
+        settings: { ...EXPLANATION_SAMPLING },
+        evidenceIds: prompt.evidenceIds,
+        factEvidenceIds: prompt.factEvidenceIds,
+        leakedFactIds,
+        promptChars: prompt.user.length,
+        rawOutput: result.raw,
+        validatedOutput: output,
+        validationStatus: report.status,
+        rejectionReasons: report.rejectionReasons,
+        unsupportedKeyClaims: report.unsupportedKeyClaims,
+        keyClaims: report.keyClaims,
+        latencyMs: result.latencyMs,
+        promptTokens: result.promptTokens,
+        outputTokens: result.outputTokens,
+        error: null,
+      });
+    } catch (error) {
+      calls.push({
+        mode,
+        provider: input.provider.id,
+        model: input.provider.model,
+        countsAsModelEvaluation: false,
+        schemaVersion: EXPLANATION_SCHEMA_VERSION,
+        settings: { ...EXPLANATION_SAMPLING },
+        evidenceIds: prompt.evidenceIds,
+        factEvidenceIds: prompt.factEvidenceIds,
+        leakedFactIds,
+        promptChars: prompt.user.length,
+        rawOutput: null,
+        validatedOutput: null,
+        validationStatus: 'error',
+        rejectionReasons: [],
+        unsupportedKeyClaims: 0,
+        keyClaims: 0,
+        latencyMs: null,
+        promptTokens: null,
+        outputTokens: null,
+        error: error instanceof Error ? error.message.slice(0, 200) : 'provider call failed',
+      });
+    }
+  }
+  return calls;
+}

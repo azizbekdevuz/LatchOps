@@ -27,6 +27,8 @@ Conflict and branch evidence are now pinned for retrieval. A version 1 fact shee
 
 The S01 fixture sides match the extracted hunk for `ENVIRONMENT`, `HEALTHCHECK_PATH`, `PORT`, and `REPLICAS`. A deterministic draft of that sheet was accepted with 0 unsupported key claims. It is not a model result. Ollama did not accept a connection. Groq and OpenRouter keys are unset. An Anthropic key present in `apps/web/.env` was not sent. The checked-in qwen sample from 2026-11-22 was not rewritten and was not rerun. The repository-aware model milestone is not complete.
 
+The fact sheet in each prompt is limited to evidence that mode included. Assignment claims are checked against the cited hunk's ours and theirs values, so a reversed side, a wrong path, or a span that only contains the right tokens is rejected. Direct and RAG share one provider, temperature 0, seed 7, and a 1200-token output cap. A 24-document crowding probe keeps `PORT=7171` only when conflict hunks are pinned; BM25 alone does not retrieve it. The live call on 2026-11-25 stayed blocked: Ollama did not accept a connection, and no Groq or OpenRouter client is configured. The fixture acceptance is not an LLM score.
+
 ## Not started in this change
 
 Groq and OpenRouter keys are not configured. Ollama was down on the last check. No new model evaluation was run. The checked-in sample remains 0 of 4 accepted explanations. Monaco, React Flow, Tree-sitter, PostgreSQL review migration, GitHub App access, GitHub Actions runners, and any VPS change are not in this commit. No macOS or Linux process was executed here.

@@ -5,7 +5,7 @@ import { builtInBrokenSnapshot } from '@/lib/isolation/demo-scenario';
 import { buildEvidence } from './evidence';
 import { KNOWLEDGE_BASE } from './knowledge';
 import { buildPrompt } from './prompt';
-import { bm25, PINNED_KINDS, selectRagContext } from './retrieval';
+import { bm25, crowdOutRelevantHunk, PINNED_KINDS, selectRagContext } from './retrieval';
 
 const snapshot = builtInBrokenSnapshot();
 const signals = computeRepoSignals(snapshot);
@@ -35,11 +35,19 @@ describe('selectRagContext', () => {
     expect(ctx.knowledge.length).toBeGreaterThan(0);
   });
 
-  it('keeps the checkout conflict hunk and the configuration runbook', () => {
+  it('keeps the checkout conflict hunk by the pin, and the fact sheet names only retrieved evidence', () => {
     const ctx = selectRagContext(evidence.items, KNOWLEDGE_BASE);
+    const prompt = buildPrompt(evidence.items, 'rag');
     expect(ctx.evidence.some((item) => item.kind === 'conflict' && item.text.includes('PORT=8443'))).toBe(true);
-    expect(ctx.knowledge.map((chunk) => chunk.id)).toContain('K6');
-    expect(ctx.knowledge.map((chunk) => chunk.id)).not.toContain('K5');
+    expect(prompt.factEvidenceIds.every((id) => prompt.contextIds.includes(id))).toBe(true);
+    expect(buildPrompt(evidence.items, 'direct').factEvidenceIds.every((id) => buildPrompt(evidence.items, 'direct').contextIds.includes(id))).toBe(true);
+  });
+
+  it('lets irrelevant documents crowd a relevant hunk out of unpinned BM25', () => {
+    const probe = crowdOutRelevantHunk();
+    expect(probe.distractors).toBeGreaterThan(probe.k);
+    expect(probe.pinnedRetrievesRelevant).toBe(true);
+    expect(probe.unpinnedRetrievesRelevant).toBe(false);
   });
 
   it('produces a smaller prompt than direct injection', () => {

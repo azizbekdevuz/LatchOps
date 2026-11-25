@@ -1,30 +1,25 @@
 import { generateRecoveryPlan } from '@latchops/recovery-engine';
 import { computeRepoSignals } from '@latchops/state-engine';
 import { MERGE_CONFLICT_DEMO, builtInBrokenSnapshot } from '@/lib/isolation/demo-scenario';
+import type { ModeCallRecord } from './compare-modes';
 import { draftExplanation } from './draft';
 import { extractFacts, parseAssignments, type FactSheet } from './facts';
 import { KNOWLEDGE_BASE } from './knowledge';
 import { buildPrompt } from './prompt';
 import { buildEvidence } from './evidence';
-import { selectRagContext } from './retrieval';
+import { crowdOutRelevantHunk, selectRagContext } from './retrieval';
 import { validateExplanation } from './validate';
 import { EXPLANATION_SCHEMA_VERSION } from './types';
 
 export interface LiveModelRecord {
   status: 'blocked' | 'evaluated';
+  /** True only when both modes were answered by a live provider. A blocked record and a fixture are false. */
+  countsAsModelEvaluation: boolean;
   reason?: string;
   provider?: string;
   model?: string;
-  mode?: 'direct' | 'rag';
-  schemaVersion?: number;
-  evidenceIds?: string[];
-  validationStatus?: 'accepted' | 'rejected';
-  rejectionReasons?: string[];
-  unsupportedKeyClaims?: number;
-  keyClaims?: number;
-  latencyMs?: number | null;
-  promptTokens?: number | null;
-  outputTokens?: number | null;
+  settings?: ModeCallRecord['settings'];
+  calls?: ModeCallRecord[];
 }
 
 function sideMap(text: string): Record<string, string> {
@@ -83,9 +78,13 @@ export function buildS01EvidenceRecord(live: LiveModelRecord) {
       knowledgeIds: rag.knowledge.map((chunk) => chunk.id),
       directContextIds: direct.contextIds,
       ragContextIds: ragPrompt.contextIds,
+      directFactsOutsideContext: direct.factEvidenceIds.filter((id) => !direct.contextIds.includes(id)),
+      ragFactsOutsideContext: ragPrompt.factEvidenceIds.filter((id) => !ragPrompt.contextIds.includes(id)),
+      crowding: crowdOutRelevantHunk(),
     },
     deterministicDraft: {
       provider: 'none',
+      countsAsModelEvaluation: false,
       status: drafted.report.status,
       unsupportedKeyClaims: drafted.report.unsupportedKeyClaims,
       keyClaims: drafted.report.keyClaims,
@@ -108,16 +107,17 @@ export function renderS01RecordMarkdown(record: ReturnType<typeof buildS01Eviden
     )
     .join('\n');
   const live = record.liveModel;
+  const callLines = (live.calls ?? []).flatMap((call) => [
+    `- ${call.mode}: validation=${call.validationStatus}; unsupported key claims=${call.unsupportedKeyClaims}/${call.keyClaims}; latencyMs=${call.latencyMs ?? 'n/a'}; promptTokens=${call.promptTokens ?? 'n/a'}; outputTokens=${call.outputTokens ?? 'n/a'}; error=${call.error ?? 'none'}; countsAsModelEvaluation=${call.countsAsModelEvaluation}.`,
+    `  rejection: ${call.rejectionReasons.join('; ') || 'none'}.`,
+  ]);
   const liveLines =
     live.status === 'blocked'
-      ? [`Live model: blocked. ${live.reason ?? 'No authorized provider call was made.'}`, 'This file is not a model score.']
+      ? [`LLM accuracy: blocked. ${live.reason ?? 'No authorized provider call was made.'}`, 'This is not a model score.']
       : [
-          `Live model: evaluated.`,
-          `Provider: ${live.provider}. Model: ${live.model}. Mode: ${live.mode}.`,
-          `Schema version: ${live.schemaVersion}. Evidence ids: ${(live.evidenceIds ?? []).join(', ')}.`,
-          `Validation: ${live.validationStatus}. Unsupported key claims: ${live.unsupportedKeyClaims}/${live.keyClaims}.`,
-          `Latency ms: ${live.latencyMs ?? 'n/a'}. Prompt tokens: ${live.promptTokens ?? 'n/a'}. Output tokens: ${live.outputTokens ?? 'n/a'}.`,
-          `Rejection reasons: ${(live.rejectionReasons ?? []).join('; ') || 'none'}.`,
+          `LLM accuracy: evaluated. countsAsModelEvaluation=${live.countsAsModelEvaluation}.`,
+          `Provider: ${live.provider}. Model: ${live.model}. Settings: temperature ${live.settings?.temperature}, seed ${live.settings?.seed}, maxOutputTokens ${live.settings?.maxOutputTokens}.`,
+          ...callLines,
         ];
   return [
     '# S01 evidence record (generated)',
@@ -132,8 +132,10 @@ export function renderS01RecordMarkdown(record: ReturnType<typeof buildS01Eviden
     `Conflict evidence: ${record.factSheet.conflicts.map((conflict) => `${conflict.evidenceId} ${conflict.source}`).join('; ') || 'none'}.`,
     `Unknown: ${record.factSheet.unknown.join(' | ')}`,
     '',
-    `RAG pinned the conflict hunk: ${record.retrieval.pinnedIncludesConflict}. RAG evidence: ${record.retrieval.evidenceIds.join(', ')}. RAG runbook: ${record.retrieval.knowledgeIds.join(', ')}.`,
-    `Deterministic draft (not a model): ${record.deterministicDraft.status}. Unsupported key claims: ${record.deterministicDraft.unsupportedKeyClaims}/${record.deterministicDraft.keyClaims}.`,
+    `Retrieval: pinned conflict included=${record.retrieval.pinnedIncludesConflict}. RAG evidence: ${record.retrieval.evidenceIds.join(', ')}. RAG runbook: ${record.retrieval.knowledgeIds.join(', ')}.`,
+    `Fact-sheet evidence outside that mode's context: direct ${record.retrieval.directFactsOutsideContext.length}, RAG ${record.retrieval.ragFactsOutsideContext.length}.`,
+    `Crowding probe: ${record.retrieval.crowding.distractors} irrelevant documents, top ${record.retrieval.crowding.k}. Pinned retrieval of ${record.retrieval.crowding.assignment}: ${record.retrieval.crowding.pinnedRetrievesRelevant}. BM25-only retrieval: ${record.retrieval.crowding.unpinnedRetrievesRelevant}.`,
+    `Deterministic grounding fixture: ${record.deterministicDraft.status}. Unsupported key claims: ${record.deterministicDraft.unsupportedKeyClaims}/${record.deterministicDraft.keyClaims}. countsAsModelEvaluation=${record.deterministicDraft.countsAsModelEvaluation}.`,
     '',
     ...liveLines,
     '',

@@ -18,8 +18,10 @@ export interface LlmProvider {
 }
 
 const DEFAULT_TIMEOUT_MS = 600_000;
-/** Caps runaway generations; a valid explanation is far below this. */
-const MAX_OUTPUT_TOKENS = 1200;
+/** Caps runaway generations; a valid explanation is far below this. Direct and RAG share this budget. */
+export const MAX_OUTPUT_TOKENS = 1200;
+/** Identical settings for every explanation call. The fixture provider does not sample; a live provider must. */
+export const EXPLANATION_SAMPLING = { temperature: 0, seed: 7, maxOutputTokens: MAX_OUTPUT_TOKENS } as const;
 
 export function ollamaProvider(opts: { baseUrl?: string; model?: string; timeoutMs?: number } = {}): LlmProvider {
   const baseUrl = (opts.baseUrl ?? process.env.REVIEW_OLLAMA_URL ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
@@ -59,7 +61,12 @@ export async function ollamaChat(input: {
         // Streaming keeps headers flowing; a blocking call on CPU can exceed undici's 300 s header timeout.
         stream: true,
         format: input.format,
-        options: { temperature: 0, seed: 7, num_ctx: 8192, num_predict: MAX_OUTPUT_TOKENS },
+        options: {
+          temperature: EXPLANATION_SAMPLING.temperature,
+          seed: EXPLANATION_SAMPLING.seed,
+          num_ctx: 8192,
+          num_predict: EXPLANATION_SAMPLING.maxOutputTokens,
+        },
         messages: [
           { role: 'system', content: input.system },
           { role: 'user', content: input.user },

@@ -1,4 +1,5 @@
 import type { RecoveryPlanV1, RepoSignalsV1 } from '@latchops/schema';
+import { conflictSides, extractFacts, type FactSheet } from './facts';
 import type { BuiltPrompt } from './prompt';
 import {
   ExplanationOutputSchema,
@@ -83,6 +84,89 @@ function corpusOf(ids: string[], ctx: ValidationContext): string {
   return `${joined}\n${joined.replace(/\s*=\s*/g, '=')}`.toLowerCase();
 }
 
+function lookupSide(values: Map<string, string>, key: string): string | null {
+  for (const [name, value] of values) {
+    if (name.toLowerCase() === key) return value;
+  }
+  return null;
+}
+
+function sideAliases(sheet: FactSheet): { ours: string[]; theirs: string[] } {
+  const ours = ['ours', 'head', 'current branch', 'current'];
+  const theirs = ['theirs', 'incoming', 'merge_head', 'merge head'];
+  if (sheet.branch && sheet.branch !== '(detached)') ours.push(sheet.branch);
+  if (sheet.mergeMessageBranch) {
+    theirs.push(sheet.mergeMessageBranch);
+    const segment = sheet.mergeMessageBranch.split('/')[0];
+    if (segment && segment.length >= 4) theirs.push(segment);
+  }
+  return { ours, theirs };
+}
+
+function lastAlias(text: string, alias: string): number {
+  const body = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?<![a-z0-9_/])${body}(?![a-z0-9_/])`, 'ig');
+  let at = -1;
+  for (const match of text.matchAll(re)) at = match.index ?? -1;
+  return at;
+}
+
+function nearestSide(before: string, aliases: { ours: string[]; theirs: string[] }): 'ours' | 'theirs' | null {
+  let best: { side: 'ours' | 'theirs'; at: number } | null = null;
+  for (const side of ['ours', 'theirs'] as const) {
+    for (const alias of aliases[side]) {
+      const at = lastAlias(before, alias);
+      if (at >= 0 && (best === null || at > best.at)) best = { side, at };
+    }
+  }
+  return best?.side ?? null;
+}
+
+/** Side, path, and value must match a cited conflict hunk, not a source string that merely contains the same tokens. */
+function structuredAssignmentProblems(claim: ExplanationClaim, ctx: ValidationContext, validCitations: string[]): string[] {
+  if (conflictSides(ctx.items).length === 0) return [];
+  const cited = conflictSides(ctx.items.filter((item) => validCitations.includes(item.id)));
+  const aliases = sideAliases(extractFacts(ctx.items));
+  const problems: string[] = [];
+  for (const sentence of claim.text.split(/(?<=[.!?])\s+/)) {
+    const paths = extractEntities(sentence).filter((entity) => /\.[a-z0-9]+$/i.test(entity));
+    for (const match of sentence.matchAll(new RegExp(ASSIGN_RE.source, 'g'))) {
+      const normalized = normalizeAssign(match[0]);
+      const eq = normalized.indexOf('=');
+      const key = normalized.slice(0, eq);
+      const value = normalized.slice(eq + 1);
+      const before = sentence.slice(Math.max(0, (match.index ?? 0) - 80), match.index ?? 0);
+      const side = nearestSide(before, aliases);
+      const rows = cited.filter((row) => lookupSide(row.ours, key) !== null || lookupSide(row.theirs, key) !== null);
+      const holds = (row: (typeof rows)[number], which: 'ours' | 'theirs' | null) => {
+        const actual = which ? lookupSide(row[which], key) : null;
+        const either = lookupSide(row.ours, key) === value || lookupSide(row.theirs, key)?.toLowerCase() === value || lookupSide(row.ours, key)?.toLowerCase() === value;
+        if (which) return actual !== null && actual.toLowerCase() === value;
+        return either;
+      };
+      if (rows.length === 0) {
+        problems.push(`assignment is not on a cited conflict side: ${key}=${value}`);
+        continue;
+      }
+      const holders = rows.filter((row) => holds(row, side));
+      if (paths.length > 0 && paths.some((path) => !holders.some((row) => row.path === path))) {
+        problems.push(`assignment path: ${paths.join(', ')} does not hold ${side ? `${side} ` : ''}${key}=${value}`);
+        continue;
+      }
+      const onRequestedSide = rows.some((row) => holds(row, side) && (paths.length === 0 || paths.includes(row.path)));
+      if (onRequestedSide) continue;
+      const onEitherSide = rows.some((row) => (lookupSide(row.ours, key)?.toLowerCase() === value || lookupSide(row.theirs, key)?.toLowerCase() === value));
+      if (side && onEitherSide) {
+        const actual = rows.map((row) => `${row.path} ${side} ${key}=${lookupSide(row[side], key) ?? 'absent'}`).join(', ');
+        problems.push(`side reversal: claim says ${side} ${key}=${value}; evidence has ${actual}`);
+      } else {
+        problems.push(`assignment is not on a cited conflict side: ${key}=${value}`);
+      }
+    }
+  }
+  return problems;
+}
+
 function checkClaim(claim: ExplanationClaim, ctx: ValidationContext): ClaimCheck {
   const reasons: string[] = [];
   const allowed = new Set(ctx.prompt.contextIds);
@@ -113,10 +197,11 @@ function checkClaim(claim: ExplanationClaim, ctx: ValidationContext): ClaimCheck
   for (const span of claim.spans ?? []) {
     const id = span.match(/^(E\d+)\b/)?.[1];
     const item = id ? ctx.items.find((entry) => entry.id === id) : undefined;
-    if (!id || !claim.citations.includes(id) || !item || !span.includes(item.source)) {
-      reasons.push(`span does not match a cited evidence source: ${span}`);
+    if (!id || !claim.citations.includes(id) || !item || span.trim() !== `${id} ${item.source}`) {
+      reasons.push(`span is not exactly the cited evidence source: ${span}`);
     }
   }
+  reasons.push(...structuredAssignmentProblems(claim, ctx, validCitations));
 
   for (const m of claim.text.matchAll(COUNT_RE)) {
     const raw = m[1].toLowerCase();
@@ -250,6 +335,9 @@ export function validateExplanation(
   if (unsupportedKeyClaims > 0) rejectionReasons.push(`${unsupportedKeyClaims} key claim(s) not supported by cited evidence`);
   if (output.claims.some((claim) => claim.basis === 'unknown' && claim.confidence === 'high')) {
     rejectionReasons.push('unknown claim marked high confidence');
+  }
+  if (claimChecks.some((check) => check.reasons.some((reason) => /^(side reversal|assignment path|assignment is not|span is not)/.test(reason)))) {
+    rejectionReasons.push('structured assignment or span mismatch');
   }
   if (unsupportedClaims > unsupportedKeyClaims) {
     warnings.push(`${unsupportedClaims - unsupportedKeyClaims} non-key claim(s) hidden as unsupported`);

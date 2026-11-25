@@ -1,4 +1,3 @@
-import { changedKeyNames, extractFacts } from './facts';
 import type { EvidenceItem, KnowledgeChunk } from './types';
 
 export interface RetrievalDoc {
@@ -68,50 +67,91 @@ export interface RagContext {
 export const RAG_EVIDENCE_K = 6;
 export const RAG_KNOWLEDGE_K = 3;
 
-const DEPLOY_KEY = /PORT|REPLICAS|HEALTH|ROLLOUT|ENVIRONMENT|SURGE|UNAVAILABLE/;
+export interface RetrievalOptions {
+  /**
+   * Conflict hunks are pinned by default so a reviewer still sees them.
+   * Set false to measure whether BM25 would have retrieved those hunks on its own.
+   */
+  pinConflicts?: boolean;
+}
 
+/** Reviewer question plus labels already on screen. It does not include assignment values parsed from hunks. */
 export function buildRagQuery(items: EvidenceItem[]): string {
-  const sheet = extractFacts(items);
-  const keyTerms = changedKeyNames(sheet).flatMap((key) => [key, key.toLowerCase().replace(/_/g, ' ')]);
   const worktree = items.find((item) => item.kind === 'worktree')?.text ?? '';
   const conflictPaths = items
     .filter((item) => item.kind === 'conflict')
     .map((item) => item.label)
     .join(' ');
-  return `merge conflict MERGE_HEAD unmerged conflict markers complete abort risk deployment configuration ${keyTerms.join(' ')} ${worktree} ${conflictPaths}`;
+  return `merge conflict MERGE_HEAD unmerged conflict markers complete abort risk deployment configuration ${worktree} ${conflictPaths}`;
 }
 
 /**
  * Hybrid selection: pinned core facts + top-k BM25 over the remaining
  * evidence + top-k runbook chunks. Returned in original ID order.
  */
-export function selectRagContext(items: EvidenceItem[], knowledge: KnowledgeChunk[]): RagContext {
+export function selectRagContext(items: EvidenceItem[], knowledge: KnowledgeChunk[], options: RetrievalOptions = {}): RagContext {
   const query = buildRagQuery(items);
-  const pinned = items.filter((item) => PINNED_KINDS.has(item.kind));
-  const rest = items.filter((item) => !PINNED_KINDS.has(item.kind));
+  const pinConflicts = options.pinConflicts !== false;
+  const pinned = items.filter((item) => PINNED_KINDS.has(item.kind) && (pinConflicts || item.kind !== 'conflict'));
+  const rest = items.filter((item) => !pinned.includes(item));
   const evidenceHits = bm25(
     rest.map((item) => ({ id: item.id, text: `${item.label} ${item.text}` })),
     query,
     RAG_EVIDENCE_K,
   );
   const chosen = new Set([...pinned.map((item) => item.id), ...evidenceHits.map((hit) => hit.id)]);
-  const sheet = extractFacts(items);
-  const textualHunk = sheet.conflicts.some((conflict) => conflict.changes.length > 0);
-  let knowledgeHits = bm25(
+  const knowledgeHits = bm25(
     knowledge.map((chunk) => ({ id: chunk.id, text: `${chunk.title} ${chunk.text}` })),
     query,
-    textualHunk ? RAG_KNOWLEDGE_K + 2 : RAG_KNOWLEDGE_K,
+    RAG_KNOWLEDGE_K,
   ).map((hit) => hit.id);
-  if (textualHunk) knowledgeHits = knowledgeHits.filter((id) => id !== 'K5');
-  const deployKeys = changedKeyNames(sheet).some((key) => DEPLOY_KEY.test(key));
-  if (deployKeys && knowledge.some((chunk) => chunk.id === 'K6') && !knowledgeHits.includes('K6')) {
-    knowledgeHits = ['K6', ...knowledgeHits];
-  }
-  knowledgeHits = knowledgeHits.slice(0, RAG_KNOWLEDGE_K);
   const knowledgeIds = new Set(knowledgeHits);
   return {
     evidence: items.filter((item) => chosen.has(item.id)),
     knowledge: knowledge.filter((chunk) => knowledgeIds.has(chunk.id)),
     query,
+  };
+}
+
+/**
+ * A relevant hunk that shares no query terms, surrounded by short documents that repeat the query.
+ * Pinning keeps the hunk. BM25 alone does not.
+ */
+export function crowdOutRelevantHunk(): {
+  relevantId: string;
+  assignment: string;
+  distractors: number;
+  k: number;
+  pinnedRetrievesRelevant: boolean;
+  unpinnedRetrievesRelevant: boolean;
+} {
+  const assignment = 'PORT=7171';
+  const relevant: EvidenceItem = {
+    id: 'E900',
+    kind: 'conflict',
+    label: 'the',
+    text: `${assignment}\nPORT=7172`,
+    source: 'snapshot.unmergedFiles[billing.env].conflictBlocks[0]',
+    untrusted: true,
+  };
+  const query = 'merge conflict MERGE_HEAD unmerged conflict markers complete abort risk deployment configuration';
+  const distractors: EvidenceItem[] = Array.from({ length: 24 }, (_, index) => ({
+    id: `E${index + 1}`,
+    kind: 'commit',
+    label: `Noise ${index + 1}`,
+    text: `${query} note ${index + 1}`,
+    source: `snapshot.recentLog[${index}]`,
+    untrusted: true,
+  }));
+  const items = [relevant, ...distractors];
+  const pinned = selectRagContext(items, []);
+  const unpinned = selectRagContext(items, [], { pinConflicts: false });
+  return {
+    relevantId: relevant.id,
+    assignment,
+    distractors: distractors.length,
+    k: RAG_EVIDENCE_K,
+    pinnedRetrievesRelevant: pinned.evidence.some((item) => item.id === relevant.id),
+    unpinnedRetrievesRelevant: unpinned.evidence.some((item) => item.id === relevant.id),
   };
 }

@@ -175,6 +175,59 @@ describe('validateExplanation', () => {
     expect(validateExplanation(raw, ctx()).report.status).toBe('accepted');
   });
 
+  it('rejects a side reversal even though both values appear in the cited hunk', () => {
+    const raw = claimOutput([
+      {
+        id: 'C1',
+        text: 'Main sets PORT=8080 while the release uses PORT=8443.',
+        type: 'state',
+        key: true,
+        citations: [conflictId],
+        confidence: 'high',
+      },
+    ]);
+    const { report } = validateExplanation(raw, ctx());
+    expect(report.status).toBe('rejected');
+    expect(report.claimChecks[0].reasons.some((reason) => reason.startsWith('side reversal'))).toBe(true);
+  });
+
+  it('rejects an assignment pinned to the wrong path when that path is also cited', () => {
+    const readme = items.find((item) => item.kind === 'commit')!;
+    const raw = claimOutput([
+      {
+        id: 'C1',
+        text: 'README.md sets PORT=8443.',
+        type: 'state',
+        key: true,
+        citations: [conflictId, readme.id],
+        confidence: 'high',
+      },
+    ]);
+    const cited = items.map((item) => (item.id === readme.id ? { ...item, text: `${item.text}\nREADME.md` } : item));
+    const { report } = validateExplanation(raw, { ...ctx(), items: cited });
+    expect(report.status).toBe('rejected');
+    expect(report.claimChecks[0].reasons.some((reason) => reason.startsWith('assignment path'))).toBe(true);
+  });
+
+  it('rejects a span that only contains the source among other tokens', () => {
+    const conflict = items.find((item) => item.id === conflictId)!;
+    const raw = claimOutput([
+      {
+        id: 'C1',
+        text: 'Main sets PORT=8443 while the release uses PORT=8080.',
+        type: 'state',
+        key: true,
+        basis: 'fact',
+        citations: [conflictId],
+        spans: [`${conflictId} ${conflict.source} PORT=8443`],
+        confidence: 'high',
+      },
+    ]);
+    const { report } = validateExplanation(raw, ctx());
+    expect(report.status).toBe('rejected');
+    expect(report.claimChecks[0].reasons.some((reason) => reason.startsWith('span is not exactly'))).toBe(true);
+  });
+
   it('rejects a span that names the wrong evidence source', () => {
     const raw = claimOutput([
       {
