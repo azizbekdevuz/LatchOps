@@ -9,6 +9,7 @@ describe('redactText', () => {
     ['password assignment', 'DB_PASSWORD=S3cr3t-Pa55w0rd', 'S3cr3t-Pa55w0rd'],
     ['api key yaml', 'api_key: "abcd1234efgh5678"', 'abcd1234efgh5678'],
     ['openai style', 'OPENAI=sk-proj-abcdefghijklmnopqrstuvwx', 'sk-proj-abcdefghijklmnopqrstuvwx'],
+    ['groq key', 'GROQ_API_KEY=gsk_abcdefghijklmnopqrstuvwxyz012345', 'gsk_abcdefghijklmnopqrstuvwxyz012345'],
     ['jwt', 'auth eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U', 'dozjgNryP4J3jVmNHl0w5N'],
     ['private key', '-----BEGIN RSA PRIVATE KEY-----\nMIIEow\n-----END RSA PRIVATE KEY-----', 'MIIEow'],
     ['bearer', 'Authorization: Bearer abcdefghijklmnop123456', 'abcdefghijklmnop123456'],

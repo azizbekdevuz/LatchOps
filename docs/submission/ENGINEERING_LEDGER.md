@@ -29,6 +29,8 @@ The S01 fixture sides match the extracted hunk for `ENVIRONMENT`, `HEALTHCHECK_P
 
 The fact sheet in each prompt is limited to evidence that mode included. Assignment claims are checked against the cited hunk's ours and theirs values, so a reversed side, a wrong path, or a span that only contains the right tokens is rejected. Direct and RAG share one provider, temperature 0, seed 7, and a 1200-token output cap. A 24-document crowding probe keeps `PORT=7171` only when conflict hunks are pinned; BM25 alone does not retrieve it. The live call on 2026-11-25 stayed blocked: Ollama did not accept a connection, and no Groq or OpenRouter client is configured. The fixture acceptance is not an LLM score.
 
+A Groq chat adapter now implements the existing provider interface (`https://api.groq.com/openai/v1/chat/completions`, strict JSON schema, shared temperature 0 / seed 7 / 1200 output tokens, one short 429 retry). It refuses a call with no consent flag and a prompt that still contains a secret, and it strips keys from errors. On 2026-11-25 `GROQ_API_KEY` was unset in the process and in `apps/web/.env`, so the S01 direct-versus-RAG record stayed blocked. Set that variable and rerun `scripts/review/s01-evidence.eval.ts`. Do not commit the key. Mocked HTTP tests are not a hosted score.
+
 ## Not started in this change
 
 Groq and OpenRouter keys are not configured. Ollama was down on the last check. No new model evaluation was run. The checked-in sample remains 0 of 4 accepted explanations. Monaco, React Flow, Tree-sitter, PostgreSQL review migration, GitHub App access, GitHub Actions runners, and any VPS change are not in this commit. No macOS or Linux process was executed here.

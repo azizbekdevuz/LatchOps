@@ -21,6 +21,7 @@ const RULES: Rule[] = [
   { type: 'github_token', pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/g, replace: '[REDACTED:github_token]' },
   { type: 'slack_token', pattern: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, replace: '[REDACTED:slack_token]' },
   { type: 'openai_style_key', pattern: /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/g, replace: '[REDACTED:api_key]' },
+  { type: 'groq_key', pattern: /\bgsk_[A-Za-z0-9]{20,}\b/g, replace: '[REDACTED:api_key]' },
   { type: 'google_api_key', pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g, replace: '[REDACTED:google_api_key]' },
   { type: 'nosana_key', pattern: /\bnos_[A-Za-z0-9_-]{12,}\b/g, replace: '[REDACTED:api_key]' },
   {

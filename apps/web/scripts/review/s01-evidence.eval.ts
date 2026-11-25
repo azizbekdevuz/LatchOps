@@ -1,81 +1,63 @@
 /**
- * S01 direct-versus-RAG record.
+ * S01 direct-versus-RAG record against Groq when GROQ_API_KEY is set.
  *
  *   pnpm --filter @latchops/web exec vitest run --config vitest.review.config.ts scripts/review/s01-evidence.eval.ts
  *
- * When Ollama answers at REVIEW_OLLAMA_URL (default http://127.0.0.1:11434), this runs
- * direct and RAG through ollamaProvider with the shared sampling settings.
- * It does not read or send an Anthropic key, and it has no Groq or OpenRouter client.
+ * The key is read into memory for the request and is not written to the artifact.
+ * An Anthropic key is never sent. A fixture draft is not a model score.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { generateRecoveryPlan } from '@latchops/recovery-engine';
 import { computeRepoSignals } from '@latchops/state-engine';
 import { expect, it } from 'vitest';
-import { builtInBrokenSnapshot } from '@/lib/isolation/demo-scenario';
+import { DEMO_REPO_ROOT, builtInBrokenSnapshot } from '@/lib/isolation/demo-scenario';
 import { compareExplanationModes } from '@/lib/review/compare-modes';
 import { buildEvidence } from '@/lib/review/evidence';
+import { GROQ_CONFIGURATION, groqProvider } from '@/lib/review/groq';
 import { KNOWLEDGE_BASE } from '@/lib/review/knowledge';
-import { ollamaProvider } from '@/lib/review/llm';
+import { detectSecrets, redactText } from '@/lib/review/redact';
 import { buildS01EvidenceRecord, renderS01RecordMarkdown, type LiveModelRecord } from '@/lib/review/s01-record';
 
 const OUT = join(process.cwd(), '..', '..', 'docs', 'submission', 'results');
 
-function isSet(name: string): boolean {
+function readSecret(name: string): string {
   const fromProcess = process.env[name]?.trim();
-  if (fromProcess && !fromProcess.startsWith('<')) return true;
+  if (fromProcess && !fromProcess.startsWith('<')) return fromProcess;
   try {
-    return readFileSync('.env', 'utf8')
+    const line = readFileSync('.env', 'utf8')
       .split(/\r?\n/)
-      .some((entry) => {
-        if (!entry.startsWith(`${name}=`)) return false;
-        const value = entry.slice(name.length + 1).trim();
-        return value.length > 0 && !value.startsWith('<');
-      });
+      .find((entry) => entry.startsWith(`${name}=`));
+    const value = line?.slice(name.length + 1).trim() ?? '';
+    if (!value || value.startsWith('<')) return '';
+    return value;
   } catch {
-    return false;
-  }
-}
-
-async function ollamaReachable(): Promise<boolean> {
-  const url = (process.env.REVIEW_OLLAMA_URL ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2000);
-  try {
-    const response = await fetch(`${url}/api/tags`, { signal: controller.signal });
-    return response.ok;
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
+    return '';
   }
 }
 
 async function liveRecord(): Promise<LiveModelRecord> {
-  const ollamaUp = await ollamaReachable();
-  const hosted = isSet('GROQ_API_KEY') || isSet('OPENROUTER_API_KEY');
-  if (!ollamaUp) {
-    const reasons = [
-      'Ollama at REVIEW_OLLAMA_URL or http://127.0.0.1:11434 did not accept a connection.',
-      hosted
-        ? 'A Groq or OpenRouter key is set, but this path has no client for it. The supported live provider is the existing Ollama provider.'
-        : 'GROQ_API_KEY and OPENROUTER_API_KEY are unset.',
-    ];
-    if (isSet('ANTHROPIC_API_KEY')) {
-      reasons.push('An Anthropic key is configured and was not sent. This path has no LangChain or LangGraph workflow.');
-    }
-    return { status: 'blocked', countsAsModelEvaluation: false, reason: reasons.join(' ') };
+  const apiKey = readSecret('GROQ_API_KEY');
+  if (!apiKey) {
+    return { status: 'blocked', countsAsModelEvaluation: false, reason: GROQ_CONFIGURATION };
   }
-  const provider = ollamaProvider();
   const snapshot = builtInBrokenSnapshot();
+  if (snapshot.repoRoot !== DEMO_REPO_ROOT) {
+    return {
+      status: 'blocked',
+      countsAsModelEvaluation: false,
+      reason: 'Refusing to send a non-fixture repository to Groq. Record consent in the review service and pass consent: "granted".',
+    };
+  }
+  const provider = groqProvider({ apiKey, consent: 'fixture' });
   const signals = computeRepoSignals(snapshot);
   const plan = generateRecoveryPlan({ snapshot, signals });
   const items = buildEvidence({ snapshot, signals, plan }).evidence.items;
   const calls = await compareExplanationModes({ items, knowledge: KNOWLEDGE_BASE, plan, signals, provider });
-  const failed = calls.some((call) => call.error);
+  const failed = calls.some((call) => call.error || !call.rawOutput);
   return {
     status: failed ? 'blocked' : 'evaluated',
-    countsAsModelEvaluation: !failed && calls.every((call) => call.countsAsModelEvaluation),
+    countsAsModelEvaluation: !failed && calls.every((call) => call.countsAsModelEvaluation && call.provider === 'groq'),
     provider: provider.id,
     model: provider.model,
     settings: calls[0]?.settings,
@@ -93,13 +75,19 @@ it('writes the S01 direct-versus-RAG record', async () => {
   expect(record.retrieval.crowding.unpinnedRetrievesRelevant).toBe(false);
   if (record.liveModel.status === 'evaluated') {
     expect(record.liveModel.countsAsModelEvaluation).toBe(true);
-    expect(record.liveModel.provider).not.toBe('fixture');
+    expect(record.liveModel.provider).toBe('groq');
+    expect(record.liveModel.calls?.every((call) => call.provider === 'groq' && call.countsAsModelEvaluation)).toBe(true);
     expect(record.liveModel.calls).toHaveLength(2);
   } else {
     expect(record.liveModel.countsAsModelEvaluation).toBe(false);
-    expect(record.liveModel.reason).toMatch(/Ollama|GROQ_API_KEY/);
+    expect(record.liveModel.reason).toMatch(/GROQ_API_KEY/);
   }
+  const json = redactText(JSON.stringify(record, null, 2)).text;
+  const markdown = redactText(renderS01RecordMarkdown(record)).text;
+  expect(detectSecrets(json)).toEqual([]);
+  expect(detectSecrets(markdown)).toEqual([]);
+  expect(json).not.toMatch(/gsk_[A-Za-z0-9]{20,}/);
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, 'eval-s01-evidence.json'), JSON.stringify(record, null, 2), 'utf8');
-  writeFileSync(join(OUT, 'EVAL_S01_EVIDENCE.md'), renderS01RecordMarkdown(record), 'utf8');
+  writeFileSync(join(OUT, 'eval-s01-evidence.json'), json, 'utf8');
+  writeFileSync(join(OUT, 'EVAL_S01_EVIDENCE.md'), markdown, 'utf8');
 }, 1_200_000);

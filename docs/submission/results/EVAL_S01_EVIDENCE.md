@@ -18,5 +18,5 @@ Fact-sheet evidence outside that mode's context: direct 0, RAG 0.
 Crowding probe: 24 irrelevant documents, top 6. Pinned retrieval of PORT=7171: true. BM25-only retrieval: false.
 Deterministic grounding fixture: accepted. Unsupported key claims: 0/4. countsAsModelEvaluation=false.
 
-LLM accuracy: blocked. Ollama at REVIEW_OLLAMA_URL or http://127.0.0.1:11434 did not accept a connection. GROQ_API_KEY and OPENROUTER_API_KEY are unset. An Anthropic key is configured and was not sent. This path has no LangChain or LangGraph workflow.
+LLM accuracy: blocked. Set the GROQ_API_KEY environment variable for the review eval process. Optional variables are REVIEW_GROQ_MODEL (default openai/gpt-oss-20b) and REVIEW_GROQ_TIMEOUT_MS (default 120000). From apps/web, export that variable in the shell, then run: npx vitest run --config vitest.review.config.ts scripts/review/s01-evidence.eval.ts. Do not commit the key.
 This is not a model score.

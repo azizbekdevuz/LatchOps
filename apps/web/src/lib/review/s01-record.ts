@@ -108,8 +108,9 @@ export function renderS01RecordMarkdown(record: ReturnType<typeof buildS01Eviden
     .join('\n');
   const live = record.liveModel;
   const callLines = (live.calls ?? []).flatMap((call) => [
-    `- ${call.mode}: validation=${call.validationStatus}; unsupported key claims=${call.unsupportedKeyClaims}/${call.keyClaims}; latencyMs=${call.latencyMs ?? 'n/a'}; promptTokens=${call.promptTokens ?? 'n/a'}; outputTokens=${call.outputTokens ?? 'n/a'}; error=${call.error ?? 'none'}; countsAsModelEvaluation=${call.countsAsModelEvaluation}.`,
+    `- ${call.mode}: validation=${call.validationStatus}; unsupported key claims=${call.unsupportedKeyClaims}/${call.keyClaims}; latencyMs=${call.latencyMs ?? 'n/a'}; promptTokens=${call.promptTokens ?? 'n/a'}; outputTokens=${call.outputTokens ?? 'n/a'}; evidence=${call.evidenceIds.join(', ')}; error=${call.error ?? 'none'}; countsAsModelEvaluation=${call.countsAsModelEvaluation}.`,
     `  rejection: ${call.rejectionReasons.join('; ') || 'none'}.`,
+    `  rejected claims: ${call.claimChecks.filter((check) => check.support !== 'supported').map((check) => `${check.id} ${check.reasons.join(', ')}`).join(' | ') || 'none'}.`,
   ]);
   const liveLines =
     live.status === 'blocked'

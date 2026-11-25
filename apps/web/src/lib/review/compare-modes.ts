@@ -1,6 +1,7 @@
 import type { RecoveryPlanV1, RepoSignalsV1 } from '@latchops/schema';
 import { EXPLANATION_SAMPLING, type LlmProvider } from './llm';
 import { buildPrompt } from './prompt';
+import { redactText } from './redact';
 import { EXPLANATION_SCHEMA_VERSION, type EvidenceItem, type ExplanationMode, type KnowledgeChunk } from './types';
 import { validateExplanation } from './validate';
 
@@ -20,6 +21,8 @@ export interface ModeCallRecord {
   validatedOutput: unknown;
   validationStatus: 'accepted' | 'rejected' | 'error';
   rejectionReasons: string[];
+  /** Per-claim support from the existing validator. A fixture call still fills this; it is not a model score. */
+  claimChecks: Array<{ id: string; support: string; reasons: string[] }>;
   unsupportedKeyClaims: number;
   keyClaims: number;
   latencyMs: number | null;
@@ -68,10 +71,11 @@ export async function compareExplanationModes(input: {
         factEvidenceIds: prompt.factEvidenceIds,
         leakedFactIds,
         promptChars: prompt.user.length,
-        rawOutput: result.raw,
+        rawOutput: redactText(result.raw).text,
         validatedOutput: output,
         validationStatus: report.status,
         rejectionReasons: report.rejectionReasons,
+        claimChecks: report.claimChecks.map((check) => ({ id: check.claimId, support: check.support, reasons: check.reasons })),
         unsupportedKeyClaims: report.unsupportedKeyClaims,
         keyClaims: report.keyClaims,
         latencyMs: result.latencyMs,
@@ -95,12 +99,13 @@ export async function compareExplanationModes(input: {
         validatedOutput: null,
         validationStatus: 'error',
         rejectionReasons: [],
+        claimChecks: [],
         unsupportedKeyClaims: 0,
         keyClaims: 0,
         latencyMs: null,
         promptTokens: null,
         outputTokens: null,
-        error: error instanceof Error ? error.message.slice(0, 200) : 'provider call failed',
+        error: redactText(error instanceof Error ? error.message : 'provider call failed').text.slice(0, 240),
       });
     }
   }
