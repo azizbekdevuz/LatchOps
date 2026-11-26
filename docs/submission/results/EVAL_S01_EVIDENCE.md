@@ -18,5 +18,11 @@ Fact-sheet evidence outside that mode's context: direct 0, RAG 0.
 Crowding probe: 24 irrelevant documents, top 6. Pinned retrieval of PORT=7171: true. BM25-only retrieval: false.
 Deterministic grounding fixture: accepted. Unsupported key claims: 0/4. countsAsModelEvaluation=false.
 
-LLM accuracy: blocked. Set the GROQ_API_KEY environment variable for the review eval process. Optional variables are REVIEW_GROQ_MODEL (default openai/gpt-oss-20b) and REVIEW_GROQ_TIMEOUT_MS (default 120000). From apps/web, export that variable in the shell, then run: npx vitest run --config vitest.review.config.ts scripts/review/s01-evidence.eval.ts. Do not commit the key.
-This is not a model score.
+LLM accuracy: evaluated. countsAsModelEvaluation=true.
+Provider: groq. Model: openai/gpt-oss-20b. Settings: temperature 0, seed 7, maxOutputTokens 4096, reasoningEffort low.
+- direct: validation=accepted; unsupported key claims=0/6; latencyMs=1444; prompt tokens 2509; output tokens 627; evidence=E1, E2, E3, E4, E5, E6, E7, E8, E9, E10; error=none; countsAsModelEvaluation=true.
+  rejection: none.
+  rejected claims: none.
+- rag: validation=accepted; unsupported key claims=0/2; latencyMs=1088; prompt tokens 2026; output tokens 564; evidence=E1, E2, E3, E4, E5, E6, E7, E8, E9, E10; error=none; countsAsModelEvaluation=true.
+  rejection: none.
+  rejected claims: none.

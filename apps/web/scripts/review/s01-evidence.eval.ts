@@ -78,9 +78,17 @@ it('writes the S01 direct-versus-RAG record', async () => {
     expect(record.liveModel.provider).toBe('groq');
     expect(record.liveModel.calls?.every((call) => call.provider === 'groq' && call.countsAsModelEvaluation)).toBe(true);
     expect(record.liveModel.calls).toHaveLength(2);
-  } else {
+  } else if (!record.liveModel.calls?.length) {
     expect(record.liveModel.countsAsModelEvaluation).toBe(false);
     expect(record.liveModel.reason).toMatch(/GROQ_API_KEY/);
+  } else {
+    expect(record.liveModel.status).toBe('blocked');
+    expect(record.liveModel.countsAsModelEvaluation).toBe(false);
+    expect(record.liveModel.provider).toBe('groq');
+    expect(record.liveModel.calls).toHaveLength(2);
+    expect(record.liveModel.reason).toBeTruthy();
+    expect(record.liveModel.reason).not.toMatch(/GROQ_API_KEY/);
+    expect(record.liveModel.reason).not.toMatch(/gsk_[A-Za-z0-9]{20,}/);
   }
   const json = redactText(JSON.stringify(record, null, 2)).text;
   const markdown = redactText(renderS01RecordMarkdown(record)).text;

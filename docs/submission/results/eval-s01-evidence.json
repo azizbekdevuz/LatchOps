@@ -211,8 +211,354 @@
     ]
   },
   "liveModel": {
-    "status": "blocked",
-    "countsAsModelEvaluation": false,
-    "reason": "Set the GROQ_API_KEY environment variable for the review eval process. Optional variables are REVIEW_GROQ_MODEL (default openai/gpt-oss-20b) and REVIEW_GROQ_TIMEOUT_MS (default 120000). From apps/web, export that variable in the shell, then run: npx vitest run --config vitest.review.config.ts scripts/review/s01-evidence.eval.ts. Do not commit the key."
+    "status": "evaluated",
+    "countsAsModelEvaluation": true,
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "settings": {
+      "temperature": 0,
+      "seed": 7,
+      "maxOutputTokens": 4096,
+      "reasoningEffort": "low",
+      "includeReasoning": false
+    },
+    "calls": [
+      {
+        "mode": "direct",
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "countsAsModelEvaluation": true,
+        "schemaVersion": 1,
+        "settings": {
+          "temperature": 0,
+          "seed": 7,
+          "maxOutputTokens": 4096,
+          "reasoningEffort": "low",
+          "includeReasoning": false
+        },
+        "evidenceIds": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10"
+        ],
+        "factEvidenceIds": [
+          "E4",
+          "E2",
+          "E3",
+          "E6"
+        ],
+        "leakedFactIds": [],
+        "promptChars": 6755,
+        "rawOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"The reviewer must decide whether to keep the production (ours) or staging (theirs) values for each conflicting key in deploy.env. No automated decision is made.\",\"summary\":\"During an in-progress merge of release/checkout-api into main, deploy.env has a conflict block with four differing keys. The current branch (ours) assigns production values, while the incoming branch (theirs) assigns staging values. The merge is not yet committed or aborted, so the conflict remains unresolved.\",\"uncertainties\":[\"It is unclear which side should be kept for each key; the evidence does not specify a preferred resolution.\",\"The pre‑merge base values for these keys are unknown, so the original assignments cannot be inferred.\",\"No indication exists that either side has been staged or that conflict markers have been removed.\",\"The reviewer must determine the authoritative configuration for the deployment environment.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"The conflict block in deploy.env contains four keys: ENVIRONMENT, HEALTHCHECK_PATH, PORT, REPLICAS.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C2\",\"text\":\"Ours assigns production values: ENVIRONMENT=production, HEALTHCHECK_PATH=/healthz, PORT=8443, REPLICAS=3.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C3\",\"text\":\"Theirs assigns staging values: ENVIRONMENT=staging, HEALTHCHECK_PATH=/ready, PORT=8080, REPLICAS=2.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C4\",\"text\":\"Choosing ours keeps production settings; choosing theirs would deploy staging settings.\",\"type\":\"risk\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"The merge is still in progress with MERGE_HEAD set to 2222222222.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C6\",\"text\":\"No side has been staged or committed; the conflict markers remain in the file.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E5\",\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+        "validatedOutput": {
+          "summary": "During an in-progress merge of release/checkout-api into main, deploy.env has a conflict block with four differing keys. The current branch (ours) assigns production values, while the incoming branch (theirs) assigns staging values. The merge is not yet committed or aborted, so the conflict remains unresolved.",
+          "claims": [
+            {
+              "id": "C1",
+              "text": "The conflict block in deploy.env contains four keys: ENVIRONMENT, HEALTHCHECK_PATH, PORT, REPLICAS.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C2",
+              "text": "Ours assigns production values: ENVIRONMENT=production, HEALTHCHECK_PATH=/healthz, PORT=8443, REPLICAS=3.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C3",
+              "text": "Theirs assigns staging values: ENVIRONMENT=staging, HEALTHCHECK_PATH=/ready, PORT=8080, REPLICAS=2.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C4",
+              "text": "Choosing ours keeps production settings; choosing theirs would deploy staging settings.",
+              "type": "risk",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "inference",
+              "spans": []
+            },
+            {
+              "id": "C5",
+              "text": "The merge is still in progress with MERGE_HEAD set to 2222222222.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E2"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": []
+            },
+            {
+              "id": "C6",
+              "text": "No side has been staged or committed; the conflict markers remain in the file.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E5",
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": []
+            }
+          ],
+          "uncertainties": [
+            "It is unclear which side should be kept for each key; the evidence does not specify a preferred resolution.",
+            "The pre‑merge base values for these keys are unknown, so the original assignments cannot be inferred.",
+            "No indication exists that either side has been staged or that conflict markers have been removed.",
+            "The reviewer must determine the authoritative configuration for the deployment environment."
+          ],
+          "recommendedAlternativeId": "complete_merge",
+          "humanDecisionNeeded": "The reviewer must decide whether to keep the production (ours) or staging (theirs) values for each conflicting key in deploy.env. No automated decision is made.",
+          "schemaVersion": 1
+        },
+        "validationStatus": "accepted",
+        "rejectionReasons": [],
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C5",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C6",
+            "support": "supported",
+            "reasons": []
+          }
+        ],
+        "unsupportedKeyClaims": 0,
+        "keyClaims": 6,
+        "latencyMs": 1444,
+        "promptTokens": 2509,
+        "outputTokens": 627,
+        "error": null
+      },
+      {
+        "mode": "rag",
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "countsAsModelEvaluation": true,
+        "schemaVersion": 1,
+        "settings": {
+          "temperature": 0,
+          "seed": 7,
+          "maxOutputTokens": 4096,
+          "reasoningEffort": "low",
+          "includeReasoning": false
+        },
+        "evidenceIds": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10"
+        ],
+        "factEvidenceIds": [
+          "E4",
+          "E2",
+          "E3",
+          "E6"
+        ],
+        "leakedFactIds": [],
+        "promptChars": 4440,
+        "rawOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"The reviewer must decide which side of each conflicting assignment to keep. No automatic resolution is provided.\",\"summary\":\"During a merge of release/checkout-api into main, the file deploy.env has a conflict. The conflict shows differing values for ENVIRONMENT, HEALTHCHECK_PATH, PORT, and REPLICAS. The merge is in progress and must be resolved before committing or aborting.\",\"uncertainties\":[\"It is unclear which side is authoritative for each assignment; the evidence does not specify a preferred side.\",\"The original base values before the conflict are unknown, so the pre-merge state cannot be inferred.\",\"No information indicates whether other files are affected or if additional conflicts exist beyond deploy.env.\",\"The impact of choosing either side on downstream deployments is not detailed in the evidence.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"The merge is in progress with MERGE_HEAD 2222222222.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"deploy.env has a conflict block with differing values for ENVIRONMENT, HEALTHCHECK_PATH, PORT, and REPLICAS.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C3\",\"text\":\"Choosing the ours side keeps production values (production, /healthz, 8443, 3).\",\"type\":\"option\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C4\",\"text\":\"Choosing the theirs side keeps staging values (staging, /ready, 8080, 2).\",\"type\":\"option\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C5\",\"text\":\"The pre-merge base values for these assignments are unknown.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"low\",\"basis\":\"unknown\",\"spans\":[]},{\"id\":\"C6\",\"text\":\"The merge cannot be committed until all conflicted paths are resolved and staged.\",\"type\":\"cause\",\"key\":false,\"citations\":[\"E5\",\"K12\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+        "validatedOutput": {
+          "summary": "During a merge of release/checkout-api into main, the file deploy.env has a conflict. The conflict shows differing values for ENVIRONMENT, HEALTHCHECK_PATH, PORT, and REPLICAS. The merge is in progress and must be resolved before committing or aborting.",
+          "claims": [
+            {
+              "id": "C1",
+              "text": "The merge is in progress with MERGE_HEAD 2222222222.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E2"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": []
+            },
+            {
+              "id": "C2",
+              "text": "deploy.env has a conflict block with differing values for ENVIRONMENT, HEALTHCHECK_PATH, PORT, and REPLICAS.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C3",
+              "text": "Choosing the ours side keeps production values (production, /healthz, 8443, 3).",
+              "type": "option",
+              "key": false,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "inference",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C4",
+              "text": "Choosing the theirs side keeps staging values (staging, /ready, 8080, 2).",
+              "type": "option",
+              "key": false,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "inference",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C5",
+              "text": "The pre-merge base values for these assignments are unknown.",
+              "type": "risk",
+              "key": false,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "low",
+              "basis": "unknown",
+              "spans": []
+            },
+            {
+              "id": "C6",
+              "text": "The merge cannot be committed until all conflicted paths are resolved and staged.",
+              "type": "cause",
+              "key": false,
+              "citations": [
+                "E5",
+                "K12"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": []
+            }
+          ],
+          "uncertainties": [
+            "It is unclear which side is authoritative for each assignment; the evidence does not specify a preferred side.",
+            "The original base values before the conflict are unknown, so the pre-merge state cannot be inferred.",
+            "No information indicates whether other files are affected or if additional conflicts exist beyond deploy.env.",
+            "The impact of choosing either side on downstream deployments is not detailed in the evidence."
+          ],
+          "recommendedAlternativeId": "complete_merge",
+          "humanDecisionNeeded": "The reviewer must decide which side of each conflicting assignment to keep. No automatic resolution is provided.",
+          "schemaVersion": 1
+        },
+        "validationStatus": "accepted",
+        "rejectionReasons": [],
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C5",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C6",
+            "support": "supported",
+            "reasons": []
+          }
+        ],
+        "unsupportedKeyClaims": 0,
+        "keyClaims": 2,
+        "latencyMs": 1088,
+        "promptTokens": 2026,
+        "outputTokens": 564,
+        "error": null
+      }
+    ]
   }
 }

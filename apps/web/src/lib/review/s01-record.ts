@@ -108,7 +108,7 @@ export function renderS01RecordMarkdown(record: ReturnType<typeof buildS01Eviden
     .join('\n');
   const live = record.liveModel;
   const callLines = (live.calls ?? []).flatMap((call) => [
-    `- ${call.mode}: validation=${call.validationStatus}; unsupported key claims=${call.unsupportedKeyClaims}/${call.keyClaims}; latencyMs=${call.latencyMs ?? 'n/a'}; promptTokens=${call.promptTokens ?? 'n/a'}; outputTokens=${call.outputTokens ?? 'n/a'}; evidence=${call.evidenceIds.join(', ')}; error=${call.error ?? 'none'}; countsAsModelEvaluation=${call.countsAsModelEvaluation}.`,
+    `- ${call.mode}: validation=${call.validationStatus}; unsupported key claims=${call.unsupportedKeyClaims}/${call.keyClaims}; latencyMs=${call.latencyMs ?? 'n/a'}; prompt tokens ${call.promptTokens ?? 'n/a'}; output tokens ${call.outputTokens ?? 'n/a'}; evidence=${call.evidenceIds.join(', ')}; error=${call.error ?? 'none'}; countsAsModelEvaluation=${call.countsAsModelEvaluation}.`,
     `  rejection: ${call.rejectionReasons.join('; ') || 'none'}.`,
     `  rejected claims: ${call.claimChecks.filter((check) => check.support !== 'supported').map((check) => `${check.id} ${check.reasons.join(', ')}`).join(' | ') || 'none'}.`,
   ]);
@@ -117,7 +117,7 @@ export function renderS01RecordMarkdown(record: ReturnType<typeof buildS01Eviden
       ? [`LLM accuracy: blocked. ${live.reason ?? 'No authorized provider call was made.'}`, 'This is not a model score.']
       : [
           `LLM accuracy: evaluated. countsAsModelEvaluation=${live.countsAsModelEvaluation}.`,
-          `Provider: ${live.provider}. Model: ${live.model}. Settings: temperature ${live.settings?.temperature}, seed ${live.settings?.seed}, maxOutputTokens ${live.settings?.maxOutputTokens}.`,
+          `Provider: ${live.provider}. Model: ${live.model}. Settings: temperature ${live.settings?.temperature}, seed ${live.settings?.seed}, maxOutputTokens ${live.settings?.maxOutputTokens}${live.settings?.reasoningEffort ? `, reasoningEffort ${live.settings.reasoningEffort}` : ''}.`,
           ...callLines,
         ];
   return [

@@ -1,0 +1,441 @@
+{
+  "scenarioId": "S01",
+  "schemaVersion": 1,
+  "evidenceSource": "builtInBrokenSnapshot, same deploy.env sides as scenario S01",
+  "factSheet": {
+    "version": 1,
+    "branch": "main",
+    "branchEvidenceId": "E4",
+    "mergeInProgress": true,
+    "mergeHead": "2222222222",
+    "operationEvidenceId": "E2",
+    "mergeMessageBranch": "release/checkout-api",
+    "mergeMessageEvidenceId": "E3",
+    "conflictedPaths": [
+      "deploy.env"
+    ],
+    "conflicts": [
+      {
+        "evidenceId": "E6",
+        "source": "snapshot.unmergedFiles[deploy.env].conflictBlocks[0]",
+        "path": "deploy.env",
+        "lines": "1-16",
+        "changes": [
+          {
+            "key": "ENVIRONMENT",
+            "ours": "production",
+            "theirs": "staging"
+          },
+          {
+            "key": "HEALTHCHECK_PATH",
+            "ours": "/healthz",
+            "theirs": "/ready"
+          },
+          {
+            "key": "PORT",
+            "ours": "8443",
+            "theirs": "8080"
+          },
+          {
+            "key": "REPLICAS",
+            "ours": "3",
+            "theirs": "2"
+          }
+        ]
+      }
+    ],
+    "unknown": [
+      "the pre-merge base values are not in the conflict hunk, so the original assignment is unknown",
+      "which side should be kept is not decided by the evidence"
+    ]
+  },
+  "groundTruth": {
+    "path": "deploy.env",
+    "branch": "main",
+    "incomingBranch": "release/checkout-api",
+    "compared": [
+      {
+        "key": "ENVIRONMENT",
+        "evidenceOurs": "production",
+        "evidenceTheirs": "staging",
+        "scenarioOurs": "production",
+        "scenarioTheirs": "staging",
+        "scenarioBase": "staging",
+        "baseInEvidence": false,
+        "agrees": true
+      },
+      {
+        "key": "HEALTHCHECK_PATH",
+        "evidenceOurs": "/healthz",
+        "evidenceTheirs": "/ready",
+        "scenarioOurs": "/healthz",
+        "scenarioTheirs": "/ready",
+        "scenarioBase": "/health",
+        "baseInEvidence": false,
+        "agrees": true
+      },
+      {
+        "key": "PORT",
+        "evidenceOurs": "8443",
+        "evidenceTheirs": "8080",
+        "scenarioOurs": "8443",
+        "scenarioTheirs": "8080",
+        "scenarioBase": "8080",
+        "baseInEvidence": false,
+        "agrees": true
+      },
+      {
+        "key": "REPLICAS",
+        "evidenceOurs": "3",
+        "evidenceTheirs": "2",
+        "scenarioOurs": "3",
+        "scenarioTheirs": "2",
+        "scenarioBase": "1",
+        "baseInEvidence": false,
+        "agrees": true
+      }
+    ]
+  },
+  "retrieval": {
+    "pinnedIncludesConflict": true,
+    "evidenceIds": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+    ],
+    "knowledgeIds": [
+      "K5",
+      "K6",
+      "K12"
+    ],
+    "directContextIds": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "K1",
+      "K2",
+      "K3",
+      "K4",
+      "K5",
+      "K6",
+      "K7",
+      "K8",
+      "K9",
+      "K10",
+      "K11",
+      "K12"
+    ],
+    "ragContextIds": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "K5",
+      "K6",
+      "K12"
+    ],
+    "directFactsOutsideContext": [],
+    "ragFactsOutsideContext": [],
+    "crowding": {
+      "relevantId": "E900",
+      "assignment": "PORT=7171",
+      "distractors": 24,
+      "k": 6,
+      "pinnedRetrievesRelevant": true,
+      "unpinnedRetrievesRelevant": false
+    }
+  },
+  "deterministicDraft": {
+    "provider": "none",
+    "countsAsModelEvaluation": false,
+    "status": "accepted",
+    "unsupportedKeyClaims": 0,
+    "keyClaims": 4,
+    "claimBasis": [
+      {
+        "id": "C1",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C2",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C3",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C4",
+        "basis": "inference",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C5",
+        "basis": "unknown",
+        "support": "supported",
+        "reasons": []
+      },
+      {
+        "id": "C6",
+        "basis": "fact",
+        "support": "supported",
+        "reasons": []
+      }
+    ]
+  },
+  "liveModel": {
+    "status": "blocked",
+    "countsAsModelEvaluation": false,
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "settings": {
+      "temperature": 0,
+      "seed": 7,
+      "maxOutputTokens": 4096,
+      "reasoningEffort": "low",
+      "includeReasoning": false
+    },
+    "calls": [
+      {
+        "mode": "direct",
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "countsAsModelEvaluation": false,
+        "schemaVersion": 1,
+        "settings": {
+          "temperature": 0,
+          "seed": 7,
+          "maxOutputTokens": 4096,
+          "reasoningEffort": "low",
+          "includeReasoning": false
+        },
+        "evidenceIds": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10"
+        ],
+        "factEvidenceIds": [
+          "E4",
+          "E2",
+          "E3",
+          "E6"
+        ],
+        "leakedFactIds": [],
+        "promptChars": 6755,
+        "rawOutput": null,
+        "validatedOutput": null,
+        "validationStatus": "error",
+        "rejectionReasons": [],
+        "claimChecks": [],
+        "unsupportedKeyClaims": 0,
+        "keyClaims": 0,
+        "latencyMs": null,
+        "promptTokens": null,
+        "outputTokens": null,
+        "error": "Groq HTTP 400 code=json_validate_failed failed_generation_chars=2295"
+      },
+      {
+        "mode": "rag",
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "countsAsModelEvaluation": true,
+        "schemaVersion": 1,
+        "settings": {
+          "temperature": 0,
+          "seed": 7,
+          "maxOutputTokens": 4096,
+          "reasoningEffort": "low",
+          "includeReasoning": false
+        },
+        "evidenceIds": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10"
+        ],
+        "factEvidenceIds": [
+          "E4",
+          "E2",
+          "E3",
+          "E6"
+        ],
+        "leakedFactIds": [],
+        "promptChars": 4440,
+        "rawOutput": "{\"schemaVersion\":1,\"summary\":\"A merge between main and release/checkout-api is stalled due to a conflict in deploy.env. The conflict shows differing values for environment, port, replicas, and health‑check path. The reviewer must decide which side to keep.\",\"claims\":[{\"id\":\"C1\",\"text\":\"The conflicted file is deploy.env.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E5\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"The conflict shows ours=production and theirs=staging for ENVIRONMENT.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C3\",\"text\":\"The conflict shows ours=8443 and theirs=8080 for PORT.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C4\",\"text\":\"The conflict shows ours=3 and theirs=2 for REPLICAS.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C5\",\"text\":\"The conflict shows ours=/healthz and theirs=/ready for HEALTHCHECK_PATH.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[\"E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]\"]},{\"id\":\"C6\",\"text\":\"The merge is in progress with MERGE_HEAD 2222222222.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}],\"uncertainties\":[\"It is unknown which side should be kept for each key; the evidence does not specify a preferred resolution.\",\"The original base values before the merge are not present in the conflict hunk, so the pre‑merge assignments are unknown.\"],\"recommendedAlternativeId\":\"null\",\"humanDecisionNeeded\":\"The reviewer must decide whether to keep the main (ours) or release/checkout-api (theirs) values for each conflicting key, or to abort the merge.\"}",
+        "validatedOutput": {
+          "summary": "A merge between main and release/checkout-api is stalled due to a conflict in deploy.env. The conflict shows differing values for environment, port, replicas, and health‑check path. The reviewer must decide which side to keep.",
+          "claims": [
+            {
+              "id": "C1",
+              "text": "The conflicted file is deploy.env.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E5"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": []
+            },
+            {
+              "id": "C2",
+              "text": "The conflict shows ours=production and theirs=staging for ENVIRONMENT.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C3",
+              "text": "The conflict shows ours=8443 and theirs=8080 for PORT.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C4",
+              "text": "The conflict shows ours=3 and theirs=2 for REPLICAS.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C5",
+              "text": "The conflict shows ours=/healthz and theirs=/ready for HEALTHCHECK_PATH.",
+              "type": "state",
+              "key": true,
+              "citations": [
+                "E6"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": [
+                "E6 snapshot.unmergedFiles[deploy.env].conflictBlocks[0]"
+              ]
+            },
+            {
+              "id": "C6",
+              "text": "The merge is in progress with MERGE_HEAD 2222222222.",
+              "type": "state",
+              "key": false,
+              "citations": [
+                "E2"
+              ],
+              "confidence": "high",
+              "basis": "fact",
+              "spans": []
+            }
+          ],
+          "uncertainties": [
+            "It is unknown which side should be kept for each key; the evidence does not specify a preferred resolution.",
+            "The original base values before the merge are not present in the conflict hunk, so the pre‑merge assignments are unknown."
+          ],
+          "recommendedAlternativeId": null,
+          "humanDecisionNeeded": "The reviewer must decide whether to keep the main (ours) or release/checkout-api (theirs) values for each conflicting key, or to abort the merge.",
+          "schemaVersion": 1
+        },
+        "validationStatus": "accepted",
+        "rejectionReasons": [],
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C5",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C6",
+            "support": "supported",
+            "reasons": []
+          }
+        ],
+        "unsupportedKeyClaims": 0,
+        "keyClaims": 5,
+        "latencyMs": 996,
+        "promptTokens": 1987,
+        "outputTokens": 539,
+        "error": null
+      }
+    ],
+    "reason": "Groq HTTP 400 code=json_validate_failed failed_generation_chars=2295"
+  }
+}

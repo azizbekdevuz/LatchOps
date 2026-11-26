@@ -1,4 +1,5 @@
 import type { RecoveryPlanV1, RepoSignalsV1 } from '@latchops/schema';
+import { GROQ_GENERATION } from './groq';
 import { EXPLANATION_SAMPLING, type LlmProvider } from './llm';
 import { buildPrompt } from './prompt';
 import { redactText } from './redact';
@@ -12,7 +13,13 @@ export interface ModeCallRecord {
   /** Fixture and draft outputs stay false. Only a live provider call can be true. */
   countsAsModelEvaluation: boolean;
   schemaVersion: number;
-  settings: { temperature: number; seed: number; maxOutputTokens: number };
+  settings: {
+    temperature: number;
+    seed: number;
+    maxOutputTokens: number;
+    reasoningEffort?: string;
+    includeReasoning?: boolean;
+  };
   evidenceIds: string[];
   factEvidenceIds: string[];
   leakedFactIds: string[];
@@ -33,6 +40,11 @@ export interface ModeCallRecord {
 
 export function countsAsModelEvaluation(providerId: string): boolean {
   return providerId !== 'fixture' && providerId !== 'none';
+}
+
+function generationSettings(providerId: string): ModeCallRecord['settings'] {
+  if (providerId === 'groq') return { ...GROQ_GENERATION };
+  return { ...EXPLANATION_SAMPLING };
 }
 
 /**
@@ -66,7 +78,7 @@ export async function compareExplanationModes(input: {
         model: result.model,
         countsAsModelEvaluation: countable,
         schemaVersion: EXPLANATION_SCHEMA_VERSION,
-        settings: { ...EXPLANATION_SAMPLING },
+        settings: generationSettings(input.provider.id),
         evidenceIds: prompt.evidenceIds,
         factEvidenceIds: prompt.factEvidenceIds,
         leakedFactIds,
@@ -90,7 +102,7 @@ export async function compareExplanationModes(input: {
         model: input.provider.model,
         countsAsModelEvaluation: false,
         schemaVersion: EXPLANATION_SCHEMA_VERSION,
-        settings: { ...EXPLANATION_SAMPLING },
+        settings: generationSettings(input.provider.id),
         evidenceIds: prompt.evidenceIds,
         factEvidenceIds: prompt.factEvidenceIds,
         leakedFactIds,
@@ -105,7 +117,7 @@ export async function compareExplanationModes(input: {
         latencyMs: null,
         promptTokens: null,
         outputTokens: null,
-        error: redactText(error instanceof Error ? error.message : 'provider call failed').text.slice(0, 240),
+        error: redactText(error instanceof Error ? error.message : 'provider call failed').text.slice(0, 500),
       });
     }
   }

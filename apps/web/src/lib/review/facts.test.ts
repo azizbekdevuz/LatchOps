@@ -7,7 +7,8 @@ import { buildEvidence } from './evidence';
 import { extractFacts, parseAssignments, renderFactSheet } from './facts';
 import { KNOWLEDGE_BASE } from './knowledge';
 import { buildPrompt } from './prompt';
-import { buildS01EvidenceRecord } from './s01-record';
+import { redactText } from './redact';
+import { buildS01EvidenceRecord, renderS01RecordMarkdown } from './s01-record';
 import type { EvidenceItem } from './types';
 import { validateExplanation } from './validate';
 
@@ -32,6 +33,7 @@ describe('extractFacts S01', () => {
     const rendered = renderFactSheet(sheet);
     expect(rendered).not.toContain('REPLICAS=1');
     expect(rendered).toContain('original assignment is unknown');
+    expect(rendered).toContain(`span=${conflict.evidenceId} ${conflict.source}`);
     expect(parseAssignments(MERGE_CONFLICT_DEMO.baseEnv).get('REPLICAS')).toBe('1');
   });
 
@@ -90,5 +92,48 @@ describe('S01 evidence record', () => {
     expect(record.retrieval.directFactsOutsideContext).toEqual([]);
     expect(record.retrieval.ragFactsOutsideContext).toEqual([]);
     expect(record.retrieval.crowding.unpinnedRetrievesRelevant).toBe(false);
+  });
+
+  it('keeps a four-digit prompt token count in the redacted markdown', () => {
+    const blocked = buildS01EvidenceRecord({ status: 'blocked', countsAsModelEvaluation: false, reason: 'probe not run in this test' });
+    const markdown = renderS01RecordMarkdown({
+      ...blocked,
+      liveModel: {
+        status: 'evaluated',
+        countsAsModelEvaluation: true,
+        provider: 'groq',
+        model: 'openai/gpt-oss-20b',
+        settings: { temperature: 0, seed: 7, maxOutputTokens: 4096, reasoningEffort: 'low', includeReasoning: false },
+        calls: [
+          {
+            mode: 'direct',
+            provider: 'groq',
+            model: 'openai/gpt-oss-20b',
+            countsAsModelEvaluation: true,
+            schemaVersion: 1,
+            settings: { temperature: 0, seed: 7, maxOutputTokens: 4096, reasoningEffort: 'low', includeReasoning: false },
+            evidenceIds: ['E6'],
+            factEvidenceIds: ['E6'],
+            leakedFactIds: [],
+            promptChars: 100,
+            rawOutput: '{}',
+            validatedOutput: null,
+            validationStatus: 'accepted',
+            rejectionReasons: [],
+            claimChecks: [],
+            unsupportedKeyClaims: 0,
+            keyClaims: 6,
+            latencyMs: 1444,
+            promptTokens: 2509,
+            outputTokens: 627,
+            error: null,
+          },
+        ],
+      },
+    });
+    const text = redactText(markdown).text;
+    expect(text).toContain('prompt tokens 2509');
+    expect(text).toContain('output tokens 627');
+    expect(text).not.toContain('[REDACTED:secret]');
   });
 });

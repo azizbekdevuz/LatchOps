@@ -142,7 +142,7 @@ export function renderFactSheet(sheet: FactSheet): string {
     `conflicted_paths=${sheet.conflictedPaths.join(', ') || 'unknown'}`,
   ];
   for (const conflict of sheet.conflicts) {
-    const where = `${conflict.evidenceId} source=${conflict.source} lines=${conflict.lines ?? 'unknown'} path=${conflict.path}`;
+    const where = `${conflict.evidenceId} source=${conflict.source} lines=${conflict.lines ?? 'unknown'} path=${conflict.path} span=${conflict.evidenceId} ${conflict.source}`;
     if (conflict.changes.length === 0) {
       lines.push(`${where}; no KEY=VALUE differences were parsed`);
       continue;

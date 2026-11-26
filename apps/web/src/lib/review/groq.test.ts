@@ -27,22 +27,44 @@ describe('groqResponseFormat', () => {
     const format = groqResponseFormat(OUTPUT_JSON_SCHEMA);
     expect(format.type).toBe('json_schema');
     expect(format.json_schema.strict).toBe(true);
-    const schema = format.json_schema.schema as { additionalProperties: boolean; required: string[]; properties: { claims: { items: { required: string[] } } } };
+    const schema = format.json_schema.schema as {
+      additionalProperties: boolean;
+      required: string[];
+      properties: {
+        claims: { items: { required: string[] } };
+        recommendedAlternativeId: { type?: string[]; anyOf?: unknown };
+      };
+    };
     expect(schema.additionalProperties).toBe(false);
-    expect(schema.required).toContain('schemaVersion');
+    expect(schema.required.slice(0, 3)).toEqual(['schemaVersion', 'recommendedAlternativeId', 'humanDecisionNeeded']);
     expect(schema.properties.claims.items.required).toEqual(expect.arrayContaining(['basis', 'spans']));
+    const alternative = schema.properties.recommendedAlternativeId as { type?: string[]; anyOf?: unknown };
+    expect(alternative.type).toEqual(['string', 'null']);
+    expect(alternative.anyOf).toBeUndefined();
   });
 });
 
 describe('groqProvider', () => {
   it('sends one structured chat completion and returns token counts', async () => {
     const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
-      const parsed = JSON.parse(String(init?.body)) as { model: string; temperature: number; seed: number; max_completion_tokens: number; response_format: { type: string } };
+      const parsed = JSON.parse(String(init?.body)) as {
+        model: string;
+        temperature: number;
+        seed: number;
+        max_completion_tokens: number;
+        reasoning_effort: string;
+        include_reasoning: boolean;
+        reasoning_format?: string;
+        response_format: { type: string };
+      };
       expect(init?.headers).toMatchObject({ Authorization: `Bearer ${KEY}` });
       expect(parsed.model).toBe('openai/gpt-oss-20b');
       expect(parsed.temperature).toBe(0);
       expect(parsed.seed).toBe(7);
-      expect(parsed.max_completion_tokens).toBe(1200);
+      expect(parsed.max_completion_tokens).toBe(4096);
+      expect(parsed.reasoning_effort).toBe('low');
+      expect(parsed.include_reasoning).toBe(false);
+      expect(parsed.reasoning_format).toBeUndefined();
       expect(parsed.response_format.type).toBe('json_schema');
       return jsonResponse({
         choices: [{ message: { content: '{"summary":"ok"}' } }],
@@ -81,6 +103,47 @@ describe('groqProvider', () => {
       groqProvider({ apiKey: KEY, consent: 'granted', fetchImpl: fetchImpl as typeof fetch }).complete({ ...prompt(), user: 'AWS_ACCESS_KEY_ID=AKIAZ7QW3EXAMPLE4XYZ' }),
     ).rejects.toThrow(/secret-like/);
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('records json_validate_failed without hiding an empty generation', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        error: {
+          message: 'Failed to validate JSON. Please adjust your prompt.',
+          code: 'json_validate_failed',
+          failed_generation: '',
+        },
+      }, 400),
+    );
+    await expect(groqProvider({ apiKey: KEY, consent: 'fixture', fetchImpl: fetchImpl as typeof fetch }).complete(prompt())).rejects.toThrow(/code=json_validate_failed failed_generation_chars=0/);
+  });
+
+  it('records missing required property names and not the generation text', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({
+        error: {
+          message: "Generated JSON does not match the expected schema. Error: jsonschema: '' does not validate with /required: missing properties: 'recommendedAlternativeId', 'humanDecisionNeeded', 'schemaVersion'. failed_generation follows",
+          code: 'json_validate_failed',
+          failed_generation: JSON.stringify({
+            summary: `SECRET ${KEY} private generation`,
+            claims: [{ id: 'C1', text: 'deploy.env', type: 'state', key: true, citations: ['E6'], confidence: 'high' }],
+            uncertainties: ['base is unknown'],
+          }),
+        },
+      }, 400),
+    );
+    await expect(groqProvider({ apiKey: KEY, consent: 'fixture', fetchImpl: fetchImpl as typeof fetch }).complete(prompt())).rejects.toThrow(
+      /missing_properties=schemaVersion,recommendedAlternativeId,humanDecisionNeeded/,
+    );
+    try {
+      await groqProvider({ apiKey: KEY, consent: 'fixture', fetchImpl: fetchImpl as typeof fetch }).complete(prompt());
+      throw new Error('expected the provider to reject the response');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      expect(message).toContain('missing_properties=schemaVersion,recommendedAlternativeId,humanDecisionNeeded');
+      expect(message).not.toContain(KEY);
+      expect(message).not.toContain('private generation');
+    }
   });
 
   it('records a timeout without the request body', async () => {

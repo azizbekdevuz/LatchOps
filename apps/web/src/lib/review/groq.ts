@@ -5,6 +5,20 @@ import { EXPLANATION_SAMPLING, type LlmProvider, type LlmResult } from './llm';
 /** Documented Groq model that supports strict structured outputs. Override with REVIEW_GROQ_MODEL. */
 export const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-20b';
 export const DEFAULT_GROQ_TIMEOUT_MS = 120_000;
+/**
+ * gpt-oss default reasoning effort is medium, and those tokens share max_completion_tokens.
+ * A 1200-token cap produced HTTP 400 json_validate_failed with failed_generation empty for both
+ * S01 modes: no JSON was emitted. Low effort is the documented small reasoning budget.
+ * 4096 leaves room for that reasoning plus the explanation. Direct and RAG use this same object.
+ * reasoning_format is not sent: Groq documents it as unsupported on gpt-oss.
+ */
+export const GROQ_GENERATION = {
+  temperature: EXPLANATION_SAMPLING.temperature,
+  seed: EXPLANATION_SAMPLING.seed,
+  maxOutputTokens: 4096,
+  reasoningEffort: 'low' as const,
+  includeReasoning: false,
+};
 /** Per-minute 429s are retried. A longer Retry-After is a daily window and is not waited out. */
 export const MAX_RATE_LIMIT_WAIT_MS = 20_000;
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -37,12 +51,40 @@ interface GroqCompletion {
 export function sanitizeProviderError(message: string, secret?: string): string {
   let text = message;
   if (secret && secret.length >= 8) text = text.split(secret).join('[REDACTED]');
-  return redactText(text).text.replace(/\s+/g, ' ').slice(0, 240);
+  return redactText(text).text.replace(/\s+/g, ' ').slice(0, 500);
+}
+
+function formatGroqHttpError(status: number, bodyText: string, secret: string): string {
+  let code = '';
+  let failedChars: number | null = null;
+  let missing: string[] = [];
+  let message = '';
+  let failedGeneration = '';
+  try {
+    const parsed = JSON.parse(bodyText) as { error?: { code?: string; message?: string; failed_generation?: string } };
+    code = parsed.error?.code ?? '';
+    message = parsed.error?.message ?? '';
+    if (typeof parsed.error?.failed_generation === 'string') {
+      failedGeneration = parsed.error.failed_generation;
+      failedChars = failedGeneration.length;
+    }
+    missing = missingPropertyNames(message);
+  } catch {
+    message = '';
+  }
+  const structural = failedGeneration.length > 0 ? schemaGapReport(failedGeneration) : '';
+  const parts = [`Groq HTTP ${status}`];
+  if (code) parts.push(`code=${code}`);
+  if (failedChars !== null) parts.push(`failed_generation_chars=${failedChars}`);
+  if (structural) parts.push(structural);
+  if (missing.length > 0 && !structural.includes('missing_properties=')) parts.push(`missing_properties=${missing.join(',')}`);
+  if (!code && !structural && missing.length === 0) parts.push(sanitizeProviderError(message.slice(0, 180), secret));
+  return sanitizeProviderError(parts.join(' '), secret);
 }
 
 /**
  * Groq strict mode requires every property to be required and objects to set additionalProperties: false.
- * Nullable fields become anyOf. The review validator still accepts the same explanation shape.
+ * Nullable string fields stay as a type union. The review validator still accepts the same explanation shape.
  */
 export function groqResponseFormat(schema: unknown): {
   type: 'json_schema';
@@ -56,14 +98,64 @@ export function groqResponseFormat(schema: unknown): {
   };
 }
 
+function missingPropertyNames(message: string): string[] {
+  const at = message.indexOf('missing properties:');
+  if (at < 0) return [];
+  return [...message.slice(at).matchAll(/'([^']+)'/g)].map((match) => match[1]);
+}
+
+const ROOT_REQUIRED = ['schemaVersion', 'recommendedAlternativeId', 'humanDecisionNeeded', 'summary', 'uncertainties', 'claims'];
+const CLAIM_REQUIRED = ['id', 'text', 'type', 'key', 'citations', 'confidence', 'basis', 'spans'];
+
+/** Field names and lengths only. Values from the failed generation are not returned. */
+function schemaGapReport(failed: string): string {
+  let value: unknown;
+  try {
+    value = JSON.parse(failed);
+  } catch {
+    const start = failed.trimStart().charAt(0);
+    const shape = start === '{' ? 'object-prefix' : start === '[' ? 'array-prefix' : 'non-json';
+    return `json_parse=fail shape=${shape}`;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return 'root=not-object';
+  const obj = value as Record<string, unknown>;
+  const missing = ROOT_REQUIRED.filter((key) => !Object.prototype.hasOwnProperty.call(obj, key));
+  const limits: string[] = [];
+  const checkLen = (path: string, text: unknown, max: number) => {
+    if (typeof text === 'string' && text.length > max) limits.push(`${path}.length=${text.length}>${max}`);
+  };
+  checkLen('summary', obj.summary, 600);
+  checkLen('humanDecisionNeeded', obj.humanDecisionNeeded, 400);
+  if (Array.isArray(obj.uncertainties) && obj.uncertainties.length > 4) limits.push(`uncertainties.count=${obj.uncertainties.length}>4`);
+  if (Array.isArray(obj.claims) && obj.claims.length > 6) limits.push(`claims.count=${obj.claims.length}>6`);
+  const claimGaps: string[] = [];
+  if (Array.isArray(obj.claims)) {
+    obj.claims.forEach((claim, index) => {
+      if (!claim || typeof claim !== 'object' || Array.isArray(claim)) {
+        claimGaps.push(`claims[${index}]=not-object`);
+        return;
+      }
+      const row = claim as Record<string, unknown>;
+      const absent = CLAIM_REQUIRED.filter((key) => !Object.prototype.hasOwnProperty.call(row, key));
+      if (absent.length) claimGaps.push(`claims[${index}].missing=${absent.join('+')}`);
+      checkLen(`claims[${index}].text`, row.text, 300);
+      checkLen(`claims[${index}].id`, row.id, 8);
+      if (Array.isArray(row.spans)) {
+        if (row.spans.length > 4) limits.push(`claims[${index}].spans.count=${row.spans.length}>4`);
+        row.spans.forEach((span, spanIndex) => checkLen(`claims[${index}].spans[${spanIndex}]`, span, 180));
+      }
+    });
+  }
+  const parts: string[] = [];
+  if (missing.length) parts.push(`missing_properties=${missing.join(',')}`);
+  if (claimGaps.length) parts.push(claimGaps.slice(0, 4).join(' '));
+  if (limits.length) parts.push(`invalid_fields=${limits.slice(0, 6).join(',')}`);
+  return parts.join(' ') || 'schema_gap=none_detected_in_keys';
+}
+
 function tighten(node: unknown): void {
   if (!node || typeof node !== 'object') return;
   const record = node as Record<string, unknown>;
-  if (Array.isArray(record.type) && record.type.includes('null')) {
-    const nonNull = record.type.filter((entry) => entry !== 'null');
-    delete record.type;
-    record.anyOf = [...nonNull.map((entry) => ({ type: entry })), { type: 'null' }];
-  }
   if (record.type === 'object' && record.properties && typeof record.properties === 'object') {
     const properties = record.properties as Record<string, unknown>;
     record.additionalProperties = false;
@@ -107,9 +199,11 @@ export async function groqChat(input: {
       { role: 'system', content: input.prompt.system },
       { role: 'user', content: input.prompt.user },
     ],
-    temperature: EXPLANATION_SAMPLING.temperature,
-    seed: EXPLANATION_SAMPLING.seed,
-    max_completion_tokens: EXPLANATION_SAMPLING.maxOutputTokens,
+    temperature: GROQ_GENERATION.temperature,
+    seed: GROQ_GENERATION.seed,
+    max_completion_tokens: GROQ_GENERATION.maxOutputTokens,
+    reasoning_effort: GROQ_GENERATION.reasoningEffort,
+    include_reasoning: GROQ_GENERATION.includeReasoning,
     response_format: groqResponseFormat(OUTPUT_JSON_SCHEMA),
   });
   let attempt = 0;
@@ -141,7 +235,7 @@ export async function groqChat(input: {
     }
     const bodyText = await response.text();
     if (!response.ok) {
-      throw new Error(sanitizeProviderError(`Groq HTTP ${response.status}: ${bodyText.slice(0, 300)}`, input.apiKey));
+      throw new Error(formatGroqHttpError(response.status, bodyText, input.apiKey));
     }
     let parsed: GroqCompletion;
     try {
