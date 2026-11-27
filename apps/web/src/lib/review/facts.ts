@@ -2,10 +2,15 @@ import type { EvidenceItem } from './types';
 
 export const FACT_SHEET_VERSION = 1 as const;
 
+export type SidePresence = 'observed' | 'absent' | 'unknown';
+
 export interface AssignmentChange {
   key: string;
   ours: string | null;
   theirs: string | null;
+  /** Set by the v3 fact sheet. v1 leaves these unset and still renders a missing value as absent. */
+  oursPresence?: SidePresence;
+  theirsPresence?: SidePresence;
 }
 
 export interface ConflictFact {
@@ -58,6 +63,15 @@ function parseConflict(text: string): { path: string | null; lines: string | nul
     ours: text.slice(oursAt + oursMark.length, theirsAt).trim(),
     theirs: text.slice(theirsAt + theirsMark.length).trim(),
   };
+}
+
+function sideFact(change: AssignmentChange, which: 'ours' | 'theirs'): string {
+  const presence = which === 'ours' ? change.oursPresence : change.theirsPresence;
+  const value = change[which];
+  if (presence === 'unknown') return `${which}_presence=unknown`;
+  if (presence === 'absent') return `${which}_presence=absent`;
+  if (presence === 'observed') return `${which}=${value ?? ''}`;
+  return `${which}=${value ?? 'absent'}`;
 }
 
 function differing(ours: Map<string, string>, theirs: Map<string, string>): AssignmentChange[] {
@@ -132,8 +146,63 @@ export function extractFacts(items: EvidenceItem[]): FactSheet {
   };
 }
 
+const TRUNCATION_MARK = /…\[(\d+) chars truncated\]/;
+const METADATA_LINE = /^truncation_metadata ours=(truncated|complete) omitted_chars=\d+; theirs=(truncated|complete) omitted_chars=\d+\s*$/m;
+
+export function conflictTruncation(text: string): { ours: boolean; theirs: boolean } {
+  const meta = text.match(METADATA_LINE);
+  const parsed = parseConflict(text.replace(METADATA_LINE, ''));
+  return {
+    ours: meta ? meta[1] === 'truncated' : TRUNCATION_MARK.test(parsed.ours),
+    theirs: meta ? meta[2] === 'truncated' : TRUNCATION_MARK.test(parsed.theirs),
+  };
+}
+
+function presenceFor(hasValue: boolean, truncated: boolean): SidePresence {
+  if (hasValue) return 'observed';
+  return truncated ? 'unknown' : 'absent';
+}
+
+/**
+ * v3 fact sheet. A key missing from a truncated side is unknown.
+ * v1 extractFacts is unchanged and may still render that gap as absent.
+ */
+export function extractFactsV3(items: EvidenceItem[]): FactSheet {
+  const sheet = extractFacts(items);
+  let sawTruncation = false;
+  const conflicts = sheet.conflicts.map((conflict) => {
+    const item = items.find((entry) => entry.id === conflict.evidenceId);
+    if (!item) return conflict;
+    const truncation = conflictTruncation(item.text);
+    if (truncation.ours || truncation.theirs) sawTruncation = true;
+    const parsed = parseConflict(item.text.replace(METADATA_LINE, ''));
+    const ours = parseAssignments(parsed.ours);
+    const theirs = parseAssignments(parsed.theirs);
+    const keys = [...new Set([...ours.keys(), ...theirs.keys()])].sort();
+    const changes: AssignmentChange[] = [];
+    for (const key of keys) {
+      const oursPresence = presenceFor(ours.has(key), truncation.ours);
+      const theirsPresence = presenceFor(theirs.has(key), truncation.theirs);
+      if (oursPresence === 'observed' && theirsPresence === 'observed' && ours.get(key) === theirs.get(key)) continue;
+      changes.push({
+        key,
+        ours: oursPresence === 'observed' ? ours.get(key) ?? null : null,
+        theirs: theirsPresence === 'observed' ? theirs.get(key) ?? null : null,
+        oursPresence,
+        theirsPresence,
+      });
+    }
+    return { ...conflict, changes };
+  });
+  const unknown = sawTruncation
+    ? ['a key missing on a truncated side is unknown, not absent', ...sheet.unknown]
+    : sheet.unknown;
+  return { ...sheet, conflicts, unknown };
+}
+
 /** Text for the prompt. Every assignment is copied from an evidence item named on the line. */
-export function renderFactSheet(sheet: FactSheet): string {
+export function renderFactSheet(sheet: FactSheet, options?: { includeSpan?: boolean }): string {
+  const includeSpan = options?.includeSpan !== false;
   const lines = [
     `fact_sheet version=${sheet.version}`,
     `branch=${sheet.branch ?? 'unknown'} evidence=${sheet.branchEvidenceId ?? 'none'}`,
@@ -142,13 +211,14 @@ export function renderFactSheet(sheet: FactSheet): string {
     `conflicted_paths=${sheet.conflictedPaths.join(', ') || 'unknown'}`,
   ];
   for (const conflict of sheet.conflicts) {
-    const where = `${conflict.evidenceId} source=${conflict.source} lines=${conflict.lines ?? 'unknown'} path=${conflict.path} span=${conflict.evidenceId} ${conflict.source}`;
+    const span = includeSpan ? ` span="${conflict.evidenceId} ${conflict.source}"` : '';
+    const where = `${conflict.evidenceId} source=${conflict.source} lines=${conflict.lines ?? 'unknown'} path=${conflict.path}${span}`;
     if (conflict.changes.length === 0) {
       lines.push(`${where}; no KEY=VALUE differences were parsed`);
       continue;
     }
     for (const change of conflict.changes) {
-      lines.push(`${where} key=${change.key} ours=${change.ours ?? 'absent'} theirs=${change.theirs ?? 'absent'}`);
+      lines.push(`${where} key=${change.key} ${sideFact(change, 'ours')} ${sideFact(change, 'theirs')}`);
     }
   }
   for (const gap of sheet.unknown) lines.push(`unknown: ${gap}`);

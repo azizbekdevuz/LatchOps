@@ -1,4 +1,5 @@
 import { OUTPUT_JSON_SCHEMA, type BuiltPrompt } from './prompt';
+import { retryDelayFromRateLimit } from './rate-limit';
 import { detectSecrets, redactText } from './redact';
 import { EXPLANATION_SAMPLING, type LlmProvider, type LlmResult } from './llm';
 
@@ -39,6 +40,10 @@ export interface GroqProviderOptions {
    * Any other call is refused before the network.
    */
   consent?: 'fixture' | 'granted';
+  /** Provider JSON schema. The default is the v1 schema, including model-authored spans. */
+  schema?: unknown;
+  /** v2 evaluation sets this so a 429 stays visible and is paced by the runner. */
+  surfaceRateLimits?: boolean;
 }
 
 interface GroqCompletion {
@@ -54,7 +59,7 @@ export function sanitizeProviderError(message: string, secret?: string): string 
   return redactText(text).text.replace(/\s+/g, ' ').slice(0, 500);
 }
 
-function formatGroqHttpError(status: number, bodyText: string, secret: string): string {
+function formatGroqHttpError(status: number, bodyText: string, secret: string, headers?: Headers, schema: unknown = OUTPUT_JSON_SCHEMA): string {
   let code = '';
   let failedChars: number | null = null;
   let missing: string[] = [];
@@ -72,13 +77,22 @@ function formatGroqHttpError(status: number, bodyText: string, secret: string): 
   } catch {
     message = '';
   }
-  const structural = failedGeneration.length > 0 ? schemaGapReport(failedGeneration) : '';
+  const sent = asSchemaNode(groqResponseFormat(schema).json_schema.schema);
+  const structural = failedGeneration.length > 0 ? schemaGapReport(failedGeneration, schema) : '';
+  const allowedMissing = missing.filter((name) => requiredSchemaNames(sent).has(name));
   const parts = [`Groq HTTP ${status}`];
   if (code) parts.push(`code=${code}`);
   if (failedChars !== null) parts.push(`failed_generation_chars=${failedChars}`);
   if (structural) parts.push(structural);
-  if (missing.length > 0 && !structural.includes('missing_properties=')) parts.push(`missing_properties=${missing.join(',')}`);
-  if (!code && !structural && missing.length === 0) parts.push(sanitizeProviderError(message.slice(0, 180), secret));
+  if (allowedMissing.length > 0 && !structural.includes('missing_properties=')) parts.push(`missing_properties=${allowedMissing.join(',')}`);
+  if (status === 429) {
+    parts.push(`retry_after_ms=${retryDelayFromRateLimit({
+      retryAfter: headers?.get('retry-after'),
+      resetTokens: headers?.get('x-ratelimit-reset-tokens') ?? headers?.get('x-ratelimit-reset-requests'),
+      message,
+    })}`);
+  }
+  if (!code && !structural && allowedMissing.length === 0) parts.push(sanitizeProviderError(message.slice(0, 180), secret));
   return sanitizeProviderError(parts.join(' '), secret);
 }
 
@@ -104,11 +118,50 @@ function missingPropertyNames(message: string): string[] {
   return [...message.slice(at).matchAll(/'([^']+)'/g)].map((match) => match[1]);
 }
 
-const ROOT_REQUIRED = ['schemaVersion', 'recommendedAlternativeId', 'humanDecisionNeeded', 'summary', 'uncertainties', 'claims'];
-const CLAIM_REQUIRED = ['id', 'text', 'type', 'key', 'citations', 'confidence', 'basis', 'spans'];
+interface JsonSchemaNode {
+  type?: string | string[];
+  const?: unknown;
+  enum?: readonly unknown[];
+  maxLength?: number;
+  minItems?: number;
+  maxItems?: number;
+  properties?: Record<string, JsonSchemaNode>;
+  required?: readonly string[];
+  items?: JsonSchemaNode;
+}
 
-/** Field names and lengths only. Values from the failed generation are not returned. */
-function schemaGapReport(failed: string): string {
+function asSchemaNode(value: unknown): JsonSchemaNode {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return value as JsonSchemaNode;
+}
+
+function schemaTypes(schema: JsonSchemaNode): string[] {
+  if (Array.isArray(schema.type)) return schema.type.filter((item): item is string => typeof item === 'string');
+  return typeof schema.type === 'string' ? [schema.type] : [];
+}
+
+function matchesSchemaType(value: unknown, types: string[]): boolean {
+  return types.some((type) => {
+    if (type === 'string') return typeof value === 'string';
+    if (type === 'boolean') return typeof value === 'boolean';
+    if (type === 'integer') return typeof value === 'number' && Number.isInteger(value);
+    if (type === 'number') return typeof value === 'number' && !Number.isNaN(value);
+    if (type === 'null') return value === null;
+    if (type === 'array') return Array.isArray(value);
+    if (type === 'object') return value !== null && typeof value === 'object' && !Array.isArray(value);
+    return false;
+  });
+}
+
+function requiredSchemaNames(schema: JsonSchemaNode, into = new Set<string>()): Set<string> {
+  for (const name of schema.required ?? []) into.add(name);
+  for (const child of Object.values(schema.properties ?? {})) requiredSchemaNames(child, into);
+  if (schema.items) requiredSchemaNames(schema.items, into);
+  return into;
+}
+
+/** Field names, counts, and lengths only. Generation values are not copied into the report. */
+function schemaGapReport(failed: string, schema: unknown): string {
   let value: unknown;
   try {
     value = JSON.parse(failed);
@@ -119,38 +172,52 @@ function schemaGapReport(failed: string): string {
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) return 'root=not-object';
   const obj = value as Record<string, unknown>;
-  const missing = ROOT_REQUIRED.filter((key) => !Object.prototype.hasOwnProperty.call(obj, key));
+  const sent = asSchemaNode(groqResponseFormat(schema).json_schema.schema);
+  const properties = sent.properties ?? {};
+  const missing = (sent.required ?? []).filter((key) => !Object.prototype.hasOwnProperty.call(obj, key));
+  const extra = Object.keys(obj).filter((key) => !Object.prototype.hasOwnProperty.call(properties, key));
   const limits: string[] = [];
-  const checkLen = (path: string, text: unknown, max: number) => {
-    if (typeof text === 'string' && text.length > max) limits.push(`${path}.length=${text.length}>${max}`);
-  };
-  checkLen('summary', obj.summary, 600);
-  checkLen('humanDecisionNeeded', obj.humanDecisionNeeded, 400);
-  if (Array.isArray(obj.uncertainties) && obj.uncertainties.length > 4) limits.push(`uncertainties.count=${obj.uncertainties.length}>4`);
-  if (Array.isArray(obj.claims) && obj.claims.length > 6) limits.push(`claims.count=${obj.claims.length}>6`);
-  const claimGaps: string[] = [];
-  if (Array.isArray(obj.claims)) {
-    obj.claims.forEach((claim, index) => {
-      if (!claim || typeof claim !== 'object' || Array.isArray(claim)) {
-        claimGaps.push(`claims[${index}]=not-object`);
-        return;
-      }
-      const row = claim as Record<string, unknown>;
-      const absent = CLAIM_REQUIRED.filter((key) => !Object.prototype.hasOwnProperty.call(row, key));
-      if (absent.length) claimGaps.push(`claims[${index}].missing=${absent.join('+')}`);
-      checkLen(`claims[${index}].text`, row.text, 300);
-      checkLen(`claims[${index}].id`, row.id, 8);
-      if (Array.isArray(row.spans)) {
-        if (row.spans.length > 4) limits.push(`claims[${index}].spans.count=${row.spans.length}>4`);
-        row.spans.forEach((span, spanIndex) => checkLen(`claims[${index}].spans[${spanIndex}]`, span, 180));
-      }
-    });
+  const objectGaps: string[] = [];
+  for (const [key, child] of Object.entries(properties)) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) reportSchemaNode(obj[key], child, key, limits, objectGaps);
   }
   const parts: string[] = [];
   if (missing.length) parts.push(`missing_properties=${missing.join(',')}`);
-  if (claimGaps.length) parts.push(claimGaps.slice(0, 4).join(' '));
-  if (limits.length) parts.push(`invalid_fields=${limits.slice(0, 6).join(',')}`);
+  if (extra.length) parts.push(`extra_properties=${extra.join(',')}`);
+  if (objectGaps.length) parts.push(objectGaps.slice(0, 4).join(' '));
+  if (limits.length) parts.push(`invalid_fields=${limits.slice(0, 8).join(',')}`);
   return parts.join(' ') || 'schema_gap=none_detected_in_keys';
+}
+
+function reportSchemaNode(value: unknown, schema: JsonSchemaNode, path: string, limits: string[], objectGaps: string[]): void {
+  const types = schemaTypes(schema);
+  if (types.length > 0 && !matchesSchemaType(value, types)) {
+    if (schema.const !== undefined && value !== schema.const) limits.push(path === 'schemaVersion' ? 'schemaVersion.const' : `${path}.const`);
+    if (types.includes('object') && path.startsWith('claims[')) objectGaps.push(`${path}=not-object`);
+    else limits.push(`${path}.type`);
+    return;
+  }
+  if (schema.const !== undefined && value !== schema.const) limits.push(path === 'schemaVersion' ? 'schemaVersion.const' : `${path}.const`);
+  if (schema.enum && typeof value === 'string' && !schema.enum.includes(value)) limits.push(`${path}.enum`);
+  if (typeof value === 'string' && typeof schema.maxLength === 'number' && value.length > schema.maxLength) {
+    limits.push(`${path}.length=${value.length}>${schema.maxLength}`);
+  }
+  if (Array.isArray(value)) {
+    if (typeof schema.maxItems === 'number' && value.length > schema.maxItems) limits.push(`${path}.count=${value.length}>${schema.maxItems}`);
+    if (typeof schema.minItems === 'number' && value.length < schema.minItems) limits.push(`${path}.count=${value.length}<${schema.minItems}`);
+    if (schema.items) value.forEach((item, index) => reportSchemaNode(item, schema.items as JsonSchemaNode, `${path}[${index}]`, limits, objectGaps));
+    return;
+  }
+  if (value !== null && typeof value === 'object' && schema.properties) {
+    const row = value as Record<string, unknown>;
+    const absent = (schema.required ?? []).filter((key) => !Object.prototype.hasOwnProperty.call(row, key));
+    if (absent.length) objectGaps.push(`${path}.missing=${absent.join('+')}`);
+    const unexpected = Object.keys(row).filter((key) => !Object.prototype.hasOwnProperty.call(schema.properties, key));
+    if (unexpected.length) objectGaps.push(`${path}.extra=${unexpected.join('+')}`);
+    for (const [key, child] of Object.entries(schema.properties)) {
+      if (Object.prototype.hasOwnProperty.call(row, key)) reportSchemaNode(row[key], child, `${path}.${key}`, limits, objectGaps);
+    }
+  }
 }
 
 function tighten(node: unknown): void {
@@ -184,6 +251,10 @@ export async function groqChat(input: {
   model: string;
   prompt: BuiltPrompt;
   timeoutMs: number;
+  /** Defaults to the v1 explanation schema. */
+  schema?: unknown;
+  /** When true, a 429 is returned to the caller instead of being retried inside this request. */
+  surfaceRateLimits?: boolean;
   baseUrl?: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -193,6 +264,7 @@ export async function groqChat(input: {
   const started = Date.now();
   const endpoint = `${(input.baseUrl ?? GROQ_CHAT_URL).replace(/\/$/, '')}`;
   const url = endpoint.endsWith('/chat/completions') ? endpoint : `${endpoint}/chat/completions`;
+  const schema = input.schema ?? OUTPUT_JSON_SCHEMA;
   const body = JSON.stringify({
     model: input.model,
     messages: [
@@ -204,7 +276,7 @@ export async function groqChat(input: {
     max_completion_tokens: GROQ_GENERATION.maxOutputTokens,
     reasoning_effort: GROQ_GENERATION.reasoningEffort,
     include_reasoning: GROQ_GENERATION.includeReasoning,
-    response_format: groqResponseFormat(OUTPUT_JSON_SCHEMA),
+    response_format: groqResponseFormat(schema),
   });
   let attempt = 0;
   for (;;) {
@@ -225,7 +297,7 @@ export async function groqChat(input: {
     } finally {
       clearTimeout(timer);
     }
-    if (response.status === 429 && attempt < 2) {
+    if (response.status === 429 && !input.surfaceRateLimits && attempt < 2) {
       const wait = retryAfterMs(response, attempt);
       if (wait !== null) {
         attempt += 1;
@@ -235,7 +307,7 @@ export async function groqChat(input: {
     }
     const bodyText = await response.text();
     if (!response.ok) {
-      throw new Error(formatGroqHttpError(response.status, bodyText, input.apiKey));
+      throw new Error(formatGroqHttpError(response.status, bodyText, input.apiKey, response.headers, schema));
     }
     let parsed: GroqCompletion;
     try {
@@ -276,6 +348,8 @@ export function groqProvider(opts: GroqProviderOptions = {}): LlmProvider {
         model,
         prompt,
         timeoutMs,
+        schema: opts.schema,
+        surfaceRateLimits: opts.surfaceRateLimits,
         baseUrl: opts.baseUrl,
         fetchImpl: opts.fetchImpl,
         sleep: opts.sleep,

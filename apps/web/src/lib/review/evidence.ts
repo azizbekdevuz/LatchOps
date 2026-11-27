@@ -3,9 +3,26 @@ import { hashValue } from './canonical';
 import { detectSecrets, redactText } from './redact';
 import type { EvidenceItem, EvidenceKind, EvidenceSnapshot, RedactionReport } from './types';
 
-const MAX_SIDE_CHARS = 600;
+/** Per-side cap for conflict text. v3 does not raise this to hide a truncated side. */
+export const CONFLICT_SIDE_CHAR_LIMIT = 600;
 const MAX_COMMITS = 30;
 const MAX_REFLOG = 5;
+
+export function clipEvidenceSide(value: string, max = CONFLICT_SIDE_CHAR_LIMIT): { text: string; clipped: boolean; omittedChars: number } {
+  if (value.length <= max) return { text: value, clipped: false, omittedChars: 0 };
+  const omittedChars = value.length - max;
+  return { text: `${value.slice(0, max)}…[${omittedChars} chars truncated]`, clipped: true, omittedChars };
+}
+
+/** Reviewer-visible record. A later fact sheet must not read a truncated side as absence. */
+export function truncationMetadataLine(
+  ours: { clipped: boolean; omittedChars: number },
+  theirs: { clipped: boolean; omittedChars: number },
+): string {
+  const side = (name: string, state: { clipped: boolean; omittedChars: number }) =>
+    `${name}=${state.clipped ? 'truncated' : 'complete'} omitted_chars=${state.omittedChars}`;
+  return `truncation_metadata ${side('ours', ours)}; ${side('theirs', theirs)}`;
+}
 
 function clip(value: string, max: number): { text: string; clipped: boolean } {
   if (value.length <= max) return { text: value, clipped: false };
@@ -123,21 +140,23 @@ export function buildEvidence(input: {
       continue;
     }
     file.conflictBlocks.forEach((block, index) => {
-      const ours = clip(block.oursContent, MAX_SIDE_CHARS);
-      const theirs = clip(block.theirsContent, MAX_SIDE_CHARS);
+      const ours = clipEvidenceSide(block.oursContent);
+      const theirs = clipEvidenceSide(block.theirsContent);
       if (ours.clipped || theirs.clipped) {
-        truncationNotes.push(`Conflict block ${index + 1} in ${file.path} was truncated to ${MAX_SIDE_CHARS} chars per side.`);
+        truncationNotes.push(`Conflict block ${index + 1} in ${file.path} was truncated to ${CONFLICT_SIDE_CHAR_LIMIT} chars per side.`);
       }
+      const body = [
+        `path=${file.path}; block=${index + 1}; lines=${block.startLine}-${block.endLine}`,
+        'ours (HEAD, current branch):',
+        ours.text,
+        'theirs (MERGE_HEAD, incoming branch):',
+        theirs.text,
+      ];
+      if (ours.clipped || theirs.clipped) body.push(truncationMetadataLine(ours, theirs));
       add(
         'conflict',
         `Conflict ${index + 1} in ${file.path}`,
-        [
-          `path=${file.path}; block=${index + 1}; lines=${block.startLine}-${block.endLine}`,
-          'ours (HEAD, current branch):',
-          ours.text,
-          'theirs (MERGE_HEAD, incoming branch):',
-          theirs.text,
-        ].join('\n'),
+        body.join('\n'),
         `snapshot.unmergedFiles[${file.path}].conflictBlocks[${index}]`,
         true,
       );

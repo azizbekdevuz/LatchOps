@@ -3,6 +3,8 @@ import { GROQ_GENERATION } from './groq';
 import { EXPLANATION_SAMPLING, type LlmProvider } from './llm';
 import { buildPrompt } from './prompt';
 import { redactText } from './redact';
+import { validatePipelineV3 } from './pipeline-v3';
+import { validatePipelineV2 } from './resolve-spans';
 import { EXPLANATION_SCHEMA_VERSION, type EvidenceItem, type ExplanationMode, type KnowledgeChunk } from './types';
 import { validateExplanation } from './validate';
 
@@ -13,6 +15,9 @@ export interface ModeCallRecord {
   /** Fixture and draft outputs stay false. Only a live provider call can be true. */
   countsAsModelEvaluation: boolean;
   schemaVersion: number;
+  /** 1 keeps model-authored spans. 2 resolves spans. 3 adds the factual-safety checks. */
+  pipelineVersion: 1 | 2 | 3;
+  schemaValid: boolean;
   settings: {
     temperature: number;
     seed: number;
@@ -25,6 +30,8 @@ export interface ModeCallRecord {
   leakedFactIds: string[];
   promptChars: number;
   rawOutput: string | null;
+  /** Pipeline v2 JSON after deterministic span resolution. Null for v1 and for provider errors. */
+  resolvedOutput: string | null;
   validatedOutput: unknown;
   validationStatus: 'accepted' | 'rejected' | 'error';
   rejectionReasons: string[];
@@ -57,33 +64,48 @@ export async function compareExplanationModes(input: {
   plan: RecoveryPlanV1;
   signals: RepoSignalsV1;
   provider: LlmProvider;
+  /** Omit to run direct and RAG. A resume passes only the modes that do not already have an accepted call. */
+  modes?: readonly ExplanationMode[];
+  /** Default v1. v2 and v3 are opt-in and are not used by the live review service. */
+  pipeline?: 1 | 2 | 3;
 }): Promise<ModeCallRecord[]> {
+  const pipeline = input.pipeline ?? 1;
   const countable = countsAsModelEvaluation(input.provider.id);
   const calls: ModeCallRecord[] = [];
-  for (const mode of ['direct', 'rag'] as const) {
-    const prompt = buildPrompt(input.items, mode);
+  const modes = input.modes && input.modes.length > 0 ? input.modes : (['direct', 'rag'] as const);
+  for (const mode of modes) {
+    const prompt = buildPrompt(input.items, mode, { pipeline });
     const leakedFactIds = prompt.factEvidenceIds.filter((id) => !prompt.contextIds.includes(id));
+    const validationContext = {
+      prompt,
+      items: input.items,
+      knowledge: input.knowledge,
+      plan: input.plan,
+      signals: input.signals,
+    };
     try {
       const result = await input.provider.complete(prompt);
-      const { report, output } = validateExplanation(result.raw, {
-        prompt,
-        items: input.items,
-        knowledge: input.knowledge,
-        plan: input.plan,
-        signals: input.signals,
-      });
+      const validated = pipeline === 1
+        ? { ...validateExplanation(result.raw, validationContext), resolvedRaw: null as string | null }
+        : pipeline === 3
+          ? validatePipelineV3(result.raw, validationContext)
+          : validatePipelineV2(result.raw, validationContext);
+      const { report, output } = validated;
       calls.push({
         mode,
         provider: result.provider,
         model: result.model,
         countsAsModelEvaluation: countable,
         schemaVersion: EXPLANATION_SCHEMA_VERSION,
+        pipelineVersion: pipeline,
+        schemaValid: report.schemaValid,
         settings: generationSettings(input.provider.id),
         evidenceIds: prompt.evidenceIds,
         factEvidenceIds: prompt.factEvidenceIds,
         leakedFactIds,
         promptChars: prompt.user.length,
         rawOutput: redactText(result.raw).text,
+        resolvedOutput: validated.resolvedRaw === null ? null : redactText(validated.resolvedRaw).text,
         validatedOutput: output,
         validationStatus: report.status,
         rejectionReasons: report.rejectionReasons,
@@ -102,12 +124,15 @@ export async function compareExplanationModes(input: {
         model: input.provider.model,
         countsAsModelEvaluation: false,
         schemaVersion: EXPLANATION_SCHEMA_VERSION,
+        pipelineVersion: pipeline,
+        schemaValid: false,
         settings: generationSettings(input.provider.id),
         evidenceIds: prompt.evidenceIds,
         factEvidenceIds: prompt.factEvidenceIds,
         leakedFactIds,
         promptChars: prompt.user.length,
         rawOutput: null,
+        resolvedOutput: null,
         validatedOutput: null,
         validationStatus: 'error',
         rejectionReasons: [],

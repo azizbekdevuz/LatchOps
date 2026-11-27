@@ -33,4 +33,42 @@ describe('compareExplanationModes', () => {
     expect(calls.every((call) => call.validationStatus === 'error' && call.countsAsModelEvaluation === false && call.rawOutput === null)).toBe(true);
     expect(calls[0].error).toContain('provider unavailable');
   });
+
+  it('runs only the requested mode when a resume skips a completed one', async () => {
+    const seen: string[] = [];
+    const provider = fixtureProvider((prompt) => {
+      seen.push(prompt.mode);
+      return draftExplanation(items, prompt.mode);
+    });
+    const calls = await compareExplanationModes({ items, knowledge: KNOWLEDGE_BASE, plan, signals, provider, modes: ['rag'] });
+    expect(seen).toEqual(['rag']);
+    expect(calls.map((call) => call.mode)).toEqual(['rag']);
+  });
+
+  it('keeps the raw v2 response and stores the resolved spans separately', async () => {
+    const conflictId = items.find((item) => item.kind === 'conflict')!.id;
+    const provider = fixtureProvider(() => JSON.stringify({
+      summary: 'Merge stopped on a conflict.',
+      claims: [{
+        id: 'C1',
+        text: 'Ours sets PORT=8443.',
+        type: 'state',
+        key: true,
+        citations: [conflictId],
+        confidence: 'high',
+        basis: 'fact',
+      }],
+      uncertainties: ['Which side is intended is not in the evidence.'],
+      recommendedAlternativeId: 'complete_merge',
+      humanDecisionNeeded: 'Pick complete or abort.',
+      schemaVersion: 1,
+    }));
+    const calls = await compareExplanationModes({ items, knowledge: KNOWLEDGE_BASE, plan, signals, provider, modes: ['direct'], pipeline: 2 });
+    expect(calls[0]?.pipelineVersion).toBe(2);
+    expect(calls[0]?.rawOutput).not.toContain('"spans"');
+    expect(calls[0]?.resolvedOutput).toContain('snapshot.unmergedFiles');
+    expect(calls[0]?.schemaValid).toBe(true);
+    expect(calls[0]?.validationStatus).toBe('accepted');
+    expect(calls[0]?.countsAsModelEvaluation).toBe(false);
+  });
 });

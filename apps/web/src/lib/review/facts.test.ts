@@ -33,7 +33,8 @@ describe('extractFacts S01', () => {
     const rendered = renderFactSheet(sheet);
     expect(rendered).not.toContain('REPLICAS=1');
     expect(rendered).toContain('original assignment is unknown');
-    expect(rendered).toContain(`span=${conflict.evidenceId} ${conflict.source}`);
+    expect(rendered).toContain(`span="${conflict.evidenceId} ${conflict.source}"`);
+    expect(rendered).not.toContain(`span="${conflict.evidenceId} ${conflict.source} key=`);
     expect(parseAssignments(MERGE_CONFLICT_DEMO.baseEnv).get('REPLICAS')).toBe('1');
   });
 
@@ -111,12 +112,15 @@ describe('S01 evidence record', () => {
             model: 'openai/gpt-oss-20b',
             countsAsModelEvaluation: true,
             schemaVersion: 1,
+            pipelineVersion: 1,
+            schemaValid: true,
             settings: { temperature: 0, seed: 7, maxOutputTokens: 4096, reasoningEffort: 'low', includeReasoning: false },
             evidenceIds: ['E6'],
             factEvidenceIds: ['E6'],
             leakedFactIds: [],
             promptChars: 100,
             rawOutput: '{}',
+            resolvedOutput: null,
             validatedOutput: null,
             validationStatus: 'accepted',
             rejectionReasons: [],
