@@ -3,9 +3,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { computeRepositoryFingerprint } from '@latchops/schema';
-import { createRequire } from 'node:module';
+import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, afterEach, describe, expect, it } from 'vitest';
+import { beforeAll, afterAll, afterEach, describe, expect, it } from 'vitest';
 import { resetPendingStoreForTest } from './pending-send.js';
 import { hashRawBytes } from './request-hash.js';
 
@@ -16,9 +16,10 @@ const FP = computeRepositoryFingerprint({
 });
 const workerPath = fileURLToPath(new URL('./pending-send.worker.mjs', import.meta.url));
 const cliRoot = fileURLToPath(new URL('../..', import.meta.url));
+let workerModule: string;
 
 function runWorker(op: string, payload: Record<string, unknown>) {
-  const result = spawnSync(process.execPath, [workerPath, op, JSON.stringify(payload)], {
+  const result = spawnSync(process.execPath, [workerPath, workerModule, op, JSON.stringify(payload)], {
     encoding: 'utf8',
     cwd: cliRoot,
   });
@@ -31,15 +32,22 @@ function runWorker(op: string, payload: Record<string, unknown>) {
 describe('pending-send cross-process retry proof', () => {
   let stateDir: string;
 
-  beforeAll(() => {
-    const compiler = createRequire(import.meta.url).resolve('typescript/bin/tsc');
-    const build = spawnSync(process.execPath, [compiler, '-p', 'tsconfig.json'], {
-      cwd: cliRoot,
-      encoding: 'utf8',
+  let workerDir: string | undefined;
+
+  beforeAll(async () => {
+    workerDir = await fs.mkdtemp(path.join(os.tmpdir(), 'latchops-worker-'));
+    workerModule = path.join(workerDir, 'pending-send.mjs');
+    await build({
+      entryPoints: [fileURLToPath(new URL('./pending-send.ts', import.meta.url))],
+      outfile: workerModule,
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
     });
-    if (build.status !== 0) {
-      throw new Error(`CLI build failed for cross-process tests:\n${build.stderr}`);
-    }
+  });
+
+  afterAll(async () => {
+    if (workerDir) await fs.rm(workerDir, { recursive: true, force: true });
   });
 
   afterEach(async () => {

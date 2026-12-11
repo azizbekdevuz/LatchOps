@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import manifest from '../package.json' with { type: 'json' };
 import { program } from 'commander';
 import { snapshotCommand } from './commands/snapshot.js';
 import { sendCommand } from './commands/send.js';
@@ -10,7 +11,7 @@ import { doctorCommand } from './commands/doctor.js';
 program
   .name('lops')
   .description('LatchOps CLI - inspect repository state and generate deterministic recovery diagnostics')
-  .version('1.0.0');
+  .version(manifest.version);
 
 program
   .command('snapshot')

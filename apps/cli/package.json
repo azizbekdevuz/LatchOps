@@ -1,8 +1,14 @@
 {
-  "name": "@latchops/cli",
-  "version": "1.0.0",
+  "name": "latchops",
+  "version": "1.0.1",
   "type": "module",
-  "files": ["dist"],
+  "files": ["dist/index.js"],
+  "description": "Capture and diagnose Git conflicts and send evidence to LatchOps.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azizbekdevuz/LatchOps.git",
+    "directory": "apps/cli"
+  },
   "engines": { "node": ">=20.9.0" },
   "bin": {
     "lops": "./dist/index.js",
@@ -10,20 +16,23 @@
   },
   "main": "./dist/index.js",
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --external:commander --external:zod --outfile=dist/index.js",
+    "prepack": "pnpm run build",
+    "dev": "pnpm run build --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "commander": "^13.0.0",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
     "@latchops/schema": "workspace:*",
     "@latchops/state-engine": "workspace:*",
     "@latchops/recovery-engine": "workspace:*",
-    "commander": "^13.0.0"
-  },
-  "devDependencies": {
     "@types/node": "^22.10.2",
+    "esbuild": "0.28.2",
     "typescript": "^5.7.2",
     "vite": "6.4.5",
     "vitest": "4.1.12"

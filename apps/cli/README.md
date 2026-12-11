@@ -1,8 +1,20 @@
-# LatchOps CLI (`@latchops/cli`)
+# LatchOps CLI
 
-Workspace package for read-only Git diagnostics and deterministic recovery. Diagnosis, planning and verification run locally without a network call or an LLM. The npm package is currently available as a local build.
+CLI for read-only Git diagnostics and deterministic recovery planning and verification. These commands run locally without an LLM or network access.
 
-## Run from monorepo (recommended)
+## Installation
+
+Use Node.js 20.9 or later and Git. Install or run the standalone package with:
+
+```sh
+npm install -g latchops
+lops --help
+npx latchops --help
+```
+
+Both `latchops` and `lops` are available after global installation.
+
+## Run from the source checkout
 
 ```bash
 # From repository root
@@ -54,7 +66,7 @@ pnpm cli send -u http://localhost:3000
 - Bearer tokens are **never** stored in the state file.
 - Override for CI: `latchops send --idempotency-key <key>`
 
-The root `package.json` script `"cli": "pnpm --filter @latchops/cli --"` forwards arguments to the built CLI (`latchops` binary inside the package).
+The root `package.json` script `"cli": "pnpm --filter latchops --"` forwards arguments to the built CLI (`latchops` binary inside the package).
 
 ## Commands
 
@@ -104,56 +116,13 @@ The root `package.json` script `"cli": "pnpm --filter @latchops/cli --"` forward
 
 Exit codes are stable and documented in `apps/cli/src/exit-codes.ts` (`0` success/clean, `1` runtime error, `2` usage error, `3` not a repo / git missing, `4` issues found, `5` verification incomplete).
 
-## Local install from tarballs
+## Install from a local tarball
 
-Use Node.js 20.9 or later, Git, and the pnpm version pinned at the repository root. Build and pack the four artifacts from the monorepo. The commands below use PowerShell.
+From the workspace root, build and pack the standalone CLI. The internal packages are bundled.
 
 ```powershell
-pnpm install --frozen-lockfile
 pnpm build:cli
-$packDir = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) "latchops-packs-$([guid]::NewGuid())")).FullName
-foreach ($pkg in 'packages/schema','packages/state-engine','packages/recovery-engine','apps/cli') {
-  pnpm --dir $pkg pack --pack-destination $packDir
-  if ($LASTEXITCODE -ne 0) { throw "Packing failed for $pkg" }
-}
-$artifacts = @(Get-ChildItem -LiteralPath $packDir -Filter '*.tgz' | ForEach-Object FullName)
-$installDir = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) "latchops-install-$([guid]::NewGuid())")).FullName
-Set-Location $installDir
-npm init -y
-npm install @artifacts
-npm exec -- lops --help
+pnpm --dir apps/cli pack
+npm install -g ./apps/cli/latchops-1.0.1.tgz
+lops --version
 ```
-
-For pnpm, create the following manifest in a second clean directory before running `pnpm install`. The overrides resolve the unpublished transitive dependencies from the same four tarballs.
-
-```powershell
-$localDependencies = @{}
-foreach ($name in 'schema','state-engine','recovery-engine','cli') {
-  $tarball = Join-Path $packDir "latchops-$name-1.0.0.tgz"
-  $localDependencies["@latchops/$name"] = 'file:' + ($tarball -replace '\\', '/')
-}
-@{name='local-lops'; version='1.0.0'; private=$true; dependencies=$localDependencies
-  pnpm=@{overrides=$localDependencies}} | ConvertTo-Json -Depth 5 | Set-Content package.json
-pnpm install
-pnpm exec lops --help
-```
-
-The compatibility command `latchops` remains available.
-
-## Direct binary (after build)
-
-```bash
-node apps/cli/dist/index.js snapshot --pretty
-# or, when linked in development:
-pnpm --filter @latchops/cli exec latchops --help
-```
-
-## Related workspace packages
-
-- `@latchops/schema` — shared Zod schemas (`SnapshotV1`, `RepoSignalsV1`, `RecoveryPlanV1`, `VerificationResultV1`)
-- `@latchops/state-engine` — capture + pure classifier
-- `@latchops/recovery-engine` — deterministic plan generation + verification
-
-## Future publishing
-
-A public `npm install -g @latchops/cli` release is planned but **not available yet**. Track the root [README](../../README.md) for updates.

@@ -1,14 +1,8 @@
 import { pathToFileURL } from 'node:url';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distModule = path.join(__dirname, '../../dist/send/pending-send.js');
-
-const op = process.argv[2];
-const payload = JSON.parse(process.argv[3] ?? '{}');
-
-const mod = await import(pathToFileURL(distModule).href);
+const [, , workerModule, op, input] = process.argv;
+const payload = JSON.parse(input ?? '{}');
+const mod = await import(pathToFileURL(workerModule).href);
 
 let result;
 switch (op) {
