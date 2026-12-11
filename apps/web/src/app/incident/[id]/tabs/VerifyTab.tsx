@@ -1,4 +1,5 @@
 'use client';
+import { useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useState } from 'react';
 import { Upload, FileText, PartyPopper, AlertTriangle, X, Loader2 } from 'lucide-react';
@@ -13,6 +14,8 @@ const STATUS_STYLES: Record<string, { border: string; label: string }> = {
 };
 
 export default function VerifyTab({ data }: { data: IncidentData }) {
+  const t = useT();
+  const label = useUiLabel();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [altId, setAltId] = useState<string>('');
@@ -48,29 +51,27 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="bg-bg-secondary border border-border-color rounded-lg p-6">
-        <h2 className="text-lg font-semibold mb-2">Verify Your Progress</h2>
+        <h2 className="text-lg font-semibold mb-2">{t("Verify Your Progress")}</h2>
         <p className="text-text-secondary">
-          After following the recovery plan, capture a fresh snapshot with{' '}
-          <code className="px-2 py-1 bg-bg-tertiary rounded">latchops send</code> (or{' '}
-          <code className="px-2 py-1 bg-bg-tertiary rounded">latchops snapshot</code>) and upload it.
-          Verification compares the before/after signals against the saved plan — deterministically.
+          {t('After following the plan, capture a new snapshot and upload its JSON to compare the repository before and after recovery.')}
+          {' '}<code className="rounded bg-bg-tertiary px-2 py-1">latchops snapshot</code>
         </p>
       </div>
 
       {alternatives.length > 0 && (
         <div className="bg-bg-secondary border border-border-color rounded-lg p-4">
           <label className="block text-sm font-medium text-text-muted mb-2">
-            Which alternative did you follow?
+            {t("Which alternative did you follow?")}
           </label>
           <select
             value={altId}
             onChange={(e) => setAltId(e.target.value)}
             className="w-full bg-bg-primary border border-border-color rounded-md p-2 text-sm"
           >
-            <option value="">(not specified)</option>
+            <option value="">{t("(not specified)")}</option>
             {alternatives.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.title}
+                {label(a.title)}
               </option>
             ))}
           </select>
@@ -87,7 +88,7 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
                 onClick={() => setFile(null)}
                 className="px-4 py-2 bg-bg-tertiary border border-border-color rounded-md text-sm font-medium"
               >
-                Remove
+                {t("Remove")}
               </button>
               <button
                 onClick={handleUpload}
@@ -95,14 +96,14 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
                 className="px-4 py-2 bg-accent-blue hover:bg-accent-blue/80 disabled:opacity-50 rounded-md text-sm font-medium flex items-center gap-2"
               >
                 {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {uploading ? 'Verifying...' : 'Verify Snapshot'}
+                {uploading ? t("Verifying...") : t("Verify Snapshot")}
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
             <Upload className="w-12 h-12 text-text-muted mx-auto" />
-            <p className="font-medium">Upload a new snapshot JSON</p>
+            <p className="font-medium">{t("Upload a new snapshot JSON")}</p>
             <input
               type="file"
               accept=".json"
@@ -114,7 +115,7 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
               htmlFor="verify-upload"
               className="inline-block px-4 py-2 bg-bg-tertiary border border-border-color rounded-md text-sm font-medium cursor-pointer"
             >
-              Select File
+              {t("Select File")}
             </label>
           </div>
         )}
@@ -123,7 +124,7 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
       {error && (
         <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-4 flex items-center gap-3">
           <X className="w-6 h-6 text-red-400" />
-          <p className="text-text-secondary">{error}</p>
+          <p className="text-text-secondary">{label(error ?? '')}</p>
         </div>
       )}
 
@@ -133,6 +134,8 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
 }
 
 function VerificationResultView({ result }: { result: VerificationResultV1 }) {
+  const t = useT();
+  const label = useUiLabel();
   const style = STATUS_STYLES[result.status] ?? STATUS_STYLES.manual_review;
   const succeeded = result.status === 'succeeded';
 
@@ -145,16 +148,16 @@ function VerificationResultView({ result }: { result: VerificationResultV1 }) {
           <AlertTriangle className="w-8 h-8 text-yellow-500" />
         )}
         <div>
-          <h3 className="text-lg font-semibold">{style.label}</h3>
+          <h3 className="text-lg font-semibold">{label(style.label)}</h3>
           <p className="text-sm text-text-muted capitalize">
-            {result.beforeState.replace(/_/g, ' ')} → {result.afterState.replace(/_/g, ' ')}
+            {label(result.beforeState)} → {label(result.afterState)}
           </p>
         </div>
       </div>
 
       {result.reasons.length > 0 && (
         <div>
-          <h4 className="text-sm font-medium text-text-muted mb-1">Reasons</h4>
+          <h4 className="text-sm font-medium text-text-muted mb-1">{t("Reasons")}</h4>
           <ul className="space-y-1">
             {result.reasons.map((r, i) => (
               <li key={i} className="text-sm text-text-secondary">• {r}</li>
@@ -165,7 +168,7 @@ function VerificationResultView({ result }: { result: VerificationResultV1 }) {
 
       {result.changedSignals.length > 0 && (
         <div>
-          <h4 className="text-sm font-medium text-text-muted mb-1">Changed signals</h4>
+          <h4 className="text-sm font-medium text-text-muted mb-1">{t("Changed signals")}</h4>
           <div className="space-y-1 font-mono text-xs">
             {result.changedSignals.map((c, i) => (
               <div key={i} className="flex items-center gap-2">
@@ -181,7 +184,7 @@ function VerificationResultView({ result }: { result: VerificationResultV1 }) {
 
       {result.remainingIssues.length > 0 && (
         <div>
-          <h4 className="text-sm font-medium text-text-muted mb-1">Remaining</h4>
+          <h4 className="text-sm font-medium text-text-muted mb-1">{t("Remaining")}</h4>
           <ul className="space-y-1">
             {result.remainingIssues.map((r, i) => (
               <li key={i} className="flex items-center gap-2 text-sm">

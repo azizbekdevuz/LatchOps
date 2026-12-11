@@ -1,4 +1,5 @@
 'use client';
+import { LanguageSwitch, useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
@@ -7,6 +8,8 @@ import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 
 export default function SignUpPage() {
+  const t = useT();
+  const label = useUiLabel();
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,24 +79,25 @@ export default function SignUpPage() {
     'w-full px-3.5 py-2.5 rounded-lg bg-bg-primary border border-border-color text-text-primary placeholder-text-muted focus:border-accent-green focus:outline-none transition-colors text-sm';
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center p-4 bg-bg-primary overflow-hidden">
+    <main id="main-content" tabIndex={-1} className="relative min-h-screen flex items-center justify-center p-4 bg-bg-primary overflow-hidden">
       <div className="aurora" aria-hidden="true" />
       <div className="absolute inset-0 bg-grid pointer-events-none" aria-hidden="true" />
       <div className="relative w-full max-w-md">
-        <div className="rounded-xl border border-border-color bg-bg-secondary/90 backdrop-blur p-8 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
+        <div className="mb-3 flex justify-end"><LanguageSwitch /></div>
+        <div className="rounded-xl border border-border-color bg-bg-secondary/90 backdrop-blur p-5 sm:p-8 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
           <Link href="/" className="flex justify-center mb-2 no-underline hover:no-underline">
             <BrandLogo className="h-10 w-auto" />
           </Link>
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-muted text-center mb-8">
-            incident room access
+            {t("incident room access")}
           </p>
           <h1 className="font-display text-lg font-semibold mb-6 text-center text-text-primary">
-            Create your account
+            {t("Create your account")}
           </h1>
 
           {errorMessage && (
             <div className="mb-4 p-3 rounded-lg bg-accent-red/10 border border-accent-red/40 text-accent-red text-sm" role="alert">
-              {errorMessage}
+              {label(errorMessage)}
             </div>
           )}
 
@@ -118,7 +122,7 @@ export default function SignUpPage() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              Continue with Google
+              {t("Continue with Google")}
             </button>
 
             <button
@@ -132,20 +136,20 @@ export default function SignUpPage() {
                   d="M12 3C6.477 3 2 6.463 2 10.691c0 2.648 1.787 4.972 4.473 6.317l-.982 3.632c-.073.268.21.479.448.334l4.134-2.792c.634.084 1.28.127 1.927.127 5.523 0 10-3.463 10-7.618S17.523 3 12 3z"
                 />
               </svg>
-              Continue with Kakao
+              {t("Continue with Kakao")}
             </button>
           </div>
 
           <div className="my-6 flex items-center">
             <div className="flex-1 hairline"></div>
-            <span className="px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">or with email</span>
+            <span className="px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">{t("or with email")}</span>
             <div className="flex-1 hairline"></div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="name" className="block text-sm font-medium mb-1.5 text-text-secondary">
-                Name
+                {t("Name")}
               </label>
               <input
                 id="name"
@@ -159,7 +163,7 @@ export default function SignUpPage() {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium mb-1.5 text-text-secondary">
-                Email
+                {t("Email")}
               </label>
               <input
                 id="email"
@@ -173,7 +177,7 @@ export default function SignUpPage() {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium mb-1.5 text-text-secondary">
-                Password
+                {t("Password")}
               </label>
               <input
                 id="password"
@@ -188,7 +192,7 @@ export default function SignUpPage() {
 
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium mb-1.5 text-text-secondary">
-                Confirm Password
+                {t("Confirm Password")}
               </label>
               <input
                 id="confirmPassword"
@@ -205,14 +209,14 @@ export default function SignUpPage() {
               disabled={isLoading}
               className="btn btn-primary w-full !py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? 'Creating account…' : 'Create Account'}
+              {isLoading ? t("Creating account…") : t("Create Account")}
             </button>
           </form>
 
           <p className="text-center text-sm text-text-muted mt-6">
-            Already have an account?{' '}
+            {t("Already have an account?")}{' '}
             <Link href="/auth/signin" className="text-accent-green hover:underline">
-              Sign in
+              {t("Sign in")}
             </Link>
           </p>
         </div>

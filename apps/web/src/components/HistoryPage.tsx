@@ -1,6 +1,7 @@
 'use client';
+import { useLocale, useT, useUiLabel } from '@/lib/i18n/client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Search, ChevronRight, CheckCircle, XCircle, GitBranch, Calendar, Clock, AlertCircle } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Header } from './Header';
@@ -26,11 +27,20 @@ interface HistoryPageProps {
 }
 
 export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
+  const t = useT();
+  const locale = useLocale();
+  const label = useUiLabel();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLog, setSelectedLog] = useState<SessionLog | null>(null);
   const [sessions, setSessions] = useState<SessionLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const hasSelection = selectedLog !== null;
+
+  useEffect(() => {
+    if (hasSelection) dialog.current?.showModal();
+  }, [hasSelection]);
 
   useEffect(() => {
     loadSessions();
@@ -59,7 +69,7 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -125,12 +135,12 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
     return (
       <div className="min-h-screen bg-[var(--bg-primary)]">
         <Header />
-        <div className="flex items-center justify-center py-20">
+        <main id="main-content" tabIndex={-1} className="flex items-center justify-center py-20" role="status">
           <div className="flex items-center gap-3">
             <div className="w-5 h-5 border-2 border-[var(--accent-blue)] border-t-transparent rounded-full animate-spin" />
-            <p className="text-[var(--text-secondary)]">Loading sessions...</p>
+            <p className="text-[var(--text-secondary)]">{t("Loading sessions...")}</p>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -139,12 +149,12 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
     <div className="min-h-screen bg-[var(--bg-primary)]">
       <Header />
 
-      <div className="max-w-6xl mx-auto px-6 py-8">
+      <main id="main-content" tabIndex={-1} className="max-w-6xl mx-auto px-4 py-8 sm:px-6">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Recovery History</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-2">{t("Recovery History")}</h1>
           <p className="text-[var(--text-secondary)]">
-            View past recovery sessions and agent decision traces
+            {t("View past recovery sessions and agent decision traces")}
           </p>
         </div>
 
@@ -153,7 +163,9 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
           <input
             type="text"
-            placeholder="Search by title, issue type..."
+            aria-label={t('Search recovery history')}
+            name="history-search"
+            placeholder={t('Search by title, issue type...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg pl-11 pr-4 py-2.5 text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-blue)] transition-colors text-sm"
@@ -161,52 +173,54 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-[rgba(248,81,73,0.1)] border border-[var(--accent-red)] rounded-lg text-[var(--accent-red)] flex items-center gap-2">
+          <div role="alert" className="mb-6 p-4 bg-[rgba(248,81,73,0.1)] border border-[var(--accent-red)] rounded-lg text-[var(--accent-red)] flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
-            {error}
+            {label(error)}
           </div>
         )}
 
         {/* Sessions List */}
-        {filteredSessions.length === 0 ? (
+        {error ? null : filteredSessions.length === 0 ? (
           <div className="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg p-12 text-center">
             <GitBranch className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-4" />
             <h3 className="text-lg font-medium text-[var(--text-primary)] mb-2">
-              {sessions.length === 0 ? 'No recovery sessions yet' : 'No sessions match your search'}
+              {sessions.length === 0 ? t("No recovery sessions yet") : t("No sessions match your search")}
             </h3>
             <p className="text-[var(--text-secondary)] text-sm">
               {sessions.length === 0
-                ? 'Upload a snapshot from the dashboard to start your first recovery session.'
-                : 'Try adjusting your search terms.'}
+                ? t("Upload a snapshot from the dashboard to start your first recovery session.")
+                : t("Try adjusting your search terms.")}
             </p>
           </div>
         ) : (
           <div className="space-y-3">
             {filteredSessions.map((session) => (
-              <div
+              <button
                 key={session.id}
-                className="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg p-4 hover:border-[var(--accent-blue)]/50 transition-colors cursor-pointer group"
+                type="button"
+                aria-haspopup="dialog"
+                className="block w-full rounded-lg border border-border-color bg-bg-secondary p-4 text-left transition-colors hover:border-accent-blue/50"
                 onClick={() => setSelectedLog(session)}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 text-[var(--text-muted)] text-sm">
+                <span className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
+                    <span className="flex items-center gap-2 text-[var(--text-muted)] text-sm">
                       <Calendar className="w-4 h-4" />
                       <span>{formatDate(session.createdAt)}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
+                    </span>
+                    <span className="flex min-w-0 items-center gap-2">
                       <GitBranch className="w-4 h-4 text-[var(--text-muted)]" />
-                      <span className="text-[var(--accent-blue)] font-medium">
+                      <span className="break-all font-medium text-accent-blue">
                         {session.title || session.id.slice(0, 12)}
                       </span>
-                    </div>
+                    </span>
                     {session.analysis && (
                       <Badge variant={getIssueTypeVariant(session.analysis.incidentType)}>
-                        {getIssueTypeLabel(session.analysis.incidentType)}
+                        {label(getIssueTypeLabel(session.analysis.incidentType))}
                       </Badge>
                     )}
-                  </div>
-                  <div className="flex items-center gap-3">
+                  </span>
+                  <span className="flex items-center gap-3">
                     <Badge variant={getStatusVariant(session.status)}>
                       {session.status === 'resolved' || session.status === 'ready' ? (
                         <CheckCircle className="w-3 h-3" />
@@ -215,46 +229,49 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
                       ) : (
                         <Clock className="w-3 h-3" />
                       )}
-                      {session.status.charAt(0).toUpperCase() + session.status.slice(1)}
+                      {locale === 'ko' ? label(session.status) : session.status.charAt(0).toUpperCase() + session.status.slice(1)}
                     </Badge>
                     <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-blue)] transition-colors" />
-                  </div>
-                </div>
+                  </span>
+                </span>
                 {session.analysis?.summary && (
-                  <p className="mt-2 text-sm text-[var(--text-secondary)] line-clamp-1">
+                  <span className="mt-2 block text-sm text-[var(--text-secondary)] line-clamp-1">
                     {session.analysis.summary}
-                  </p>
+                  </span>
                 )}
-              </div>
+              </button>
             ))}
           </div>
         )}
-      </div>
+      </main>
 
       {/* Detail Modal */}
       {selectedLog && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          onClick={() => setSelectedLog(null)}
+        <dialog
+          ref={dialog}
+          aria-labelledby="session-dialog-title"
+          className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-xl border border-border-color bg-bg-secondary text-text-primary backdrop:bg-black/70"
+          onClose={() => setSelectedLog(null)}
         >
           <div
-            className="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col"
-            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[85dvh] flex-col overflow-hidden"
           >
             {/* Modal Header */}
             <div className="border-b border-[var(--border-color)] p-6">
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                    {selectedLog.title || 'Recovery Session'}
+                  <h2 id="session-dialog-title" className="text-lg font-semibold text-[var(--text-primary)]">
+                    {selectedLog.title || t("Recovery Session")}
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
-                    {selectedLog.analysis?.summary || 'No summary available'}
+                    {selectedLog.analysis?.summary || t("No summary available")}
                   </p>
                 </div>
                 <button
-                  onClick={() => setSelectedLog(null)}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1"
+                  type="button"
+                  aria-label={t('Close')}
+                  onClick={() => dialog.current?.close()}
+                  className="grid size-11 shrink-0 place-items-center text-text-muted hover:text-text-primary"
                 >
                   <XCircle className="w-5 h-5" />
                 </button>
@@ -267,11 +284,11 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
                 </div>
                 {selectedLog.analysis && (
                   <Badge variant={getIssueTypeVariant(selectedLog.analysis.incidentType)}>
-                    {getIssueTypeLabel(selectedLog.analysis.incidentType)}
+                    {label(getIssueTypeLabel(selectedLog.analysis.incidentType))}
                   </Badge>
                 )}
                 <Badge variant={getStatusVariant(selectedLog.status)}>
-                  {selectedLog.status.charAt(0).toUpperCase() + selectedLog.status.slice(1)}
+                  {locale === 'ko' ? label(selectedLog.status) : selectedLog.status.charAt(0).toUpperCase() + selectedLog.status.slice(1)}
                 </Badge>
               </div>
             </div>
@@ -279,7 +296,7 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
             {/* Trace Pipeline */}
             <div className="flex-1 overflow-y-auto p-6">
               <h3 className="text-sm font-medium text-[var(--text-muted)] uppercase tracking-wide mb-4">
-                Deterministic Pipeline Trace
+                {t("Deterministic Pipeline Trace")}
               </h3>
               <div className="space-y-4">
                 {getTraceSteps(selectedLog.traces).map((step, index) => (
@@ -302,18 +319,18 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
                     </div>
                     <div className="flex-1 pb-4">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="font-medium text-[var(--text-primary)]">{step.label}</span>
+                        <span className="font-medium text-[var(--text-primary)]">{label(step.label)}</span>
                         {step.trace && (
-                          <Badge variant="success" className="text-xs">Done</Badge>
+                          <Badge variant={step.trace.success ? 'success' : 'error'} className="text-xs">{step.trace.success ? t('Done') : t('Failed')}</Badge>
                         )}
                       </div>
                       {step.trace ? (
                         <p className="text-sm text-[var(--text-secondary)]">
-                          Completed{step.trace.success ? '' : ' (failed)'} at{' '}
-                          {new Date(step.trace.createdAt).toLocaleTimeString()}
+                          {step.trace.success ? t('Completed') : t('Failed')} ·{' '}
+                          {new Date(step.trace.createdAt).toLocaleTimeString(locale)}
                         </p>
                       ) : (
-                        <p className="text-sm text-[var(--text-muted)]">Not executed</p>
+                        <p className="text-sm text-text-muted">{t('Not executed')}</p>
                       )}
                     </div>
                   </div>
@@ -324,10 +341,10 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
             {/* Modal Footer */}
             <div className="border-t border-[var(--border-color)] p-4 flex justify-end gap-3">
               <button
-                onClick={() => setSelectedLog(null)}
+                onClick={() => dialog.current?.close()}
                 className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
-                Close
+                {t("Close")}
               </button>
               <button
                 onClick={() => {
@@ -336,11 +353,11 @@ export function HistoryPage({ onNavigateToSession }: HistoryPageProps) {
                 }}
                 className="px-4 py-2 text-sm bg-[var(--accent-green)] text-white rounded-lg hover:bg-[var(--accent-green)]/90 transition-colors"
               >
-                Open Session
+                {t("Open Session")}
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

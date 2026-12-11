@@ -1,5 +1,6 @@
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
@@ -7,32 +8,29 @@ import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 
 const pgPort = Number(process.env.AUTH_E2E_PG_PORT);
-const databaseUrl = `postgresql://latchops:latchops@127.0.0.1:${pgPort}/latchops_auth_test`;
-const stateFile = join(process.cwd(), 'e2e', '.auth-pg.json');
+const databaseUrl = process.env.AUTH_E2E_DATABASE_URL ?? `postgresql://latchops:latchops@127.0.0.1:${pgPort}/latchops_auth_test`;
 
-export default async function globalSetup(): Promise<void> {
-  if (!pgPort) throw new Error('AUTH_E2E_PG_PORT is missing');
-  const databaseDir = mkdtempSync(join(tmpdir(), 'latchops-auth-pg-'));
-  const postgres = new EmbeddedPostgres({
-    databaseDir,
+export default async function globalSetup() {
+  const postgres = process.env.AUTH_E2E_DATABASE_URL ? null : new EmbeddedPostgres({
+    databaseDir: mkdtempSync(join(tmpdir(), 'latchops-auth-pg-')),
     user: 'latchops',
     password: 'latchops',
     port: pgPort,
     persistent: false,
   });
   try {
-    await postgres.initialise();
-    await postgres.start();
-    writeFileSync(stateFile, JSON.stringify({ databaseDir, port: pgPort }), 'utf8');
-    await postgres.createDatabase('latchops_auth_test');
-
-    const pushed = spawnSync('pnpm', ['exec', 'prisma', 'db', 'push', '--skip-generate', '--accept-data-loss'], {
+    if (postgres) {
+      await postgres.initialise();
+      await postgres.start();
+      await postgres.createDatabase('latchops_auth_test');
+    }
+    const prismaCli = createRequire(join(process.cwd(), 'package.json')).resolve('prisma/build/index.js');
+    execFileSync(process.execPath, [prismaCli, 'migrate', 'deploy'], {
       cwd: process.cwd(),
       env: { ...process.env, DATABASE_URL: databaseUrl },
       stdio: 'inherit',
-      shell: true,
+      timeout: 90_000,
     });
-    if (pushed.status !== 0) throw new Error('prisma db push failed for the disposable auth database');
 
     const prisma = new PrismaClient({ datasourceUrl: databaseUrl });
     try {
@@ -47,7 +45,8 @@ export default async function globalSetup(): Promise<void> {
       await prisma.$disconnect();
     }
   } catch (error) {
-    await postgres.stop().catch(() => undefined);
+    await postgres?.stop();
     throw error;
   }
+  return async () => { await postgres?.stop(); };
 }

@@ -1,4 +1,5 @@
 'use client';
+import { useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useState } from 'react';
 import {
@@ -48,6 +49,7 @@ function CommandList({
   idPrefix: string;
   tone?: 'default' | 'verify' | 'undo';
 }) {
+  const t = useT();
   if (commands.length === 0) return null;
   const toneClasses =
     tone === 'verify'
@@ -63,18 +65,18 @@ function CommandList({
           <code className="flex-1 break-all">{cmd.display}</code>
           {cmd.readOnly && (
             <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-500/20 text-green-400 flex items-center gap-1">
-              <Eye className="w-3 h-3" /> read-only
+              <Eye className="w-3 h-3" /> {" "}{t("read-only")}
             </span>
           )}
           {cmd.containsPlaceholder && (
             <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400">
-              edit first
+              {t("edit first")}
             </span>
           )}
           <button
             onClick={() => copy(cmd.display, `${idPrefix}-${i}`)}
             className="opacity-0 group-hover:opacity-100 p-1 hover:bg-bg-tertiary rounded transition-all"
-            title="Copy"
+            title={t("Copy")}
           >
             {copied === `${idPrefix}-${i}` ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
           </button>
@@ -95,6 +97,8 @@ function StepCard({
   copy: (t: string, id: string) => void;
   idPrefix: string;
 }) {
+  const t = useT();
+  const label = useUiLabel();
   const borderTone = step.destructive
     ? 'border-red-500/40'
     : step.risk === 'high' || step.risk === 'critical'
@@ -110,28 +114,28 @@ function StepCard({
           </div>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{step.title}</span>
+              <span className="font-medium">{label(step.title)}</span>
               <span className={`text-xs px-2 py-0.5 rounded capitalize ${RISK_BADGE[step.risk] ?? RISK_BADGE.none}`}>
                 {step.risk}
               </span>
               {step.destructive && (
                 <span className="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-400 flex items-center gap-1">
-                  <AlertOctagon className="w-3 h-3" /> destructive
+                  <AlertOctagon className="w-3 h-3" /> {" "}{t("destructive")}
                 </span>
               )}
               {step.requiresConfirmation && (
                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" /> confirmation required
+                  <ShieldAlert className="w-3 h-3" /> {" "}{t("confirmation required")}
                 </span>
               )}
             </div>
-            {step.description && <p className="text-sm text-text-secondary mt-1">{step.description}</p>}
+            {step.description && <p className="text-sm text-text-secondary mt-1">{label(step.description)}</p>}
           </div>
         </div>
 
         {step.prerequisites.length > 0 && (
           <div className="text-xs text-text-muted">
-            <span className="font-medium">Prerequisites: </span>
+            <span className="font-medium">{t("Prerequisites:")}{" "} </span>
             {step.prerequisites.join('; ')}
           </div>
         )}
@@ -140,22 +144,22 @@ function StepCard({
 
         {step.expectedOutcome && (
           <p className="text-xs text-text-secondary">
-            <span className="font-medium text-text-muted">Expected: </span>
-            {step.expectedOutcome}
+            <span className="font-medium text-text-muted">{t("Expected:")}{" "} </span>
+            {label(step.expectedOutcome)}
           </p>
         )}
 
         {/* Undo strategy */}
         <div className="rounded-md border border-border-color bg-bg-primary/40 p-3">
           <div className="flex items-center gap-2 text-xs font-medium text-text-muted mb-1">
-            <Undo2 className="w-3.5 h-3.5" /> Undo — {step.undoStrategy.reversibility}
+            <Undo2 className="w-3.5 h-3.5" /> {" "}{t("Undo —")}{" "} {step.undoStrategy.reversibility}
             {step.undoStrategy.guaranteed ? (
               <ShieldCheck className="w-3.5 h-3.5 text-green-400" />
             ) : (
               <ShieldAlert className="w-3.5 h-3.5 text-yellow-400" />
             )}
           </div>
-          <p className="text-xs text-text-secondary">{step.undoStrategy.description}</p>
+          <p className="text-xs text-text-secondary">{label(step.undoStrategy.description)}</p>
           {step.undoStrategy.notes && (
             <p className="text-xs text-yellow-400/80 mt-1">{step.undoStrategy.notes}</p>
           )}
@@ -167,9 +171,9 @@ function StepCard({
         {/* Verification */}
         {(step.verification.commands.length > 0 || step.verification.description) && (
           <div className="rounded-md border border-border-color bg-bg-primary/40 p-3">
-            <div className="text-xs font-medium text-text-muted mb-1">Verify</div>
+            <div className="text-xs font-medium text-text-muted mb-1">{t("Verify")}</div>
             {step.verification.description && (
-              <p className="text-xs text-text-secondary mb-2">{step.verification.description}</p>
+              <p className="text-xs text-text-secondary mb-2">{label(step.verification.description)}</p>
             )}
             <CommandList commands={step.verification.commands} copied={copied} copy={copy} idPrefix={`${idPrefix}-verify`} tone="verify" />
           </div>
@@ -188,20 +192,22 @@ function AlternativeCard({
   copied: string | null;
   copy: (t: string, id: string) => void;
 }) {
+  const t = useT();
+  const label = useUiLabel();
   return (
     <div className={`border rounded-lg ${alt.recommended ? 'border-accent-blue/50' : 'border-border-color'} bg-bg-secondary/60`}>
       <div className="p-4 border-b border-border-color">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-semibold">{alt.title}</h3>
+          <h3 className="font-semibold">{label(alt.title)}</h3>
           <span className={`text-xs px-2 py-0.5 rounded capitalize ${RISK_BADGE[alt.risk] ?? RISK_BADGE.none}`}>{alt.risk}</span>
           {alt.recommended && (
-            <span className="text-xs px-2 py-0.5 rounded bg-accent-blue/20 text-accent-blue">recommended</span>
+            <span className="text-xs px-2 py-0.5 rounded bg-accent-blue/20 text-accent-blue">{t("recommended")}</span>
           )}
         </div>
-        <p className="text-sm text-text-secondary mt-1">{alt.description}</p>
+        <p className="text-sm text-text-secondary mt-1">{label(alt.description)}</p>
         <p className="text-xs text-text-muted mt-2">
-          <span className="font-medium">Trade-offs: </span>
-          {alt.tradeoffs}
+          <span className="font-medium">{t("Trade-offs:")}{" "} </span>
+          {label(alt.tradeoffs)}
         </p>
       </div>
       <div className="p-4 space-y-3">
@@ -214,6 +220,8 @@ function AlternativeCard({
 }
 
 export default function PlanTab({ data }: { data: IncidentData }) {
+  const t = useT();
+  const label = useUiLabel();
   const { copied, copy } = useCopy();
   const plan = data.plan;
 
@@ -222,8 +230,8 @@ export default function PlanTab({ data }: { data: IncidentData }) {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <ClipboardList className="w-12 h-12 mx-auto mb-4 text-gray-500" />
-          <h2 className="text-xl font-semibold mb-2">No Recovery Plan</h2>
-          <p className="text-text-secondary">No canonical recovery plan is available for this incident.</p>
+          <h2 className="text-xl font-semibold mb-2">{t("No Recovery Plan")}</h2>
+          <p className="text-text-secondary">{t("No canonical recovery plan is available for this incident.")}</p>
         </div>
       </div>
     );
@@ -234,25 +242,25 @@ export default function PlanTab({ data }: { data: IncidentData }) {
       <div className="bg-bg-secondary border border-border-color rounded-lg p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold">{plan.summary}</h2>
+            <h2 className="text-lg font-semibold">{label(plan.summary)}</h2>
             <p className="text-xs text-text-muted mt-1">
-              Deterministic engine v{plan.engineVersion} • generated {new Date(plan.generatedAt).toLocaleString()}
+              {t("Deterministic engine v")}{plan.engineVersion} {" "}{t("• generated")}{" "} {new Date(plan.generatedAt).toLocaleString()}
             </p>
           </div>
           <span className={`text-xs px-2 py-0.5 rounded capitalize ${RISK_BADGE[plan.risk] ?? RISK_BADGE.none}`}>
-            {plan.risk} risk
+            {plan.risk} {" "}{t("risk")}
           </span>
         </div>
         {plan.incomplete && (
           <p className="mt-2 text-xs text-yellow-400">
-            This plan is incomplete: evidence was insufficient to produce a full plan. Use the read-only diagnostics.
+            {t("This plan is incomplete: evidence was insufficient to produce a full plan. Use the read-only diagnostics.")}
           </p>
         )}
       </div>
 
       {plan.steps.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-medium text-text-muted">Steps</h3>
+          <h3 className="text-sm font-medium text-text-muted">{t("Steps")}</h3>
           {plan.steps.map((step) => (
             <StepCard key={step.id} step={step} copied={copied} copy={copy} idPrefix={`step-${step.id}`} />
           ))}
@@ -262,7 +270,7 @@ export default function PlanTab({ data }: { data: IncidentData }) {
       {plan.alternatives.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-medium text-text-muted">
-            Alternatives {plan.alternatives.length > 1 ? '(choose one)' : ''}
+            {t("Alternatives")}{" "} {plan.alternatives.length > 1 ? t("(choose one)") : ''}
           </h3>
           {plan.alternatives.map((alt) => (
             <AlternativeCard key={alt.id} alt={alt} copied={copied} copy={copy} />

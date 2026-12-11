@@ -1,4 +1,5 @@
 'use client';
+import { LanguageSwitch, useT, useUiLabel } from '@/lib/i18n/client';
 
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -13,18 +14,21 @@ const errorMessages: Record<string, string> = {
 };
 
 function ErrorContent() {
+  const t = useT();
+  const label = useUiLabel();
   const searchParams = useSearchParams();
   const error = searchParams.get('error') || 'Default';
   const errorMessage = errorMessages[error] || errorMessages.Default;
 
   return (
     <div className="w-full max-w-md">
+      <div className="mb-3 flex justify-end"><LanguageSwitch /></div>
       <div className="card text-center">
         <div className="mb-4 flex justify-center"><AlertTriangle className="w-12 h-12 text-yellow-500" /></div>
-        <h1 className="text-2xl font-bold mb-4">Authentication Error</h1>
-        <p className="text-text-secondary mb-6">{errorMessage}</p>
+        <h1 className="text-2xl font-bold mb-4">{t("Authentication Error")}</h1>
+        <p className="text-text-secondary mb-6">{label(errorMessage)}</p>
         <Link href="/auth/signin" className="btn btn-primary">
-          Back to Sign In
+          {t("Back to Sign In")}
         </Link>
       </div>
     </div>
@@ -48,7 +52,7 @@ function LoadingFallback() {
 
 export default function AuthErrorPage() {
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
+    <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center p-4">
       <Suspense fallback={<LoadingFallback />}>
         <ErrorContent />
       </Suspense>

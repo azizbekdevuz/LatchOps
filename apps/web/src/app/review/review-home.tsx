@@ -1,4 +1,5 @@
 'use client';
+import { useLocale, useT, useUiLabel } from '@/lib/i18n/client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -14,12 +15,16 @@ const FLOW = [
 ];
 
 export function ReviewHome() {
+  const t = useT();
+  const locale = useLocale();
+  const label = useUiLabel();
   const router = useRouter();
-  const { meta, error } = useReviewMeta();
-  const { token, setToken, actor } = useActorToken(meta?.actors);
+  const { meta, error, reload } = useReviewMeta();
+  const { token, setToken, actor } = useActorToken(meta?.actors, meta?.actor);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [snapshotText, setSnapshotText] = useState('');
+  const [snapshotName, setSnapshotName] = useState('');
 
   async function create(body: Record<string, unknown>, key: string) {
     setBusy(key);
@@ -37,7 +42,7 @@ export function ReviewHome() {
     try {
       await create({ snapshot: JSON.parse(snapshotText), title: 'CLI snapshot import' }, 'import');
     } catch (e) {
-      if (e instanceof SyntaxError) setActionError('That is not valid JSON. Paste the output of `pnpm cli snapshot --pretty`.');
+      if (e instanceof SyntaxError) setActionError('That is not valid JSON. Paste a file exported with the CLI snapshot command.');
     }
   }
 
@@ -53,29 +58,29 @@ export function ReviewHome() {
         <section className="space-y-5">
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent-green flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent-green pulse-dot" />
-            Recovery Review · merge_conflict · local only
+            {t("Recovery Review · merge_conflict · local only")}
           </p>
           <h1 className="text-3xl sm:text-5xl font-semibold text-text-primary max-w-3xl leading-tight">
-            Review the evidence before anyone touches the merge.
+            {t("Review the evidence before anyone touches the merge.")}
           </h1>
           <p className="text-text-secondary max-w-2xl">
-            LatchOps captures a deterministic snapshot, a local model explains it only from cited evidence, and a second
-            person approves one engine-generated alternative. Execution happens only in an isolated throwaway repository.
+            {t("LatchOps captures a deterministic snapshot. A model can explain cited evidence after consent. A second person approves an engine-generated alternative, which runs only in an isolated repository.")}
           </p>
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            {meta && <ActorSwitcher actors={meta.actors} token={token} onChange={setToken} demo={meta.demoActors} />}
+            {meta && <ActorSwitcher actors={meta.actors} token={token} onChange={(value) => { setToken(value); if (!meta.demoActors) void reload(); }} demo={meta.demoActors} />}
           </div>
           {meta && (
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className={`badge ${meta.provider.reachable && meta.provider.modelPresent ? 'badge-green' : 'badge-yellow'} flex items-center gap-1.5`}>
+              <span className={`badge ${meta.provider.local && meta.provider.reachable && meta.provider.modelPresent ? 'badge-green' : 'badge-yellow'} flex items-center gap-1.5`}>
                 <Cpu className="w-3 h-3" />
-                {meta.provider.reachable
+                {!meta.provider.local ? t(meta.provider.configured ? 'Claude configured · consent required' : 'Claude is unavailable. Review the evidence locally.')
+                  : meta.provider.reachable
                   ? meta.provider.modelPresent
-                    ? `Ollama ${meta.provider.model} ready`
-                    : `Ollama up, ${meta.provider.model} not pulled`
-                  : 'Local model offline — explanations unavailable, review still works'}
+                    ? t('Ollama model ready') + ' · ' + meta.provider.model
+                    : t('Ollama model not installed') + ' · ' + meta.provider.model
+                  : t("Local model offline — explanations unavailable, review still works")}
               </span>
-              <span className="badge badge-blue">{meta.provider.local ? 'model endpoint on this machine' : 'remote model endpoint'}</span>
+              <span className="badge badge-blue">{meta.provider.local ? t("model endpoint on this machine") : t("remote model endpoint")}</span>
             </div>
           )}
         </section>
@@ -84,24 +89,25 @@ export function ReviewHome() {
           {FLOW.map((step) => (
             <div key={step.n} className="card !p-4 lift">
               <p className="font-mono text-[11px] text-accent-green">{step.n}</p>
-              <h2 className="text-sm font-semibold text-text-primary mt-1">{step.title}</h2>
-              <p className="text-xs text-text-secondary mt-1 leading-relaxed">{step.text}</p>
+              <h2 className="text-sm font-semibold text-text-primary mt-1">{label(step.title)}</h2>
+              <p className="text-xs text-text-secondary mt-1 leading-relaxed">{label(step.text)}</p>
             </div>
           ))}
         </section>
 
         {(error || actionError) && (
           <div className="card !p-4 border-accent-red/40 text-sm text-accent-red flex items-center gap-2" role="alert">
-            <ShieldAlert className="w-4 h-4" /> {error ?? actionError}
+            <ShieldAlert className="w-4 h-4" /> {label(error ?? actionError ?? '')}
           </div>
         )}
+        {!meta && !error && <p role="status" className="text-sm text-text-secondary">{t('Loading Review data…')}</p>}
 
         <section className="card !p-5 border-accent-green/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-green">Start here</p>
-            <h2 className="text-lg font-semibold text-text-primary">Checkout deploy.env conflict</h2>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent-green">{t("Start here")}</p>
+            <h2 className="text-lg font-semibold text-text-primary">{t("Checkout deploy.env conflict")}</h2>
             <p className="text-sm text-text-secondary">
-              Opens as Minji, the requester. Switch to Jun before approving. The merge runs only after Jun approves one plan alternative, and only inside a throwaway repository.
+              {t("Opens as Minji, the requester. Switch to Jun before approving. The merge runs only after Jun approves one plan alternative, and only inside a throwaway repository.")}
             </p>
           </div>
           <button
@@ -111,75 +117,90 @@ export function ReviewHome() {
             onClick={() => create({ scenarioId: 'S01' }, 'S01')}
           >
             {busy === 'S01' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-            Open this conflict
+            {t("Open this conflict")}
           </button>
         </section>
         {busy && (
           <p className="text-sm text-text-secondary flex items-center gap-2" role="status">
-            <Loader2 className="w-4 h-4 animate-spin text-accent-green" /> Building a temporary conflicted repository…
+            <Loader2 className="w-4 h-4 animate-spin text-accent-green" /> {" "}{t("Building a temporary conflicted repository…")}
           </p>
         )}
 
         <section className="space-y-4">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold text-text-primary flex items-center gap-2">
-                <FlaskConical className="w-5 h-5 text-accent-blue" /> Other scenarios
+                <FlaskConical className="w-5 h-5 text-accent-blue" /> {" "}{t("Other scenarios")}
               </h2>
               <p className="text-xs text-text-secondary mt-1">
-                Each one rebuilds a real conflicted Git repository. The fixture target is the outcome the automated check expects, not a result you have already earned.
+                {t("Each one rebuilds a real conflicted Git repository. The fixture target is the outcome the automated check expects, not a result you have already earned.")}
               </p>
             </div>
-            {!canCreate && meta && <span className="text-xs text-accent-yellow">Switch to a requester or approver to open a review.</span>}
+            {!canCreate && meta && <span className="text-xs text-accent-yellow">{t("Switch to a requester or approver to open a review.")}</span>}
           </div>
           <ScenarioGrid scenarios={repoScenarios} busy={busy} disabled={!canCreate} onOpen={(id) => create({ scenarioId: id }, id)} />
-          <h3 className="text-sm font-semibold text-text-secondary pt-2">Safety controls (approval, consent, tampering)</h3>
+          <h3 className="text-sm font-semibold text-text-secondary pt-2">{t("Safety controls (approval, consent, tampering)")}</h3>
           <ScenarioGrid scenarios={controlScenarios} busy={busy} disabled={!canCreate} onOpen={(id) => create({ scenarioId: id }, id)} />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="card space-y-3">
             <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
-              <FileJson className="w-5 h-5 text-accent-purple" /> Import a CLI snapshot
+              <FileJson className="w-5 h-5 text-accent-purple" /> {" "}{t("Import a CLI snapshot")}
             </h2>
-            <p className="text-xs text-text-secondary">
-              Run <code className="text-accent-green">pnpm cli snapshot --pretty --output snap.json</code> inside your own repository
-              during a merge conflict and paste the file. Imported reviews are read-only: evidence, explanation and approval work, but
-              nothing is ever executed against your repository.
-            </p>
+            <p className="text-sm text-text-secondary">{t('In the repository with the conflict, run')}{' '}<code className="break-all text-accent-green">latchops snapshot --output snap.json</code></p>
+            <p className="text-sm text-text-secondary">{t('Imported snapshots can be reviewed and explained. The original repository stays read-only.')}</p>
+            <label htmlFor="snapshot-json" className="block text-sm font-medium">{t('Snapshot JSON')}</label>
             <textarea
+              id="snapshot-json"
+              name="snapshot"
               value={snapshotText}
-              onChange={(e) => setSnapshotText(e.target.value)}
+              onChange={(e) => { setSnapshotText(e.target.value); setSnapshotName(''); }}
               rows={6}
               placeholder='{"version":1, ...}'
-              aria-label="Snapshot JSON"
+              aria-describedby={snapshotName ? 'snapshot-file-status' : undefined}
+              spellCheck={false}
+              autoComplete="off"
               className="w-full bg-bg-tertiary border border-border-color rounded-lg p-3 font-mono text-xs text-text-primary"
             />
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="btn" disabled={!canCreate || !snapshotText.trim() || busy !== null} onClick={importSnapshot}>
                 {busy === 'import' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileJson className="w-4 h-4" />}
-                Import snapshot
+                {t("Import snapshot")}
               </button>
-              <label className="text-xs text-text-secondary cursor-pointer hover:text-text-primary">
-                or choose file
+              <label className="btn min-h-11 cursor-pointer focus-within:ring-2 focus-within:ring-accent-green">
+                {t('Choose JSON file')}
                 <input
                   type="file"
                   accept="application/json,.json"
                   className="sr-only"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) setSnapshotText(await file.text());
+                    e.target.value = '';
+                    if (!file) return;
+                    try {
+                      setSnapshotText(await file.text());
+                      setSnapshotName(file.name);
+                      setActionError(null);
+                    } catch {
+                      setActionError('Could not read the selected file. Check the file and try again.');
+                    }
                   }}
                 />
               </label>
             </div>
+            <p id="snapshot-file-status" role="status" className="break-all text-xs text-text-secondary">
+              {snapshotName && <>{t('Selected file')}{' · '}{snapshotName}</>}
+            </p>
           </div>
 
           <div className="card space-y-3">
             <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-accent-green" /> Recent reviews
+              <ShieldCheck className="w-5 h-5 text-accent-green" /> {" "}{t("Recent reviews")}
             </h2>
-            {meta?.reviews.length ? (
+            {!meta && !error ? (
+              <p className="text-sm text-text-muted">{t('Loading Review data…')}</p>
+            ) : meta?.reviews.length ? (
               <ul className="divide-y divide-border-color">
                 {meta.reviews.map((review) => (
                   <li key={review.id}>
@@ -188,19 +209,19 @@ export function ReviewHome() {
                       className="flex items-center justify-between gap-3 py-2.5 no-underline hover:no-underline group"
                     >
                       <span className="min-w-0">
-                        <span className="block text-sm text-text-primary truncate group-hover:text-accent-green">{review.title}</span>
+                        <span className="block text-sm text-text-primary truncate group-hover:text-accent-green">{label(review.title)}</span>
                         <span className="block text-[11px] text-text-muted font-mono">
-                          {new Date(review.createdAt).toLocaleString()} · by {review.requestedBy} · {review.source}
+                          {new Date(review.createdAt).toLocaleString(locale)} {" "}{t("· by")}{" "} {review.requestedBy} · {label(review.source)}
                         </span>
                       </span>
-                      <span className={`badge ${statusClass(review.status)} shrink-0`}>{review.status}</span>
+                      <span className={`badge ${statusClass(review.status)} shrink-0`}>{label(review.status)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="text-xs text-text-muted">No reviews yet. Open a scenario above.</p>
-            )}
+            ) : meta ? (
+              <p className="text-xs text-text-muted">{t("No reviews yet. Open a scenario above.")}</p>
+            ) : null}
           </div>
         </section>
       </div>
@@ -219,6 +240,9 @@ function ScenarioGrid({
   disabled: boolean;
   onOpen: (id: string) => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
+  const label = useUiLabel();
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {scenarios.map((s) => (
@@ -227,17 +251,17 @@ function ScenarioGrid({
           type="button"
           disabled={disabled || busy !== null}
           onClick={() => onOpen(s.id)}
-          className="card !p-4 text-left lift disabled:opacity-60 disabled:cursor-not-allowed group"
+          className="card min-w-0 !p-4 text-left lift disabled:opacity-60 disabled:cursor-not-allowed group"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-xs text-accent-green">{s.id}</span>
           </div>
-          <h4 className="text-sm font-semibold text-text-primary mt-2">{s.title}</h4>
-          <p className="text-xs text-text-secondary mt-1 line-clamp-3">{s.description}</p>
-          <div className="flex items-center justify-between mt-3 text-[11px] text-text-muted font-mono">
+          <h4 className="text-sm font-semibold text-text-primary mt-2">{label(s.title)}</h4>
+          <p className="text-xs text-text-secondary mt-1">{label(s.description)}</p>
+          <div className="flex flex-wrap gap-2 items-center justify-between mt-3 text-[11px] text-text-muted font-mono">
             <span>
-              picks {s.selectedAlternativeId}
-              <span className="text-text-muted"> · fixture target {s.expectedVerdict}</span>
+              {t("picks")}{" "} {label(s.selectedAlternativeId)}
+              <span className="text-text-muted"> {" "}{t("· fixture target")}{" "} {label(s.expectedVerdict)}</span>
             </span>
             {busy === s.id ? (
               <Loader2 className="w-4 h-4 animate-spin text-accent-green" />

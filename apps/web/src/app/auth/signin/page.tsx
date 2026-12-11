@@ -1,4 +1,5 @@
 'use client';
+import { LanguageSwitch, useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useState, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
@@ -8,6 +9,8 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { safeCallbackPath } from '@/lib/auth-origin';
 
 function SignInForm() {
+  const t = useT();
+  const label = useUiLabel();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackPath(searchParams.get('callbackUrl'));
@@ -57,31 +60,35 @@ function SignInForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="rounded-xl border border-border-color bg-bg-secondary/90 backdrop-blur p-8 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
+      <div className="mb-3 flex justify-end"><LanguageSwitch /></div>
+      <div className="rounded-xl border border-border-color bg-bg-secondary/90 backdrop-blur p-5 sm:p-8 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
         <Link href="/" className="flex justify-center mb-2 no-underline hover:no-underline">
           <BrandLogo className="h-10 w-auto" />
         </Link>
         <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-text-muted text-center mb-8">
-          incident room access
+          {t("incident room access")}
         </p>
         <h1 className="font-display text-lg font-semibold mb-6 text-center text-text-primary">
-          Sign in to your account
+          {t("Sign in to your account")}
         </h1>
 
         {errorMessage && (
           <div className="mb-4 p-3 rounded-lg bg-accent-red/10 border border-accent-red/40 text-accent-red text-sm" role="alert">
-            {errorMessage}
+            {label(errorMessage)}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="email" className="block text-sm font-medium mb-1.5 text-text-secondary">
-              Email
+              {t("Email")}
             </label>
             <input
               id="email"
+              name="email"
               type="email"
+              autoComplete="username"
+              spellCheck={false}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={inputClass}
@@ -91,11 +98,13 @@ function SignInForm() {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium mb-1.5 text-text-secondary">
-              Password
+              {t("Password")}
             </label>
             <input
               id="password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={inputClass}
@@ -108,13 +117,13 @@ function SignInForm() {
             disabled={isLoading}
             className="btn btn-primary w-full !py-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? 'Signing in…' : 'Sign In'}
+            {isLoading ? t("Signing in…") : t("Sign In")}
           </button>
         </form>
 
         <div className="my-6 flex items-center">
           <div className="flex-1 hairline"></div>
-          <span className="px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">or continue with</span>
+          <span className="px-4 font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">{t("or continue with")}</span>
           <div className="flex-1 hairline"></div>
         </div>
 
@@ -161,9 +170,9 @@ function SignInForm() {
         </div>
 
         <p className="text-center text-sm text-text-muted mt-6">
-          Don&apos;t have an account?{' '}
+          {t('Don’t have an account?')}{' '}
           <Link href="/auth/signup" className="text-accent-green hover:underline">
-            Sign up
+            {t("Sign up")}
           </Link>
         </p>
       </div>
@@ -174,6 +183,7 @@ function SignInForm() {
 function LoadingFallback() {
   return (
     <div className="w-full max-w-md">
+      <div className="mb-3 flex justify-end"><LanguageSwitch /></div>
       <div className="rounded-xl border border-border-color bg-bg-secondary p-8">
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-bg-tertiary rounded w-32 mx-auto"></div>
@@ -189,7 +199,7 @@ function LoadingFallback() {
 
 export default function SignInPage() {
   return (
-    <main className="relative min-h-screen flex items-center justify-center p-4 bg-bg-primary overflow-hidden">
+    <main id="main-content" tabIndex={-1} className="relative min-h-screen flex items-center justify-center p-4 bg-bg-primary overflow-hidden">
       <div className="aurora" aria-hidden="true" />
       <div className="absolute inset-0 bg-grid pointer-events-none" aria-hidden="true" />
       <div className="relative">

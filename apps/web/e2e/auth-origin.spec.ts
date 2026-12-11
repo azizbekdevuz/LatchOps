@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: 'latchops_locale', value: 'en', url: baseURL! }]);
+});
+
 const email = 'auth-origin-test@example.com';
 const password = 'latchops-auth-origin-test';
 
@@ -36,11 +40,23 @@ test('protected routes stay on the bound port and a test user can sign in and ou
   await expect(page).toHaveURL(`${origin}/dashboard`);
   await expect(page.getByRole('button', { name: 'Sign Out' })).toBeVisible();
 
+  for (const path of ['/api/auth/session', '/dashboard', '/history']) {
+    const response = await page.request.get(path);
+    expect(response.ok()).toBe(true);
+    expect(response.headersArray().filter(({ name, value }) =>
+      name.toLowerCase() === 'set-cookie' && /authjs\.session-token.*=/.test(value) && !/Max-Age=0/.test(value))).toEqual([]);
+  }
+
   await page.goto('/history');
   await expect(page).toHaveURL(`${origin}/history`);
+  await page.request.post('/api/auth/signout', {
+    form: { csrfToken: 'invalid', callbackUrl: origin }, maxRedirects: 0,
+  });
+  expect((await page.context().cookies()).some(({ name }) => name.includes('authjs.session-token'))).toBe(true);
 
   await page.getByRole('button', { name: 'Sign Out' }).click();
   await expect(page).toHaveURL(new RegExp(`^${origin.replace(/[.]/g, '\\.')}/?$`));
+  await expect.poll(async () => (await page.context().cookies()).some(({ name }) => name.includes('authjs.session-token'))).toBe(false);
   await page.goto('/dashboard');
   await expect(page).toHaveURL(new RegExp(`${origin.replace(/[.]/g, '\\.')}/auth/signin`));
 

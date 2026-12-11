@@ -1,4 +1,5 @@
 'use client';
+import { useT, useUiLabel } from '@/lib/i18n/client';
 
 import { AlertTriangle, Link2, RefreshCw, CheckCircle, HelpCircle, FileEdit, ShieldAlert } from 'lucide-react';
 import type { IncidentData } from '../incident-data';
@@ -54,6 +55,8 @@ function icon(type: string, cls: string) {
 }
 
 export default function OverviewTab({ data }: { data: IncidentData }) {
+  const t = useT();
+  const label = useUiLabel();
   const info = INCIDENT_INFO[data.incidentType] ?? INCIDENT_INFO.unknown;
   const plan = data.plan;
   const w = data.signals?.worktree;
@@ -65,21 +68,21 @@ export default function OverviewTab({ data }: { data: IncidentData }) {
           <div className={info.color}>{icon(data.incidentType, 'w-8 h-8')}</div>
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <h2 className={`text-xl font-semibold ${info.color}`}>{info.title}</h2>
+              <h2 className={`text-xl font-semibold ${info.color}`}>{label(info.title)}</h2>
               {data.risk && (
                 <span className="text-xs px-2 py-0.5 rounded bg-bg-tertiary border border-border-color capitalize">
-                  {data.risk} risk
+                  {data.risk} {" "}{t("risk")}
                 </span>
               )}
               {plan?.manualReviewRequired && (
                 <span className="text-xs px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" /> Manual review
+                  <ShieldAlert className="w-3 h-3" /> {" "}{t("Manual review")}
                 </span>
               )}
             </div>
-            <p className="text-text-secondary mt-1">{info.description}</p>
+            <p className="text-text-secondary mt-1">{label(info.description)}</p>
             {data.summary && (
-              <p className="text-text-primary mt-3 p-3 bg-bg-tertiary rounded-md">{data.summary}</p>
+              <p className="text-text-primary mt-3 p-3 bg-bg-tertiary rounded-md">{label(data.summary)}</p>
             )}
           </div>
         </div>
@@ -87,20 +90,20 @@ export default function OverviewTab({ data }: { data: IncidentData }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-bg-secondary border border-border-color rounded-lg p-4">
-          <h3 className="text-sm font-medium text-text-muted mb-3">Repository State</h3>
+          <h3 className="text-sm font-medium text-text-muted mb-3">{t("Repository State")}</h3>
           <dl className="space-y-2">
-            <Row label="Branch" value={data.branch.name ?? (data.branch.isDetached ? '(detached)' : 'unknown')} mono />
-            <Row label="Commit" value={data.branch.oid?.slice(0, 8) ?? 'N/A'} mono />
-            <Row label="Detached HEAD" value={data.branch.isDetached ? 'Yes' : 'No'} />
-            <Row label="Staged" value={String(w?.staged ?? 0)} />
-            <Row label="Modified" value={String(w?.modified ?? 0)} />
-            <Row label="Untracked" value={String(w?.untracked ?? 0)} />
-            <Row label="Conflicted" value={String(w?.conflicted ?? 0)} />
+            <Row label={t("Branch")} value={data.branch.name ?? (data.branch.isDetached ? t("(detached)") : 'unknown')} mono />
+            <Row label={t("Commit")} value={data.branch.oid?.slice(0, 8) ?? 'N/A'} mono />
+            <Row label={t("Detached HEAD")} value={data.branch.isDetached ? t("Yes") : t("No")} />
+            <Row label={t("Staged")} value={String(w?.staged ?? 0)} />
+            <Row label={t("Modified")} value={String(w?.modified ?? 0)} />
+            <Row label={t("Untracked")} value={String(w?.untracked ?? 0)} />
+            <Row label={t("Conflicted")} value={String(w?.conflicted ?? 0)} />
           </dl>
         </div>
 
         <div className="bg-bg-secondary border border-border-color rounded-lg p-4">
-          <h3 className="text-sm font-medium text-text-muted mb-3">Why this classification</h3>
+          <h3 className="text-sm font-medium text-text-muted mb-3">{t("Why this classification")}</h3>
           {data.reasons.length > 0 ? (
             <ul className="space-y-2">
               {data.reasons.map((r, i) => (
@@ -111,14 +114,14 @@ export default function OverviewTab({ data }: { data: IncidentData }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-text-muted">No classification reasons recorded.</p>
+            <p className="text-sm text-text-muted">{t("No classification reasons recorded.")}</p>
           )}
         </div>
       </div>
 
       {plan && plan.preconditions.length > 0 && (
         <div className="bg-bg-secondary border border-border-color rounded-lg p-4">
-          <h3 className="text-sm font-medium text-text-muted mb-3">Preconditions</h3>
+          <h3 className="text-sm font-medium text-text-muted mb-3">{t("Preconditions")}</h3>
           <ul className="space-y-1">
             {plan.preconditions.map((p, i) => (
               <li key={i} className="text-sm text-text-secondary flex items-start gap-2">
@@ -133,11 +136,11 @@ export default function OverviewTab({ data }: { data: IncidentData }) {
       {plan && plan.warnings.length > 0 && (
         <div className="bg-yellow-500/5 border border-yellow-500/30 rounded-lg p-4">
           <h3 className="text-sm font-medium text-yellow-500 mb-3 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4" /> Warnings
+            <AlertTriangle className="w-4 h-4" /> {" "}{t("Warnings")}
           </h3>
           <ul className="space-y-1">
             {plan.warnings.map((warning, i) => (
-              <li key={i} className="text-sm text-text-secondary">{warning}</li>
+              <li key={i} className="text-sm text-text-secondary">{label(warning)}</li>
             ))}
           </ul>
         </div>

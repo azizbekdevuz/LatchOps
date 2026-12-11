@@ -7,6 +7,8 @@ import { VerificationResultV1Schema, type VerificationResultV1 } from '@latchops
 import prisma from '@/lib/prisma';
 import { analyzeSnapshot, parseSnapshot, safeParsePlan, safeParseSignals } from './pipeline';
 import type { RecoveryPlanV1, RepoSignalsV1 } from '@latchops/schema';
+import { clipEvidenceSide } from '@/lib/review/evidence';
+import { detectSecrets, redactText } from '@/lib/review/redact';
 
 export interface IncidentConflictFile {
   id: string;
@@ -51,7 +53,11 @@ export async function loadIncidentPayload(incidentId: string): Promise<IncidentP
     where: { id: incidentId },
     include: {
       snapshots: { orderBy: { createdAt: 'desc' }, take: 1 },
-      recoveryPlans: { where: { isCurrent: true }, take: 1 },
+      recoveryPlans: {
+        where: { isCurrent: true },
+        take: 1,
+        include: { sourceSnapshot: { select: { snapshotJson: true } } },
+      },
       traces: { orderBy: { createdAt: 'asc' } },
       analyses: {
         orderBy: { createdAt: 'desc' },
@@ -72,26 +78,40 @@ export async function loadIncidentPayload(incidentId: string): Promise<IncidentP
   let signals = currentPlan ? safeParseSignals(currentPlan.signalsJson) : analysis ? safeParseSignals(analysis.signalsJson) : null;
   let plan = currentPlan ? safeParsePlan(currentPlan.planJson) : analysis ? safeParsePlan(analysis.planJson) : null;
 
-  if ((!signals || !plan) && snapshotRecord) {
-    const snap = snapshotSafeParse(snapshotRecord.snapshotJson);
-    if (snap) {
-      const computed = analyzeSnapshot(snap);
-      signals = signals ?? computed.signals;
-      plan = plan ?? computed.plan;
-    }
+  const latestSnapshot = !signals || !plan ? snapshotSafeParse(snapshotRecord?.snapshotJson) : null;
+  if (latestSnapshot) {
+    const computed = analyzeSnapshot(latestSnapshot);
+    signals = signals ?? computed.signals;
+    plan = plan ?? computed.plan;
   }
 
-  const conflicts: IncidentConflictFile[] = (analysis?.conflictFiles ?? []).map((f) => ({
-    id: f.id,
-    path: f.path,
-    hunks: f.hunks.map((h) => ({
-      id: h.id,
-      index: h.index,
-      baseText: h.baseText,
-      oursText: h.oursText,
-      theirsText: h.theirsText,
-    })),
-  }));
+  const storedFiles = analysis?.conflictFiles ?? [];
+  const conflictSnapshot = storedFiles.length ? null : snapshotSafeParse(currentPlan?.sourceSnapshot.snapshotJson
+    ?? (snapshotRecord?.kind === 'capture' ? snapshotRecord.snapshotJson : undefined));
+  const conflicts: IncidentConflictFile[] = storedFiles.length
+    ? storedFiles.map((file) => ({
+      id: file.id,
+      path: safeExcerpt(file.path),
+      hunks: file.hunks.map((hunk) => ({
+        id: hunk.id,
+        index: hunk.index,
+        baseText: safeExcerpt(hunk.baseText),
+        oursText: safeExcerpt(hunk.oursText),
+        theirsText: safeExcerpt(hunk.theirsText),
+      })),
+    }))
+    : (conflictSnapshot?.unmergedFiles ?? []).map((file, fileIndex) => ({
+      id: `capture-${fileIndex}`,
+      path: safeExcerpt(file.path),
+      hunks: file.conflictBlocks.map((block, index) => ({
+        id: `capture-${fileIndex}-${index}`,
+        index,
+        // The legacy field stores surrounding context. The capture has no base blob.
+        baseText: safeExcerpt(block.context),
+        oursText: safeExcerpt(block.oursContent),
+        theirsText: safeExcerpt(block.theirsContent),
+      })),
+    }));
 
   return {
     id: incident.id,
@@ -122,6 +142,11 @@ export async function loadIncidentPayload(incidentId: string): Promise<IncidentP
     legacyGitSessionId: incident.legacyGitSessionId,
     organizationId: incident.organizationId,
   };
+}
+
+function safeExcerpt(value: string): string {
+  const { text } = redactText(value);
+  return detectSecrets(text).length ? '[REDACTED]' : clipEvidenceSide(text).text;
 }
 
 function latestVerification(incident: {

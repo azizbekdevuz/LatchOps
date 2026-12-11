@@ -1,4 +1,5 @@
 'use client';
+import { LanguageSwitch, useLocale, useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
@@ -17,6 +18,9 @@ import type { IncidentData } from './incident-data';
 type TabId = 'overview' | 'conflicts' | 'plan' | 'verify' | 'trace';
 
 export default function IncidentRoomPage() {
+  const t = useT();
+  const locale = useLocale();
+  const label = useUiLabel();
   const params = useParams();
   const sessionId = params.id as string;
   const { data: authSession } = useSession();
@@ -87,11 +91,11 @@ export default function IncidentRoomPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-bg-primary">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-bg-primary">
         <div className="flex items-center justify-center h-screen">
           <div className="text-center">
             <div className="animate-spin w-8 h-8 border-2 border-accent-blue border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p className="text-text-secondary">Loading incident room...</p>
+            <p className="text-text-secondary">{t("Loading incident room...")}</p>
           </div>
         </div>
       </main>
@@ -100,14 +104,14 @@ export default function IncidentRoomPage() {
 
   if (error || !data) {
     return (
-      <main className="min-h-screen bg-bg-primary">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-bg-primary">
         <div className="flex items-center justify-center h-screen">
           <div className="text-center">
             <XCircle className="w-12 h-12 mx-auto mb-4 text-red-500" />
-            <h1 className="text-xl font-bold mb-2">Error Loading Incident</h1>
-            <p className="text-text-secondary mb-4">{error || 'Incident not found'}</p>
+            <h1 className="text-xl font-bold mb-2">{t("Error Loading Incident")}</h1>
+            <p className="text-text-secondary mb-4">{error || t("Incident not found")}</p>
             <Link href="/dashboard" className="text-accent-blue hover:underline">
-              Back to Dashboard
+              {t("Back to Dashboard")}
             </Link>
           </div>
         </div>
@@ -118,10 +122,10 @@ export default function IncidentRoomPage() {
   const incidentLabel = data.incidentType.replace(/_/g, ' ');
 
   return (
-    <main className="min-h-screen bg-bg-primary">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-bg-primary">
       <header className="border-b border-border-color bg-bg-secondary sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-4">
               <Link
                 href="/dashboard"
@@ -130,17 +134,18 @@ export default function IncidentRoomPage() {
                 LatchOps
               </Link>
               <span className="text-text-muted">/</span>
-              <span className="text-text-secondary">Incident Room</span>
+              <span className="text-text-secondary">{t("Incident Room")}</span>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-text-muted">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
+              <LanguageSwitch />
+              <span className="hidden max-w-40 truncate text-sm text-text-muted sm:block">
                 {authSession?.user?.name || authSession?.user?.email}
               </span>
               <button
                 onClick={() => void signOutHere()}
                 className="px-3 py-1.5 text-sm rounded-md border border-border-color hover:bg-bg-tertiary"
               >
-                Sign Out
+                {t("Sign Out")}
               </button>
             </div>
           </div>
@@ -149,27 +154,27 @@ export default function IncidentRoomPage() {
 
       <div className="border-b border-border-color bg-bg-secondary/50">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-4">
               <span className="text-2xl">{getIssueIcon(data.incidentType)}</span>
               <div>
-                <h1 className="text-xl font-semibold">{data.title || 'Git Incident'}</h1>
+                <h1 className="text-xl font-semibold">{data.title || t("Git Incident")}</h1>
                 <p className="text-sm text-text-secondary capitalize">
-                  {incidentLabel}
+                  {label(incidentLabel)}
                   {data.branch.name ? ` • ${data.branch.name}` : data.branch.isDetached ? ' • detached HEAD' : ''}
                   {' • '}
-                  {new Date(data.createdAt).toLocaleString()}
+                  {new Date(data.createdAt).toLocaleString(locale)}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               {data.risk && (
                 <span className="px-3 py-1 rounded-full text-xs font-medium bg-bg-tertiary border border-border-color capitalize">
-                  Risk: {data.risk}
+                  {t("Risk:")}{" "} {label(data.risk)}
                 </span>
               )}
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadge(data.status)}`}>
-                {data.status.charAt(0).toUpperCase() + data.status.slice(1)}
+                {locale === 'ko' ? label(data.status) : data.status.charAt(0).toUpperCase() + data.status.slice(1)}
               </span>
             </div>
           </div>
@@ -178,12 +183,13 @@ export default function IncidentRoomPage() {
 
       <div className="border-b border-border-color bg-bg-secondary/30">
         <div className="max-w-7xl mx-auto px-4">
-          <nav className="flex gap-1">
+          <nav aria-label={t('Incident sections')} className="flex flex-wrap gap-1">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => !tab.disabled && setActiveTab(tab.id)}
                 disabled={tab.disabled}
+                aria-current={activeTab === tab.id ? 'true' : undefined}
                 className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.id
                     ? 'border-accent-blue text-accent-blue'
@@ -192,7 +198,7 @@ export default function IncidentRoomPage() {
                     : 'border-transparent text-text-secondary hover:text-text-primary hover:border-border-color'
                 }`}
               >
-                {tab.label}
+                {label(tab.label)}
                 {tab.id === 'conflicts' && data.conflicts.length ? (
                   <span className="ml-2 px-1.5 py-0.5 text-xs bg-accent-red/20 text-accent-red rounded">
                     {data.conflicts.length}

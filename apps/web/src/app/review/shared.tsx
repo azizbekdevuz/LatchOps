@@ -1,4 +1,5 @@
 'use client';
+import { useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useCallback, useEffect, useState } from 'react';
 import { UserRound } from 'lucide-react';
@@ -13,7 +14,8 @@ export interface PublicActor {
 export interface ReviewMeta {
   actors: PublicActor[];
   demoActors: boolean;
-  provider: { id: string; model: string; local: boolean; reachable: boolean; modelPresent: boolean };
+  actor: PublicActor | null;
+  provider: { id: string; model: string; local: boolean; reachable: boolean; modelPresent: boolean; configured?: boolean };
   scenarios: Array<{
     id: string;
     title: string;
@@ -32,7 +34,8 @@ export function useReviewMeta() {
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     try {
-      const response = await fetch('/api/review/meta', { cache: 'no-store' });
+      const token = window.localStorage.getItem(TOKEN_KEY);
+      const response = await fetch('/api/review/meta', { cache: 'no-store', headers: token ? { 'x-review-actor': token } : {} });
       const json = await response.json();
       if (!response.ok) throw new Error(json.error ?? 'Failed to load');
       setMeta(json as ReviewMeta);
@@ -47,7 +50,7 @@ export function useReviewMeta() {
   return { meta, error, reload };
 }
 
-export function useActorToken(actors: PublicActor[] | undefined) {
+export function useActorToken(actors: PublicActor[] | undefined, authenticated?: PublicActor | null) {
   const [token, setTokenState] = useState<string | null>(null);
   useEffect(() => {
     const stored = window.localStorage.getItem(TOKEN_KEY);
@@ -58,7 +61,7 @@ export function useActorToken(actors: PublicActor[] | undefined) {
     window.localStorage.setItem(TOKEN_KEY, value);
     setTokenState(value);
   }, []);
-  const actor = actors?.find((a) => a.demoToken === token) ?? null;
+  const actor = actors?.find((a) => a.demoToken && a.demoToken === token) ?? authenticated ?? null;
   return { token, setToken, actor };
 }
 
@@ -94,13 +97,18 @@ export function ActorSwitcher({
   onChange: (token: string) => void;
   demo: boolean;
 }) {
+  const t = useT();
+  const label = useUiLabel();
   if (!demo) {
     return (
       <label className="flex items-center gap-2 text-xs text-text-secondary">
         <UserRound className="w-4 h-4" />
         <input
           type="password"
-          placeholder="actor token"
+          aria-label={t('actor token')}
+          name="review-token"
+          autoComplete="off"
+          placeholder={t('actor token')}
           defaultValue={token ?? ''}
           onBlur={(e) => onChange(e.target.value)}
           className="bg-bg-tertiary border border-border-color rounded-md px-2 py-1 font-mono text-xs"
@@ -109,8 +117,8 @@ export function ActorSwitcher({
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Acting as">
-      <span className="text-[11px] uppercase tracking-[0.18em] text-text-muted font-mono">Acting as</span>
+    <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("Acting as")}>
+      <span className="text-[11px] uppercase tracking-[0.18em] text-text-muted font-mono">{t("Acting as")}</span>
       {actors.map((actor) => {
         const active = actor.demoToken === token;
         return (
@@ -120,16 +128,16 @@ export function ActorSwitcher({
             role="radio"
             aria-checked={active}
             onClick={() => actor.demoToken && onChange(actor.demoToken)}
-            className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors ${
+            className={`flex min-h-11 items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors ${
               active ? 'border-accent-green text-text-primary bg-bg-tertiary' : 'border-border-color text-text-secondary hover:border-border-strong'
             }`}
           >
-            <span className={`badge ${ROLE_STYLE[actor.role]} !py-0 !px-1.5 !text-[10px]`}>{actor.role}</span>
+            <span className={`badge ${ROLE_STYLE[actor.role]} !py-0 !px-1.5 !text-[10px]`}>{label(actor.role)}</span>
             {actor.name.replace(/ \(.*\)$/, '')}
           </button>
         );
       })}
-      <span className="text-[10px] text-text-muted">demo identities · local only</span>
+      <span className="text-[10px] text-text-muted">{t("demo identities · local only")}</span>
     </div>
   );
 }

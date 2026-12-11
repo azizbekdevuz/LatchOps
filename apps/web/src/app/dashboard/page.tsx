@@ -1,4 +1,5 @@
 'use client';
+import { useT, useUiLabel } from '@/lib/i18n/client';
 
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -31,6 +32,8 @@ interface AnalysisResult {
 }
 
 export default function DashboardPage() {
+  const t = useT();
+  const label = useUiLabel();
   const [file, setFile] = useState<File | null>(null);
   const [stage, setStage] = useState<AnalysisStage>('idle');
   const [progress, setProgress] = useState(0);
@@ -200,7 +203,7 @@ export default function DashboardPage() {
   const isProcessing = ['uploading', 'parsing', 'analyzing', 'generating'].includes(stage);
 
   return (
-    <main className="min-h-screen bg-bg-primary relative">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-bg-primary relative">
       <div className="absolute inset-x-0 top-0 h-[480px] overflow-hidden pointer-events-none" aria-hidden="true">
         <div className="aurora" />
         <div className="absolute inset-0 bg-grid" />
@@ -213,29 +216,28 @@ export default function DashboardPage() {
         <div className="mb-12">
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent-green mb-4 flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent-green pulse-dot" />
-            Import / air-gapped analysis
+            {t("Import / air-gapped analysis")}
           </p>
           <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-text-primary">
-            Import a snapshot for analysis
+            {t("Import a snapshot for analysis")}
           </h1>
           <p className="mt-3 text-text-secondary text-lg max-w-2xl">
-            The primary workflow is <code className="px-1.5 py-0.5 bg-bg-tertiary rounded font-mono text-sm">latchops send</code>{' '}
-            from your repository. This manual import is an advanced/air-gapped path for analyzing a
-            snapshot JSON — deterministic diagnosis with a recovery plan and explicit undo at every step.
+            {t('Use the CLI to send a snapshot from your repository. Choose a JSON file here when direct transfer is unavailable.')}{' '}
+            <code className="px-1.5 py-0.5 bg-bg-tertiary rounded font-mono text-sm">latchops send</code>
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* Main Upload Panel */}
           <div className="lg:col-span-3">
             <div className="relative rounded-xl border border-border-color bg-bg-secondary/90 backdrop-blur overflow-hidden">
-              <div className="p-8">
+              <div className="p-4 sm:p-8">
                 {/* CLI Command Section */}
                 <div className="mb-8">
                   <div className="flex items-center gap-2 mb-3">
                     <Terminal className="w-4 h-4 text-accent-green" />
                     <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted">
-                      Capture from your repo
+                      {t("Capture from your repo")}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 bg-bg-primary border border-border-color rounded-lg p-4 font-mono text-sm">
@@ -246,7 +248,7 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={copyCommand}
-                      aria-label="Copy command"
+                      aria-label={t("Copy command")}
                       className="p-2 rounded-md border border-border-color bg-bg-tertiary hover:border-border-strong transition-colors"
                     >
                       {copied ? (
@@ -258,7 +260,7 @@ export default function DashboardPage() {
                   </div>
                   {copyError && (
                     <p className="mt-2 text-xs text-accent-yellow" role="status">
-                      {copyError}
+                      {label(copyError)}
                     </p>
                   )}
                 </div>
@@ -266,7 +268,7 @@ export default function DashboardPage() {
                 {/* Upload Area */}
                 <form onSubmit={handleSubmit}>
                   <label
-                    className={`relative block cursor-pointer transition-transform duration-300 ease-out-soft ${dragActive ? 'scale-[1.01]' : ''}`}
+                    className={`relative block cursor-pointer rounded-xl transition-transform duration-300 ease-out-soft focus-within:ring-2 focus-within:ring-accent-green ${dragActive ? 'scale-[1.01]' : ''}`}
                     onDragEnter={handleDrag}
                     onDragLeave={handleDrag}
                     onDragOver={handleDrag}
@@ -275,11 +277,13 @@ export default function DashboardPage() {
                     <input
                       type="file"
                       accept=".json"
+                      name="snapshot-file"
+                      aria-label={t('Choose JSON file')}
                       onChange={handleFileChange}
-                      className="hidden"
+                      className="sr-only"
                       disabled={isProcessing}
                     />
-                    <div className={`relative border border-dashed rounded-xl p-12 text-center transition-colors duration-300 ${
+                    <div className={`relative border border-dashed rounded-xl p-5 text-center transition-colors duration-300 sm:p-12 ${
                       dragActive
                         ? 'border-accent-green bg-accent-green/5'
                         : file && stage !== 'error'
@@ -309,8 +313,8 @@ export default function DashboardPage() {
                                 <div className="w-2.5 h-2.5 border-2 border-accent-green border-t-transparent rounded-full animate-spin" />
                               </div>
                             </div>
-                            <div>
-                              <p className="font-medium text-text-primary">{stageInfo.label}</p>
+                            <div role="status">
+                              <p className="font-medium text-text-primary">{label(stageInfo.label)}</p>
                               <p className="font-mono text-xs text-text-muted mt-1">{Math.round(progress)}%</p>
                             </div>
                           </div>
@@ -320,15 +324,15 @@ export default function DashboardPage() {
                               <CheckCircle2 className="w-7 h-7 text-accent-green" />
                             </div>
                             <div>
-                              <p className="font-medium text-accent-green">Diagnosis complete</p>
+                              <p className="font-medium text-accent-green">{t("Diagnosis complete")}</p>
                               <p className="text-sm text-text-muted mt-1">
                                 {result.conflictCount > 0
                                   ? `${result.conflictCount} conflict${result.conflictCount > 1 ? 's' : ''} detected`
-                                  : 'No conflicts found'}
+                                  : t("No conflicts found")}
                               </p>
                             </div>
                             <div className="flex items-center gap-2 text-sm text-accent-blue">
-                              <span>Opening incident room</span>
+                              <span>{t("Opening incident room")}</span>
                               <ArrowRight className="w-4 h-4" />
                             </div>
                           </div>
@@ -338,15 +342,15 @@ export default function DashboardPage() {
                               <AlertCircle className="w-7 h-7 text-accent-red" />
                             </div>
                             <div>
-                              <p className="font-medium text-accent-red">Diagnosis failed</p>
-                              <p className="text-sm text-text-muted mt-1">{error}</p>
+                              <p className="font-medium text-accent-red">{t("Diagnosis failed")}</p>
+                              <p className="text-sm text-text-muted mt-1">{label(error ?? '')}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => { setStage('idle'); setError(null); }}
                               className="btn text-sm"
                             >
-                              Try again
+                              {t("Try again")}
                             </button>
                           </div>
                         ) : file ? (
@@ -355,9 +359,9 @@ export default function DashboardPage() {
                               <FileJson className="w-7 h-7 text-accent-green" />
                             </div>
                             <div>
-                              <p className="font-medium text-text-primary">{file.name}</p>
+                              <p className="max-w-full break-all font-medium text-text-primary">{file.name}</p>
                               <p className="font-mono text-xs text-text-muted mt-1">
-                                {(file.size / 1024).toFixed(1)} KB · ready for diagnosis
+                                {(file.size / 1024).toFixed(1)} {" "}{t("KB · ready for diagnosis")}
                               </p>
                             </div>
                           </div>
@@ -367,8 +371,8 @@ export default function DashboardPage() {
                               <Upload className="w-7 h-7 text-text-muted" />
                             </div>
                             <div>
-                              <p className="font-medium text-text-primary">Drop your snapshot here</p>
-                              <p className="text-sm text-text-muted mt-1">or click to browse files</p>
+                              <p className="font-medium text-text-primary">{t("Drop your snapshot here")}</p>
+                              <p className="text-sm text-text-muted mt-1">{t("or click to browse files")}</p>
                             </div>
                           </div>
                         )}
@@ -385,7 +389,7 @@ export default function DashboardPage() {
                     className="btn btn-primary relative z-20 w-full mt-6 !py-3.5 text-base group"
                   >
                     <Sparkles className="w-5 h-5" />
-                    Run diagnosis
+                    {t("Run diagnosis")}
                     <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                   </button>
                 )}
@@ -398,26 +402,26 @@ export default function DashboardPage() {
             <div className="rounded-xl border border-border-color divide-y divide-border-color overflow-hidden bg-bg-secondary/60">
               <SideItem
                 icon={GitMerge}
-                title="Merge conflicts"
-                description="Conflict blocks with per-hunk explanations and resolution choices"
+                title={t("Merge conflicts")}
+                description={t("Conflict blocks with per-hunk explanations and resolution choices")}
                 tone="text-accent-yellow"
               />
               <SideItem
                 icon={GitBranch}
-                title="Detached HEAD"
-                description="Navigate commit history and recover branch position safely"
+                title={t("Detached HEAD")}
+                description={t("Navigate commit history and recover branch position safely")}
                 tone="text-accent-blue"
               />
               <SideItem
                 icon={RotateCcw}
-                title="Stuck rebases"
-                description="Step-by-step recovery with full undo support at every stage"
+                title={t("Stuck rebases")}
+                description={t("Step-by-step recovery with full undo support at every stage")}
                 tone="text-accent-purple"
               />
               <SideItem
                 icon={Shield}
-                title="Reversible by design"
-                description="Every action includes explicit undo paths using git reflog"
+                title={t("Reversible by design")}
+                description={t("Every action includes explicit undo paths using git reflog")}
                 tone="text-accent-green"
               />
             </div>
@@ -426,10 +430,10 @@ export default function DashboardPage() {
 
         {/* Guarantees strip */}
         <div className="mt-14 grid grid-cols-2 md:grid-cols-4 divide-x divide-border-color rounded-xl border border-border-color overflow-hidden">
-          <StatCell value="100%" label="reversible actions" />
-          <StatCell value="read-only" label="snapshot capture" />
-          <StatCell value="schema" label="validated plans" />
-          <StatCell value="reflog" label="safety fallback" />
+          <StatCell value="100%" label={t("reversible actions")} />
+          <StatCell value="read-only" label={t("snapshot capture")} />
+          <StatCell value="schema" label={t("validated plans")} />
+          <StatCell value="reflog" label={t("safety fallback")} />
         </div>
       </div>
     </main>

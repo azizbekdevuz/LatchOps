@@ -1,7 +1,10 @@
-﻿import Link from 'next/link';
+import { localizeLabel, translator } from '@/lib/i18n/locale';
+import { getUiLocale } from '@/lib/i18n/server';
+import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Header } from '@/components/Header';
 import { Reveal } from '@/components/Reveal';
+import { isReviewEnabled } from '@/lib/review/enabled';
 
 const CAPABILITIES = [
   {
@@ -59,9 +62,13 @@ const DESIGN_ROWS = [
   { layer: 'Verification', deterministic: 'Signal diff vs plan', llm: 'Progress narrative' },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const locale = await getUiLocale();
+  const t = translator(locale);
+  const label = (value: string) => localizeLabel(locale, value);
+  const reviewEnabled = isReviewEnabled();
   return (
-    <main className="min-h-screen bg-bg-primary">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-bg-primary">
       <Header />
 
       {/* ============ Hero ============ */}
@@ -69,65 +76,60 @@ export default function LandingPage() {
         <div className="aurora" aria-hidden="true" />
         <div className="absolute inset-0 bg-grid pointer-events-none" aria-hidden="true" />
 
-        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-24 lg:pt-28 lg:pb-32">
+        <div className="relative max-w-7xl mx-auto px-4 pt-12 pb-16 sm:px-6 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-32">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             {/* Copy */}
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <Reveal>
                 <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent-green mb-6 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-green pulse-dot" />
-                  Deterministic recovery · Explicit undo paths
+                  {t("Deterministic recovery · Explicit undo paths")}
                 </p>
               </Reveal>
 
               <Reveal delay={80}>
                 <h1 className="font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.2rem] font-bold tracking-tight text-text-primary">
-                  When AI breaks
-                  <br />
-                  your repo,
-                  <br />
-                  <span className="text-accent-green">latch back.</span>
+                  {t('Recover from Git conflicts with evidence')}
                 </h1>
               </Reveal>
 
               <Reveal delay={160}>
                 <p className="mt-7 text-lg text-text-secondary max-w-xl leading-relaxed">
-                  LatchOps is the safety layer for teams shipping with Cursor, Claude Code,
-                  Copilot, and autonomous agents. It detects dangerous repository states and
-                  produces deterministic recovery plans — every step reversible via{' '}
+                  {t("LatchOps is the safety layer for teams shipping with Cursor, Claude Code, Copilot, and autonomous agents. It detects dangerous repository states and produces deterministic recovery plans — every step reversible via")}{' '}
                   <code className="text-accent-green text-[0.95em] bg-transparent">git reflog</code>.
                 </p>
               </Reveal>
 
               <Reveal delay={240}>
                 <div className="mt-9 flex flex-wrap items-center gap-4">
-                  <Link
+                  {reviewEnabled ? <Link
                     href="/review"
                     className="btn btn-primary px-7 py-3 text-base no-underline hover:no-underline"
                   >
-                    Review a merge
-                  </Link>
+                    {t("Review a merge")}
+                  </Link> : null}
                   <Link
-                    href="/auth/signup"
+                    href="/dashboard"
                     className="btn px-7 py-3 text-base no-underline hover:no-underline"
                   >
-                    Open incident room
+                    {t("Open incident room")}
                   </Link>
                   <a
                     href="#how-it-works"
                     className="btn px-7 py-3 text-base no-underline hover:no-underline"
                   >
-                    See the workflow
+                    {t("See the workflow")}
                   </a>
                 </div>
                 <p className="mt-3 text-xs text-text-muted max-w-xl">
-                  Review a merge needs no account and stays on this machine. Open incident room is the signed-in history.
+                  {t(reviewEnabled ? "Review a merge needs no account and stays on this machine. Open incident room is the signed-in history."
+                    : "Open the incident room to view your signed-in Git history. Recovery Review runs in a separate private environment.")}
                 </p>
               </Reveal>
             </div>
 
             {/* Terminal */}
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <Reveal delay={200}>
                 <div className="lift relative rounded-xl border border-border-color bg-bg-secondary/90 backdrop-blur shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
                   <div className="flex items-center gap-2 px-4 py-3 border-b border-border-color">
@@ -141,15 +143,15 @@ export default function LandingPage() {
                       <span className="text-text-muted">$</span>{' '}
                       <span className="text-text-primary">latchops send --open</span>
                       {'\n'}
-                      <span className="text-text-muted">→ capturing read-only diagnostics…</span>
+                      <span className="text-text-muted">{t("→ capturing read-only diagnostics…")}</span>
                       {'\n\n'}
-                      <span className="text-accent-yellow">incident</span>
-                      <span className="text-text-muted">  merge_conflict · 3 files unmerged</span>
+                      <span className="text-accent-yellow">{t("incident")}</span>
+                      <span className="text-text-muted">  {" "}{t("merge_conflict · 3 files unmerged")}</span>
                       {'\n'}
-                      <span className="text-accent-green">recovery</span>
-                      <span className="text-text-muted">  tree ready · 5 steps · all reversible</span>
+                      <span className="text-accent-green">{t("recovery")}</span>
+                      <span className="text-text-muted">  {" "}{t("tree ready · 5 steps · all reversible")}</span>
                       {'\n'}
-                      <span className="text-accent-blue">room</span>
+                      <span className="text-accent-blue">{t("room")}</span>
                       <span className="text-text-muted">      http://localhost:3000/incident/…</span>
                       {'\n\n'}
                       <span className="text-text-muted">$</span> <span className="caret" />
@@ -171,18 +173,17 @@ export default function LandingPage() {
             <div className="lg:col-span-4">
               <Reveal>
                 <p className="font-mono text-xs uppercase tracking-[0.25em] text-text-muted mb-4">
-                  Capabilities
+                  {t("Capabilities")}
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text-primary leading-tight">
-                  Rollback
+                  {t("Rollback")}
                   <br />
-                  infrastructure,
+                  {t("infrastructure,")}
                   <br />
-                  not a Git GUI.
+                  {t("not a Git GUI.")}
                 </h2>
                 <p className="mt-5 text-text-secondary leading-relaxed">
-                  Production-branch protection for AI-assisted development. Each capability maps
-                  to a stage in the state engine.
+                  {t("Production-branch protection for AI-assisted development. Each capability maps to a stage in the state engine.")}
                 </p>
               </Reveal>
             </div>
@@ -197,12 +198,12 @@ export default function LandingPage() {
                       </span>
                       <div className="sm:col-span-8">
                         <h3 className="font-display text-lg font-semibold text-text-primary mb-1.5">
-                          {cap.title}
+                          {label(cap.title)}
                         </h3>
-                        <p className="text-sm text-text-secondary leading-relaxed">{cap.body}</p>
+                        <p className="text-sm text-text-secondary leading-relaxed">{label(cap.body)}</p>
                       </div>
                       <span className="sm:col-span-3 sm:text-right font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted group-hover:text-accent-blue transition-colors">
-                        {cap.signal}
+                        {label(cap.signal)}
                       </span>
                     </div>
                   </Reveal>
@@ -220,13 +221,13 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 py-24">
           <Reveal>
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-text-muted mb-4 text-center">
-              Workflow
+              {t("Workflow")}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text-primary text-center">
-              Capture → Diagnose → Recover
+              {t("Capture → Diagnose → Recover")}
             </h2>
             <p className="mt-4 text-text-secondary text-center max-w-xl mx-auto">
-              Full traceability from terminal to incident room.
+              {t("Full traceability from terminal to incident room.")}
             </p>
           </Reveal>
 
@@ -242,8 +243,8 @@ export default function LandingPage() {
                       {s.code}
                     </span>
                   </div>
-                  <h3 className="font-display text-xl font-semibold text-text-primary">{s.title}</h3>
-                  <p className="text-sm text-text-secondary leading-relaxed">{s.body}</p>
+                  <h3 className="font-display text-xl font-semibold text-text-primary">{label(s.title)}</h3>
+                  <p className="text-sm text-text-secondary leading-relaxed">{label(s.body)}</p>
                 </div>
               </Reveal>
             ))}
@@ -258,14 +259,13 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto px-6 py-24">
           <Reveal>
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-text-muted mb-4">
-              State engine
+              {t("State engine")}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
-              Deterministic first. LLM where it adds clarity.
+              {t("Deterministic first. LLM where it adds clarity.")}
             </h2>
             <p className="mt-4 text-text-secondary max-w-2xl leading-relaxed">
-              Git diagnostics and risk classification run before any model call. Plans are
-              structured, schema-validated, and auditable in the incident room.
+              {t("Git diagnostics and risk classification run before any model call. Plans are structured, schema-validated, and auditable in the incident room.")}
             </p>
           </Reveal>
 
@@ -274,20 +274,20 @@ export default function LandingPage() {
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="bg-bg-secondary text-left">
-                    <th className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium">Layer</th>
-                    <th className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-green font-medium">Deterministic</th>
-                    <th className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium">LLM role</th>
+                    <th className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium">{t("Layer")}</th>
+                    <th className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-green font-medium">{t("Deterministic")}</th>
+                    <th className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted font-medium">{t("LLM role")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {DESIGN_ROWS.map((row) => (
                     <tr
-                      key={row.layer}
+                      key={label(row.layer)}
                       className="border-t border-border-color transition-colors hover:bg-bg-secondary/60"
                     >
-                      <td className="px-5 py-3.5 text-text-primary font-medium">{row.layer}</td>
-                      <td className="px-5 py-3.5 text-text-secondary">{row.deterministic}</td>
-                      <td className="px-5 py-3.5 text-text-muted">{row.llm}</td>
+                      <td className="px-5 py-3.5 text-text-primary font-medium">{label(row.layer)}</td>
+                      <td className="px-5 py-3.5 text-text-secondary">{label(row.deterministic)}</td>
+                      <td className="px-5 py-3.5 text-text-muted">{label(row.llm)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -303,15 +303,12 @@ export default function LandingPage() {
         <div className="relative max-w-3xl mx-auto px-6 py-28 text-center">
           <Reveal>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-text-primary leading-tight">
-              Protect production branches
-              <br />
-              from <span className="text-accent-green">AI drift.</span>
+              {t('Review development changes before merging them into a protected branch.')}
             </h2>
           </Reveal>
           <Reveal delay={120}>
             <p className="mt-6 text-text-secondary max-w-xl mx-auto leading-relaxed">
-              Deterministic diagnostics first. Structured recovery always. Run it locally from
-              the monorepo today.
+              {t("Deterministic diagnostics first. Structured recovery always. Run it locally from the monorepo today.")}
             </p>
           </Reveal>
           <Reveal delay={220}>
@@ -320,7 +317,7 @@ export default function LandingPage() {
                 href="/auth/signup"
                 className="btn btn-primary px-8 py-3.5 text-base no-underline hover:no-underline"
               >
-                Get started
+                {t("Get started")}
               </Link>
             </div>
           </Reveal>
@@ -332,10 +329,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center sm:items-start gap-2">
             <BrandLogo className="h-7 w-auto" />
-            <p className="font-mono text-xs text-text-muted">Evidence-backed Git recovery</p>
+            <p className="font-mono text-xs text-text-muted">{t("Evidence-backed Git recovery")}</p>
           </div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted">
-            reversible by design
+            {t("reversible by design")}
           </p>
         </div>
       </footer>
