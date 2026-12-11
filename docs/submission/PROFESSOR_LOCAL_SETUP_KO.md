@@ -2,7 +2,7 @@
 
 교수자께서는 [수업 제출용 소스 ZIP](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-source-22013143.zip)을 내려받아 압축을 푸신 뒤, `pnpm-workspace.yaml`이 있는 폴더에서 아래 명령을 실행하시면 됩니다. Windows PowerShell 기준입니다. 이미 이 파일을 소스 ZIP에서 열었다면 다시 내려받을 필요는 없습니다.
 
-[공개 서비스](https://latchops.dev)에서는 계정과 CLI에서 보낸 사고 기록을 확인할 수 있습니다. 복구 검토는 저장소 접근과 Git 실행을 포함하므로 교수자 PC에서 아래 절차로 테스트합니다. VPS 계정이나 학생 계정은 필요하지 않습니다.
+[공개 서비스](https://latchops.dev)에서는 로그인한 뒤 스냅샷 JSON을 올리고 사고 기록, 복구 계획, 새 스냅샷의 검증 결과를 확인할 수 있습니다. 브라우저에서 파일을 올릴 때 CLI 토큰은 필요하지 않습니다. 복구 검토는 저장소 접근과 Git 실행을 포함하므로 교수자 PC에서 아래 절차로 테스트합니다. VPS 계정이나 학생 계정은 필요하지 않습니다.
 
 ## 준비
 
@@ -27,7 +27,7 @@ pnpm review:dev
 
 ## 영상의 결제 충돌 재현
 
-소스 폴더에서 `node demos/campus-checkout/create-conflict.mjs`를 실행합니다. 별도 임시 Git 저장소에서 현재 브랜치의 한도 5,000원과 들어오는 브랜치의 한도 2,500원이 충돌합니다. 스크립트가 출력한 폴더에서 `npx latchops snapshot --output snapshot.json`을 실행해 로컬 복구 검토에 가져옵니다. npm 설치 대신 소스에서 `pnpm build:cli`로 CLI를 빌드한 뒤 `node <소스 경로>/apps/cli/dist/index.js snapshot --output snapshot.json`을 실행해도 됩니다. 가져온 저장소는 읽기 전용입니다. 승인과 실제 격리 실행은 위의 내장 S09 사례에서 시험합니다.
+소스 폴더에서 `node demos/campus-checkout/create-conflict.mjs`를 실행합니다. 별도 임시 Git 저장소에서 현재 브랜치의 한도 5,000원과 들어오는 브랜치의 한도 2,500원이 충돌합니다. 스크립트가 출력한 폴더에서 `npx --package=latchops lops snapshot --output snapshot.json`을 실행해 로컬 복구 검토에 가져옵니다. npm 설치 대신 소스에서 `pnpm build:cli`로 CLI를 빌드한 뒤 `node <소스 경로>/apps/cli/dist/index.js snapshot --output snapshot.json`을 실행해도 됩니다. 가져온 저장소는 읽기 전용입니다. 승인과 실제 격리 실행은 위의 내장 S09 사례에서 시험합니다.
 
 ## 설명 화면도 체험하려는 경우
 

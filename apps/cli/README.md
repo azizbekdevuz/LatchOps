@@ -9,7 +9,7 @@ Use Node.js 20.9 or later and Git. Install or run the standalone package with:
 ```sh
 npm install -g latchops
 lops --help
-npx latchops --help
+npx --package=latchops lops --help
 ```
 
 Both `latchops` and `lops` are available after global installation.
@@ -31,27 +31,34 @@ pnpm cli plan --output plan.json
 pnpm cli verify --plan plan.json
 pnpm cli doctor
 
-# Upload to local web (start pnpm dev:web first; requires API token)
-export LATCHOPS_API_TOKEN=lops_live_<tokenId>.<secret>   # from dashboard → Organization → CLI credentials
-pnpm cli send
-pnpm cli send --open
-pnpm cli send -u http://localhost:3000
 ```
 
-### CLI authentication (Phase 4C)
+## Public incident room and private Review
 
-`latchops send` posts to `POST /api/v1/cli/incidents/ingest` with a bearer token. Tokens are created in the web dashboard (admin+) and shown **once** at creation.
+From a repository you want to inspect, run `lops snapshot --output snapshot.json`. Sign in to the hosted dashboard and upload the JSON file. The incident room displays the diagnosis, recovery plan, and verification from a follow-up snapshot. [Open the dashboard](https://latchops.dev/dashboard)
+
+For evidence-grounded AI explanations, approval, and isolated recovery on supported fixtures, use private Recovery Review. Imported repositories remain read-only. [Download the source ZIP and local setup guide](https://github.com/azizbekdevuz/LatchOps/releases/latest)
+
+### Token-authenticated CLI upload
+
+Once you have a CLI token, set `LATCHOPS_API_TOKEN` in your shell and run:
+
+```sh
+lops send --api-url https://latchops.dev --open
+```
+
+`lops send` posts to `POST /api/v1/cli/incidents/ingest`. Organization owners and admins manage tokens through the authenticated `/api/v1/organizations/{orgId}/cli-credentials` API. The API returns the secret once at creation. The dashboard currently supports signed-in JSON upload, which uses your web session and requires no CLI token.
 
 | Variable | Purpose |
 |---|---|
 | `LATCHOPS_API_TOKEN` | Bearer token (`lops_live_<16-char-id>.<43-char-secret>`) |
 | `LATCHOPS_API_URL` | API base URL (default `http://localhost:3000`) |
 
-`latchops doctor` checks token presence and format. Missing/invalid token exits with code **2** on `send`.
+`lops doctor` checks token presence and format. Missing/invalid token exits with code **2** on `send`.
 
 ### Retry-safe idempotency (client state)
 
-`latchops send` persists a **pending-send record** before upload so retries after network failures reuse the same `Idempotency-Key`:
+`lops send` persists a **pending-send record** before upload so retries after network failures reuse the same `Idempotency-Key`:
 
 | Platform | State directory |
 |---|---|
@@ -64,9 +71,9 @@ pnpm cli send -u http://localhost:3000
 - Entries older than **7 days** are pruned on read.
 - Files are written with mode `0600`; directories `0700` where supported.
 - Bearer tokens are **never** stored in the state file.
-- Override for CI: `latchops send --idempotency-key <key>`
+- Override for CI: `lops send --idempotency-key <key>`
 
-The root `package.json` script `"cli": "pnpm --filter latchops --"` forwards arguments to the built CLI (`latchops` binary inside the package).
+The root `package.json` script `"cli": "pnpm --filter latchops start"` forwards arguments to the built CLI (`latchops` binary inside the package).
 
 ## Commands
 
@@ -98,7 +105,7 @@ The root `package.json` script `"cli": "pnpm --filter latchops --"` forwards arg
 
 **verify**
 
-- `-p, --plan <file>` — path to a plan artifact produced by `latchops plan --output`
+- `-p, --plan <file>` — path to a plan artifact produced by `lops plan --output`
 - `--json` — output the verification result as JSON
 
 **doctor**

@@ -14,7 +14,7 @@ The current incident type is `merge_conflict`.
 
 ## Recovery Review
 
-For the course evaluation, follow the [Korean clean-install guide](./docs/submission/PROFESSOR_LOCAL_SETUP_KO.md) included in the source ZIP. The public site provides accounts and a CLI incident inbox. Recovery Review runs locally at **http://127.0.0.1:3000/review**.
+For the course evaluation, follow the [Korean clean-install guide](./docs/submission/PROFESSOR_LOCAL_SETUP_KO.md) included in the source ZIP. The [public incident room](https://latchops.dev/dashboard) supports sign-in, JSON snapshot upload, advisory recovery plans, incident history, and verification against a later snapshot. Public CLI uploads use an API-issued token. You can also upload JSON using your signed-in browser session. Private Recovery Review handles optional evidence-grounded AI explanations, explicit approval, and isolated runs on supported fixtures. For local testing, open **http://127.0.0.1:3000/review**.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -85,7 +85,7 @@ pnpm cli snapshot --output snap.json
 
 `snapshot`, `diagnose`, `plan`, and `verify` do not modify the repository they inspect.
 
-The standalone CLI is packaged as `latchops` and exposes `lops` and `latchops`. See the [CLI installation instructions](./apps/cli/README.md#installation).
+Install the standalone npm package with `npm install -g latchops` and run `lops --help`. The `latchops` executable remains available as an alias. See the [CLI installation instructions](./apps/cli/README.md#installation).
 
 ---
 
