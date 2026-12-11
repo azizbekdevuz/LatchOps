@@ -1,0 +1,68 @@
+name: latchops
+
+x-web: &web
+  image: ${LATCHOPS_IMAGE:?Set LATCHOPS_IMAGE}
+  init: true
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    options: { max-size: "10m", max-file: "3" }
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 20s
+    timeout: 5s
+    retries: 5
+
+services:
+  db:
+    image: ${LATCHOPS_POSTGRES_IMAGE:?Set LATCHOPS_POSTGRES_IMAGE}
+    restart: unless-stopped
+    env_file: [db.env]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-latchops.sh:ro
+    networks: [database]
+    mem_limit: 768m
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  web:
+    <<: *web
+    env_file: [web.env]
+    environment:
+      AUTH_URL: https://latchops.dev
+      NEXTAUTH_URL: https://latchops.dev
+      LATCHOPS_TRUST_PROXY: "true"
+      LATCHOPS_ALLOW_ANONYMOUS_INGEST: "false"
+      REVIEW_LOCAL_ENABLED: "false"
+      PHASE4_LEGACY_WRITES: "false"
+    ports: ["127.0.0.1:3100:3000"]
+    networks: [database, public]
+    mem_limit: 1024m
+    depends_on:
+      db: { condition: service_healthy }
+  review:
+    <<: *web
+    env_file: [review.env]
+    environment:
+      AUTH_URL: http://127.0.0.1:3101
+      REVIEW_LOCAL_ENABLED: "true"
+      REVIEW_MODEL_PROVIDER: ollama
+      REVIEW_DATABASE_URL: file:/app/apps/web/.review-data/review.db
+    ports: ["127.0.0.1:3101:3000"]
+    volumes: [review:/app/apps/web/.review-data]
+    networks: [private_review]
+    mem_limit: 1024m
+
+networks:
+  database: { internal: true }
+  public: {}
+  private_review: {}
+volumes:
+  postgres: {}
+  review: {}
