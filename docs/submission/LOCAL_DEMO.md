@@ -1,6 +1,6 @@
 # Repeatable local Recovery Review demo
 
-Use Git, Node 24, pnpm and a compatible local machine. From the repository root run `pnpm install --frozen-lockfile`, `pnpm review:setup`, then `pnpm review:dev`. Open `http://127.0.0.1:3000/review`. No PostgreSQL server or model is needed for local Review evidence and approval. For the production build, use `pnpm build:vercel` and `pnpm review:start`.
+Use Git, Node 24 and pnpm 9.15.0. Follow the [setup commands included in the source ZIP](./PROFESSOR_LOCAL_SETUP_KO.md), including generating both Prisma clients and setting the local authentication origin and secret. Open `http://127.0.0.1:3000/review`. No PostgreSQL server or model is needed for local Review evidence and approval. For the production build, use `pnpm build:vercel` and `pnpm review:start` with the same local environment.
 
 1. Select Minji and open S09. Check the conflict path, present base and ours stages, absent theirs stage and unknown blob content. Expand the plan alternatives.
 2. Switch to Jun, select Complete the merge, and give an explicit reason to keep the fixture's edited route file. Switch to Minji, request the isolated run, and examine the staged path, source of commands, verification changes, and audit chain.

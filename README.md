@@ -14,12 +14,13 @@ The current incident type is `merge_conflict`.
 
 ## Recovery Review
 
-Open **http://127.0.0.1:3000/review** after:
+For the course evaluation, follow the [Korean clean-install guide](./docs/submission/PROFESSOR_LOCAL_SETUP_KO.md) included in the source ZIP. The public site provides accounts and a CLI incident inbox. Recovery Review runs locally at **http://127.0.0.1:3000/review**.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm review:setup          # build the engines and generate the review Prisma client
-pnpm review:dev            # Next.js bound to 127.0.0.1
+pnpm --filter @latchops/web db:generate
+AUTH_URL=http://127.0.0.1:3000 AUTH_SECRET=latchops-local-demo-only-do-not-use-in-production pnpm review:dev
 ```
 
 Flow: **evidence → grounded explanation → explicit approval → isolated run**.
@@ -84,7 +85,7 @@ pnpm cli snapshot --output snap.json
 
 `snapshot`, `diagnose`, `plan`, and `verify` do not modify the repository they inspect.
 
-Install the packed CLI and its three engine dependencies locally to run `lops` outside the workspace. See the [CLI installation instructions](./apps/cli/README.md#local-install-from-tarballs).
+The standalone CLI is packaged as `latchops` and exposes `lops` and `latchops`. See the [CLI installation instructions](./apps/cli/README.md#installation).
 
 ---
 
@@ -98,7 +99,7 @@ The Daytona / Nosana HackSprint proof (`/hacksprint`, `/proof`, sponsor keys) is
 
 - Plans and verdicts come from the engines. The model does not write commands and does not decide `VERIFIED` or `FAILED`.
 - Review scenarios rebuild a fictional checkout-service conflict. They are not a customer repository.
-- The [archived deterministic evaluation](./docs/submission/results/EVAL_DETERMINISTIC.md) recorded 13/21 for the legacy baseline and 21/21 for Recovery Review. The separate [historical premium model evaluation](./docs/submission/HELD_OUT_EVALUATION_2026-12-07.md) recorded 5/8 in the matched experiment, 6/6 in the selected follow-up, and 1/5 (20%) on the primary held-out cases. The S11-derived challenge passed separately. The revised evidence contract has deterministic and replay coverage. Its live acceptance rate remains unknown.
+- The [archived deterministic evaluation](./docs/submission/results/EVAL_DETERMINISTIC.md) recorded 13/21 for the legacy baseline and 21/21 for Recovery Review. The separate [original model held-out evaluation](./docs/submission/HELD_OUT_EVALUATION_2026-12-07.md) recorded 1/5 (20%) on the primary cases, with the S11-derived challenge passing separately. A later [frozen 20-case unseen evaluation](./docs/submission/FINAL_RELIABILITY_LIVE_2026-12-10.md) with Claude Opus 5.5 recorded 17/20 (85%) after internal source review. Ten results were substantive grounded explanations and seven were grounded inspection requests.
 - Demo actor tokens on `/review` are local identities, not accounts.
 
 ## Brand assets
