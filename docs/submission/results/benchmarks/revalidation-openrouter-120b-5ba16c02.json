@@ -1,0 +1,392 @@
+{
+  "kind": "offline-validator-revalidation",
+  "modelCalls": 0,
+  "source": {
+    "file": "benchmark-openrouter-openai_gpt-oss-120b-baseline-2026-11-27T12-43-21-332Z-5ba16c02.json",
+    "sha256": "78121f10d1341b25d9631784ab7b289c14ceaa7509ea157f534674fdca263554",
+    "runId": "2026-11-27T12-43-21-332Z-5ba16c02",
+    "runStatus": "completed",
+    "startedAt": "2026-11-27T12:43:21.336Z",
+    "updatedAt": "2026-11-27T12:44:33.355Z",
+    "requestedProvider": "openrouter",
+    "requestedModel": "openai/gpt-oss-120b",
+    "pin": null,
+    "quantization": null,
+    "pipeline": 3,
+    "promptVariant": "baseline",
+    "scenarioIds": [
+      "S03",
+      "S10"
+    ],
+    "storedAcceptanceRate": 0
+  },
+  "validator": {
+    "pipeline": 3,
+    "revisionSha256": "523a1053ae7b128a06ac9d2302c54ef48d854cc88b7a6f85c661b8d39633c353",
+    "files": {
+      "types.ts": "e20c72317a9b9ab092c0a870bdce996c3eeb630b0517dd7be2f4d66d14387599",
+      "facts.ts": "b81198504d198301a4a8a746dacb4fd20ed8700d608a74b4b4e2b5c29e5935a7",
+      "resolve-spans.ts": "982bf33c190fab7e3c4ff86a08310fcebef739a91be4ee0aff6a54eddfd5d790",
+      "validate.ts": "c7204f0c8f84a43437295491d7260bac9575f83da0f2781691e73513259f1ee1",
+      "pipeline-v3.ts": "d4dc1a744f695757150570a75de558b9e5ebbc1cca4c7b14503671b65c0a870b",
+      "redact.ts": "b20db2ee1c6e23e3200d2dc94e3a2887e326df0d9c707dc4ef03f14fc0d2b2de"
+    }
+  },
+  "aggregate": {
+    "original": {
+      "accepted": 1,
+      "attempted": 4,
+      "acceptanceRate": 0.25
+    },
+    "revalidated": {
+      "accepted": null,
+      "evaluated": 0,
+      "missing": 4,
+      "acceptanceRate": null
+    }
+  },
+  "fixtureDiagnostics": {
+    "S03": {
+      "candidateEvidenceSha256": "46ad8c9d872223ff7fb81e01a2d231140d82968a8378b0e36234ada73529e0d7",
+      "comparisons": [
+        {
+          "mode": "direct",
+          "evidenceIdsMatch": true,
+          "factEvidenceIdsMatch": true,
+          "savedPromptChars": 7053,
+          "candidatePromptChars": 7052,
+          "candidateContextIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8",
+            "K9",
+            "K10",
+            "K11",
+            "K12"
+          ]
+        },
+        {
+          "mode": "rag",
+          "evidenceIdsMatch": true,
+          "factEvidenceIdsMatch": true,
+          "savedPromptChars": 4407,
+          "candidatePromptChars": 4406,
+          "candidateContextIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E9",
+            "E11",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "K5",
+            "K6",
+            "K12"
+          ]
+        }
+      ]
+    },
+    "S10": {
+      "candidateEvidenceSha256": "ed3313441e664acd35d61764d2980d7ee1891c3d9c9647c457fa5b76c22d416d",
+      "comparisons": [
+        {
+          "mode": "direct",
+          "evidenceIdsMatch": true,
+          "factEvidenceIdsMatch": true,
+          "savedPromptChars": 15323,
+          "candidatePromptChars": 15323,
+          "candidateContextIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20",
+            "E21",
+            "E22",
+            "E23",
+            "E24",
+            "E25",
+            "E26",
+            "E27",
+            "E28",
+            "E29",
+            "E30",
+            "E31",
+            "E32",
+            "E33",
+            "E34",
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8",
+            "K9",
+            "K10",
+            "K11",
+            "K12"
+          ]
+        },
+        {
+          "mode": "rag",
+          "evidenceIdsMatch": true,
+          "factEvidenceIdsMatch": true,
+          "savedPromptChars": 10426,
+          "candidatePromptChars": 10426,
+          "candidateContextIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E27",
+            "E32",
+            "E33",
+            "E34",
+            "K5",
+            "K6",
+            "K12"
+          ]
+        }
+      ]
+    }
+  },
+  "calls": [
+    {
+      "scenario": "S03",
+      "mode": "direct",
+      "rawOutputSha256": "0ea96c0cc2857e148a81dacb990918aa67f6ec51086edf8a383f6a051b5aed21",
+      "original": {
+        "verdict": "accepted",
+        "schemaValid": true,
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "supported",
+            "reasons": []
+          }
+        ],
+        "rejectionReasons": [],
+        "accepted": true
+      },
+      "revalidated": null,
+      "verdictChanged": null,
+      "reason": "Original validation context and content hashes were not archived. Matching fixture or citation IDs alone cannot establish equivalence."
+    },
+    {
+      "scenario": "S03",
+      "mode": "rag",
+      "rawOutputSha256": "0fd5641e94fe58a85660df7ec09a4aef2c5113bc171726bd70dd3e9bf7759da3",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": true,
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "unsupported",
+            "reasons": [
+              "key fact claim with an assignment has no source span",
+              "assignment is not on a cited conflict side: max_amount=5000",
+              "assignment is not on a cited conflict side: max_amount=2500",
+              "no authorized evidence source for MAX_AMOUNT"
+            ]
+          },
+          {
+            "id": "C5",
+            "support": "supported",
+            "reasons": []
+          }
+        ],
+        "rejectionReasons": [
+          "1 key claim(s) not supported by cited evidence",
+          "structured assignment or span mismatch",
+          "citation source unresolved"
+        ],
+        "accepted": false
+      },
+      "revalidated": null,
+      "verdictChanged": null,
+      "reason": "Original validation context and content hashes were not archived. Matching fixture or citation IDs alone cannot establish equivalence."
+    },
+    {
+      "scenario": "S10",
+      "mode": "direct",
+      "rawOutputSha256": "d21de79886e22578d756a99a5e46d8481c94c3df6922d429156284f109b4c9f0",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": true,
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C5",
+            "support": "unsupported",
+            "reasons": [
+              "not found in cited items: release/feature-flags"
+            ]
+          }
+        ],
+        "rejectionReasons": [
+          "1 non-key claim(s) not supported by cited evidence",
+          "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+          "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+          "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated",
+          "uncertainty 3: completeness claim is unverifiable because a cited conflict side is truncated",
+          "uncertainty 6: not found in the provided context: delete/modify"
+        ],
+        "accepted": false
+      },
+      "revalidated": null,
+      "verdictChanged": null,
+      "reason": "Original validation context and content hashes were not archived. Matching fixture or citation IDs alone cannot establish equivalence."
+    },
+    {
+      "scenario": "S10",
+      "mode": "rag",
+      "rawOutputSha256": "e5cfaed324ac0902bcf216413d894166cec9948cfdeb87e94586713e307e2fdd",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": true,
+        "claimChecks": [
+          {
+            "id": "C1",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C2",
+            "support": "unsupported",
+            "reasons": [
+              "exact key or flag total is unverifiable because a cited conflict side is truncated"
+            ]
+          },
+          {
+            "id": "C3",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C4",
+            "support": "supported",
+            "reasons": []
+          },
+          {
+            "id": "C5",
+            "support": "unsupported",
+            "reasons": [
+              "repository claim cites no repository evidence (E#)",
+              "fact claim cites no repository evidence (E#)"
+            ]
+          }
+        ],
+        "rejectionReasons": [
+          "1 key claim(s) not supported by cited evidence",
+          "summary: exact key or flag total is unverifiable because a cited conflict side is truncated",
+          "summary: not found in the provided context: flag_x=on_x, flag_x=off_x, FLAG_X",
+          "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+          "uncertainty 4: completeness claim is unverifiable because a cited conflict side is truncated"
+        ],
+        "accepted": false
+      },
+      "revalidated": null,
+      "verdictChanged": null,
+      "reason": "Original validation context and content hashes were not archived. Matching fixture or citation IDs alone cannot establish equivalence."
+    }
+  ]
+}

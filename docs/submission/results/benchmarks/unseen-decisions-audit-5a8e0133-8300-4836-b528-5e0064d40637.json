@@ -1,0 +1,318 @@
+{
+  "kind": "independent-internal-source-audit",
+  "evaluator": "local source oracle",
+  "denominator": 20,
+  "accepted": 17,
+  "audit": [
+    {
+      "scenario": "S22",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.013568,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S23",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.015092,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S24",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6",
+          "E7"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.01714,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S25",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6",
+          "E7"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.016812,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S26",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.011824,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S27",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.012696,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S28",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.013512,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S29",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.013608,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S30",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.013596,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S31",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.013696,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S32",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "fallback-only",
+      "notes": [],
+      "providerUsd": null,
+      "validator": "inspection"
+    },
+    {
+      "scenario": "S33",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "rejected",
+      "notes": [
+        "Model response withheld: contract rejection"
+      ],
+      "providerUsd": 0.0564,
+      "validator": "rejected"
+    },
+    {
+      "scenario": "S34",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.016292,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S35",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.01354,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S36",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.013676,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S37",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.01242,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S38",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.012632,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S39",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": [],
+      "providerUsd": 0.013452,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S40",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": [],
+      "providerUsd": 0.014912,
+      "validator": "accepted"
+    },
+    {
+      "scenario": "S41",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6",
+          "E8"
+        ],
+        "inspectFirst": [
+          "E7"
+        ]
+      },
+      "status": "rejected",
+      "notes": [
+        "Model response withheld: contract rejection"
+      ],
+      "providerUsd": 0.021512,
+      "validator": "rejected"
+    }
+  ],
+  "stageBAudit": [
+    {
+      "scenario": "S08",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": []
+    },
+    {
+      "scenario": "S09",
+      "oracleActions": {
+        "chooseObserved": [],
+        "inspectFirst": [
+          "E6"
+        ]
+      },
+      "status": "accepted-inspection",
+      "notes": []
+    },
+    {
+      "scenario": "S20",
+      "oracleActions": {
+        "chooseObserved": [
+          "E6"
+        ],
+        "inspectFirst": []
+      },
+      "status": "accepted-explanation",
+      "notes": []
+    }
+  ]
+}

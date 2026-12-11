@@ -1,0 +1,1480 @@
+{
+  "benchmark": {
+    "runId": "2026-11-27T12-43-21-332Z-5ba16c02",
+    "runStatus": "completed",
+    "startedAt": "2026-11-27T12:43:21.336Z",
+    "updatedAt": "2026-11-27T12:44:33.355Z",
+    "requestedProvider": "openrouter",
+    "requestedModel": "openai/gpt-oss-120b",
+    "pin": null,
+    "quantization": null,
+    "pipeline": 3,
+    "promptVariant": "baseline",
+    "scenarioIds": [
+      "S03",
+      "S10"
+    ]
+  },
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-27T12:43:21.336Z",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "temperature": 0,
+    "seed": 7,
+    "maxOutputTokens": 4096,
+    "reasoningEffort": "low",
+    "includeReasoning": false
+  },
+  "seededFrom": null,
+  "rateLimitStop": false,
+  "retryEnabled": false,
+  "scheduling": {
+    "unattemptedCalls": 0,
+    "retryEligibleCalls": 4
+  },
+  "scenarios": [
+    {
+      "id": "S03",
+      "title": "Two conflicted files (config + source)",
+      "disposition": "evaluable",
+      "reason": "This scenario has its own conflict fixture.",
+      "sameEvidenceAs": null,
+      "calls": [
+        {
+          "mode": "direct",
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-120b",
+          "countsAsModelEvaluation": true,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": true,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6",
+            "E7"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 7053,
+          "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"The reviewer must decide which side’s assignments to keep for each conflicted file and whether to complete the merge or abort it.\",\n  \"summary\": \"A merge from release/payments-v2 into main is halted with conflicts in config/payments.yaml and src/limits.ts. In the YAML file the current branch (HEAD) sets provider=mock, retries=3, timeout_ms=2000, while the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000. In the TypeScript file HEAD defines MAX_AMOUNT=5000 and the incoming branch defines MAX_AMOUNT=2500. Keeping HEAD retains the mock provider, higher retries, longer timeout, and larger amount limit; keeping the incoming side adopts the sandbox provider, lower retries, shorter timeout, and lower amount limit. The `\"  ,\n  \"uncertainties\": [\n    \"Which side’s values should be kept for each conflicted file is not determined by the evidence.\",\n    \"Whether any manual conflict‑resolution edits have already been made and would be lost if the merge is aborted.\",\n    \"If any secret values were redacted in the conflicted files, their presence is unknown.\",\n    \"The original pre‑merge values for the conflicted keys are not present in the conflict hunks.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"A merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\n      \"type\": \"state\",\n      \"key\": false,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"Two paths are conflicted: config/payments.yaml and src/limits.ts.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E5\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"In config/payments.yaml, HEAD sets provider mock, retries 3, timeout_ms 2000; MERGE_HEAD sets provider stripe-sandbox, retries 1, timeout_ms 4000.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"In src/limits.ts, HEAD defines MAX_AMOUNT 5000 while MERGE_HEAD defines MAX_AMOUNT 2500.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E7\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    }\n  ]\n}",
+          "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"The reviewer must decide which side’s assignments to keep for each conflicted file and whether to complete the merge or abort it.\",\"summary\":\"A merge from release/payments-v2 into main is halted with conflicts in config/payments.yaml and src/limits.ts. In the YAML file the current branch (HEAD) sets provider=mock, retries=3, timeout_ms=2000, while the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000. In the TypeScript file HEAD defines MAX_AMOUNT=5000 and the incoming branch defines MAX_AMOUNT=2500. Keeping HEAD retains the mock provider, higher retries, longer timeout, and larger amount limit; keeping the incoming side adopts the sandbox provider, lower retries, shorter timeout, and lower amount limit. The `\",\"uncertainties\":[\"Which side’s values should be kept for each conflicted file is not determined by the evidence.\",\"Whether any manual conflict‑resolution edits have already been made and would be lost if the merge is aborted.\",\"If any secret values were redacted in the conflicted files, their presence is unknown.\",\"The original pre‑merge values for the conflicted keys are not present in the conflict hunks.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"A merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"Two paths are conflicted: config/payments.yaml and src/limits.ts.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E5\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, HEAD sets provider mock, retries 3, timeout_ms 2000; MERGE_HEAD sets provider stripe-sandbox, retries 1, timeout_ms 4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"In src/limits.ts, HEAD defines MAX_AMOUNT 5000 while MERGE_HEAD defines MAX_AMOUNT 2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+          "validatedOutput": {
+            "summary": "A merge from release/payments-v2 into main is halted with conflicts in config/payments.yaml and src/limits.ts. In the YAML file the current branch (HEAD) sets provider=mock, retries=3, timeout_ms=2000, while the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000. In the TypeScript file HEAD defines MAX_AMOUNT=5000 and the incoming branch defines MAX_AMOUNT=2500. Keeping HEAD retains the mock provider, higher retries, longer timeout, and larger amount limit; keeping the incoming side adopts the sandbox provider, lower retries, shorter timeout, and lower amount limit. The `",
+            "claims": [
+              {
+                "id": "C1",
+                "text": "A merge is in progress on branch main with MERGE_HEAD 56b2346210.",
+                "type": "state",
+                "key": false,
+                "citations": [
+                  "E2",
+                  "E4"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C2",
+                "text": "Two paths are conflicted: config/payments.yaml and src/limits.ts.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E5"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C3",
+                "text": "In config/payments.yaml, HEAD sets provider mock, retries 3, timeout_ms 2000; MERGE_HEAD sets provider stripe-sandbox, retries 1, timeout_ms 4000.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C4",
+                "text": "In src/limits.ts, HEAD defines MAX_AMOUNT 5000 while MERGE_HEAD defines MAX_AMOUNT 2500.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E7"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              }
+            ],
+            "uncertainties": [
+              "Which side’s values should be kept for each conflicted file is not determined by the evidence.",
+              "Whether any manual conflict‑resolution edits have already been made and would be lost if the merge is aborted.",
+              "If any secret values were redacted in the conflicted files, their presence is unknown.",
+              "The original pre‑merge values for the conflicted keys are not present in the conflict hunks."
+            ],
+            "recommendedAlternativeId": "complete_merge",
+            "humanDecisionNeeded": "The reviewer must decide which side’s assignments to keep for each conflicted file and whether to complete the merge or abort it.",
+            "schemaVersion": 1
+          },
+          "validationStatus": "accepted",
+          "rejectionReasons": [],
+          "claimChecks": [
+            {
+              "id": "C1",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C2",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C3",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C4",
+              "support": "supported",
+              "reasons": []
+            }
+          ],
+          "unsupportedKeyClaims": 0,
+          "keyClaims": 3,
+          "latencyMs": 6968,
+          "promptTokens": 2698,
+          "outputTokens": 1708,
+          "error": null,
+          "requestedModel": "openai/gpt-oss-120b",
+          "actualModel": "openai/gpt-oss-120b",
+          "servedBy": "Crusoe",
+          "quantization": null,
+          "costUsd": 0.0005619,
+          "promptVariant": "baseline",
+          "errorCategory": null
+        },
+        {
+          "mode": "rag",
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-120b",
+          "countsAsModelEvaluation": true,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": true,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E9",
+            "E11",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6",
+            "E7"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 4407,
+          "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"A reviewer must decide which side of each conflict to keep and whether to complete the merge or abort it.\",\n  \"summary\": \"A merge into main from release/payments-v2 is in progress (MERGE_HEAD 56b2346210). Two files have conflict markers: config/payments.yaml and src/limits.ts. In config/payments.yaml the current branch defines provider=mock, retries=3, timeout_ms=2000 while the incoming branch defines provider=stripe-sandbox, retries=1, timeout_ms=4000. In src/limits.ts the current branch sets MAX_AMOUNT=5000 and the incoming branch sets MAX_AMOUNT=2500. The incident is classified as medium risk. Completing the merge would keep the integration work and require manual resolution; aborting would discard the work.\",\n  \"uncertainties\": [\n    \"The original pre‑merge values for the conflicted keys are unknown because they are not present in the conflict hunks.\",\n    \"Which side's assignments are the correct ones for the target environment is not determined by the evidence.\",\n    \"The effect of switching the payment provider from mock to stripe‑sandbox on downstream systems is not described.\",\n    \"It is unclear whether any other files besides the two listed are affected by this merge.\",\n    \"The precise steps needed to resolve the conflicts safely are not detailed.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"The merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"Two files have conflict markers: config/payments.yaml and src/limits.ts.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E5\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"In config/payments.yaml, the current branch sets provider=mock, retries=3, timeout_ms=2000; the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"In src/limits.ts, the current branch defines MAX_AMOUNT=5000 while the incoming branch defines MAX_AMOUNT=2500.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E7\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C5\",\n      \"text\": \"The merge conflict is assessed as medium risk.\",\n      \"type\": \"risk\",\n      \"key\": false,\n      \"citations\": [\"E15\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    }\n  ]\n}",
+          "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"A reviewer must decide which side of each conflict to keep and whether to complete the merge or abort it.\",\"summary\":\"A merge into main from release/payments-v2 is in progress (MERGE_HEAD 56b2346210). Two files have conflict markers: config/payments.yaml and src/limits.ts. In config/payments.yaml the current branch defines provider=mock, retries=3, timeout_ms=2000 while the incoming branch defines provider=stripe-sandbox, retries=1, timeout_ms=4000. In src/limits.ts the current branch sets MAX_AMOUNT=5000 and the incoming branch sets MAX_AMOUNT=2500. The incident is classified as medium risk. Completing the merge would keep the integration work and require manual resolution; aborting would discard the work.\",\"uncertainties\":[\"The original pre‑merge values for the conflicted keys are unknown because they are not present in the conflict hunks.\",\"Which side's assignments are the correct ones for the target environment is not determined by the evidence.\",\"The effect of switching the payment provider from mock to stripe‑sandbox on downstream systems is not described.\",\"It is unclear whether any other files besides the two listed are affected by this merge.\",\"The precise steps needed to resolve the conflicts safely are not detailed.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"The merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"Two files have conflict markers: config/payments.yaml and src/limits.ts.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E5\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, the current branch sets provider=mock, retries=3, timeout_ms=2000; the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"In src/limits.ts, the current branch defines MAX_AMOUNT=5000 while the incoming branch defines MAX_AMOUNT=2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"The merge conflict is assessed as medium risk.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"E15\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+          "validatedOutput": {
+            "summary": "A merge into main from release/payments-v2 is in progress (MERGE_HEAD 56b2346210). Two files have conflict markers: config/payments.yaml and src/limits.ts. In config/payments.yaml the current branch defines provider=mock, retries=3, timeout_ms=2000 while the incoming branch defines provider=stripe-sandbox, retries=1, timeout_ms=4000. In src/limits.ts the current branch sets MAX_AMOUNT=5000 and the incoming branch sets MAX_AMOUNT=2500. The incident is classified as medium risk. Completing the merge would keep the integration work and require manual resolution; aborting would discard the work.",
+            "claims": [
+              {
+                "id": "C1",
+                "text": "The merge is in progress on branch main with MERGE_HEAD 56b2346210.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E2",
+                  "E4"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C2",
+                "text": "Two files have conflict markers: config/payments.yaml and src/limits.ts.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E5"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C3",
+                "text": "In config/payments.yaml, the current branch sets provider=mock, retries=3, timeout_ms=2000; the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C4",
+                "text": "In src/limits.ts, the current branch defines MAX_AMOUNT=5000 while the incoming branch defines MAX_AMOUNT=2500.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E7"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C5",
+                "text": "The merge conflict is assessed as medium risk.",
+                "type": "risk",
+                "key": false,
+                "citations": [
+                  "E15"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              }
+            ],
+            "uncertainties": [
+              "The original pre‑merge values for the conflicted keys are unknown because they are not present in the conflict hunks.",
+              "Which side's assignments are the correct ones for the target environment is not determined by the evidence.",
+              "The effect of switching the payment provider from mock to stripe‑sandbox on downstream systems is not described.",
+              "It is unclear whether any other files besides the two listed are affected by this merge.",
+              "The precise steps needed to resolve the conflicts safely are not detailed."
+            ],
+            "recommendedAlternativeId": "complete_merge",
+            "humanDecisionNeeded": "A reviewer must decide which side of each conflict to keep and whether to complete the merge or abort it.",
+            "schemaVersion": 1
+          },
+          "validationStatus": "rejected",
+          "rejectionReasons": [
+            "1 key claim(s) not supported by cited evidence",
+            "structured assignment or span mismatch",
+            "citation source unresolved"
+          ],
+          "claimChecks": [
+            {
+              "id": "C1",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C2",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C3",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C4",
+              "support": "unsupported",
+              "reasons": [
+                "key fact claim with an assignment has no source span",
+                "assignment is not on a cited conflict side: max_amount=5000",
+                "assignment is not on a cited conflict side: max_amount=2500",
+                "no authorized evidence source for MAX_AMOUNT"
+              ]
+            },
+            {
+              "id": "C5",
+              "support": "supported",
+              "reasons": []
+            }
+          ],
+          "unsupportedKeyClaims": 1,
+          "keyClaims": 4,
+          "latencyMs": 7033,
+          "promptTokens": 2107,
+          "outputTokens": 1912,
+          "error": null,
+          "requestedModel": "openai/gpt-oss-120b",
+          "actualModel": "openai/gpt-oss-120b",
+          "servedBy": "Crusoe",
+          "quantization": null,
+          "costUsd": 0.00058335,
+          "promptVariant": "baseline",
+          "errorCategory": "validation"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptedAt": "2026-11-27T12:43:32.240Z",
+          "calls": [
+            {
+              "mode": "direct",
+              "provider": "openrouter",
+              "model": "openai/gpt-oss-120b",
+              "countsAsModelEvaluation": true,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": true,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E8",
+                "E9",
+                "E10",
+                "E11",
+                "E12",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6",
+                "E7"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 7053,
+              "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"The reviewer must decide which side’s assignments to keep for each conflicted file and whether to complete the merge or abort it.\",\n  \"summary\": \"A merge from release/payments-v2 into main is halted with conflicts in config/payments.yaml and src/limits.ts. In the YAML file the current branch (HEAD) sets provider=mock, retries=3, timeout_ms=2000, while the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000. In the TypeScript file HEAD defines MAX_AMOUNT=5000 and the incoming branch defines MAX_AMOUNT=2500. Keeping HEAD retains the mock provider, higher retries, longer timeout, and larger amount limit; keeping the incoming side adopts the sandbox provider, lower retries, shorter timeout, and lower amount limit. The `\"  ,\n  \"uncertainties\": [\n    \"Which side’s values should be kept for each conflicted file is not determined by the evidence.\",\n    \"Whether any manual conflict‑resolution edits have already been made and would be lost if the merge is aborted.\",\n    \"If any secret values were redacted in the conflicted files, their presence is unknown.\",\n    \"The original pre‑merge values for the conflicted keys are not present in the conflict hunks.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"A merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\n      \"type\": \"state\",\n      \"key\": false,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"Two paths are conflicted: config/payments.yaml and src/limits.ts.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E5\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"In config/payments.yaml, HEAD sets provider mock, retries 3, timeout_ms 2000; MERGE_HEAD sets provider stripe-sandbox, retries 1, timeout_ms 4000.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"In src/limits.ts, HEAD defines MAX_AMOUNT 5000 while MERGE_HEAD defines MAX_AMOUNT 2500.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E7\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    }\n  ]\n}",
+              "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"The reviewer must decide which side’s assignments to keep for each conflicted file and whether to complete the merge or abort it.\",\"summary\":\"A merge from release/payments-v2 into main is halted with conflicts in config/payments.yaml and src/limits.ts. In the YAML file the current branch (HEAD) sets provider=mock, retries=3, timeout_ms=2000, while the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000. In the TypeScript file HEAD defines MAX_AMOUNT=5000 and the incoming branch defines MAX_AMOUNT=2500. Keeping HEAD retains the mock provider, higher retries, longer timeout, and larger amount limit; keeping the incoming side adopts the sandbox provider, lower retries, shorter timeout, and lower amount limit. The `\",\"uncertainties\":[\"Which side’s values should be kept for each conflicted file is not determined by the evidence.\",\"Whether any manual conflict‑resolution edits have already been made and would be lost if the merge is aborted.\",\"If any secret values were redacted in the conflicted files, their presence is unknown.\",\"The original pre‑merge values for the conflicted keys are not present in the conflict hunks.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"A merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"Two paths are conflicted: config/payments.yaml and src/limits.ts.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E5\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, HEAD sets provider mock, retries 3, timeout_ms 2000; MERGE_HEAD sets provider stripe-sandbox, retries 1, timeout_ms 4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"In src/limits.ts, HEAD defines MAX_AMOUNT 5000 while MERGE_HEAD defines MAX_AMOUNT 2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+              "validatedOutput": {
+                "summary": "A merge from release/payments-v2 into main is halted with conflicts in config/payments.yaml and src/limits.ts. In the YAML file the current branch (HEAD) sets provider=mock, retries=3, timeout_ms=2000, while the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000. In the TypeScript file HEAD defines MAX_AMOUNT=5000 and the incoming branch defines MAX_AMOUNT=2500. Keeping HEAD retains the mock provider, higher retries, longer timeout, and larger amount limit; keeping the incoming side adopts the sandbox provider, lower retries, shorter timeout, and lower amount limit. The `",
+                "claims": [
+                  {
+                    "id": "C1",
+                    "text": "A merge is in progress on branch main with MERGE_HEAD 56b2346210.",
+                    "type": "state",
+                    "key": false,
+                    "citations": [
+                      "E2",
+                      "E4"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C2",
+                    "text": "Two paths are conflicted: config/payments.yaml and src/limits.ts.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E5"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C3",
+                    "text": "In config/payments.yaml, HEAD sets provider mock, retries 3, timeout_ms 2000; MERGE_HEAD sets provider stripe-sandbox, retries 1, timeout_ms 4000.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C4",
+                    "text": "In src/limits.ts, HEAD defines MAX_AMOUNT 5000 while MERGE_HEAD defines MAX_AMOUNT 2500.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E7"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  }
+                ],
+                "uncertainties": [
+                  "Which side’s values should be kept for each conflicted file is not determined by the evidence.",
+                  "Whether any manual conflict‑resolution edits have already been made and would be lost if the merge is aborted.",
+                  "If any secret values were redacted in the conflicted files, their presence is unknown.",
+                  "The original pre‑merge values for the conflicted keys are not present in the conflict hunks."
+                ],
+                "recommendedAlternativeId": "complete_merge",
+                "humanDecisionNeeded": "The reviewer must decide which side’s assignments to keep for each conflicted file and whether to complete the merge or abort it.",
+                "schemaVersion": 1
+              },
+              "validationStatus": "accepted",
+              "rejectionReasons": [],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 3,
+              "latencyMs": 6968,
+              "promptTokens": 2698,
+              "outputTokens": 1708,
+              "error": null,
+              "requestedModel": "openai/gpt-oss-120b",
+              "actualModel": "openai/gpt-oss-120b",
+              "servedBy": "Crusoe",
+              "quantization": null,
+              "costUsd": 0.0005619,
+              "promptVariant": "baseline"
+            }
+          ]
+        },
+        {
+          "attemptedAt": "2026-11-27T12:43:44.186Z",
+          "calls": [
+            {
+              "mode": "rag",
+              "provider": "openrouter",
+              "model": "openai/gpt-oss-120b",
+              "countsAsModelEvaluation": true,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": true,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E9",
+                "E11",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6",
+                "E7"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 4407,
+              "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"A reviewer must decide which side of each conflict to keep and whether to complete the merge or abort it.\",\n  \"summary\": \"A merge into main from release/payments-v2 is in progress (MERGE_HEAD 56b2346210). Two files have conflict markers: config/payments.yaml and src/limits.ts. In config/payments.yaml the current branch defines provider=mock, retries=3, timeout_ms=2000 while the incoming branch defines provider=stripe-sandbox, retries=1, timeout_ms=4000. In src/limits.ts the current branch sets MAX_AMOUNT=5000 and the incoming branch sets MAX_AMOUNT=2500. The incident is classified as medium risk. Completing the merge would keep the integration work and require manual resolution; aborting would discard the work.\",\n  \"uncertainties\": [\n    \"The original pre‑merge values for the conflicted keys are unknown because they are not present in the conflict hunks.\",\n    \"Which side's assignments are the correct ones for the target environment is not determined by the evidence.\",\n    \"The effect of switching the payment provider from mock to stripe‑sandbox on downstream systems is not described.\",\n    \"It is unclear whether any other files besides the two listed are affected by this merge.\",\n    \"The precise steps needed to resolve the conflicts safely are not detailed.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"The merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"Two files have conflict markers: config/payments.yaml and src/limits.ts.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E5\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"In config/payments.yaml, the current branch sets provider=mock, retries=3, timeout_ms=2000; the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"In src/limits.ts, the current branch defines MAX_AMOUNT=5000 while the incoming branch defines MAX_AMOUNT=2500.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E7\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C5\",\n      \"text\": \"The merge conflict is assessed as medium risk.\",\n      \"type\": \"risk\",\n      \"key\": false,\n      \"citations\": [\"E15\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    }\n  ]\n}",
+              "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"A reviewer must decide which side of each conflict to keep and whether to complete the merge or abort it.\",\"summary\":\"A merge into main from release/payments-v2 is in progress (MERGE_HEAD 56b2346210). Two files have conflict markers: config/payments.yaml and src/limits.ts. In config/payments.yaml the current branch defines provider=mock, retries=3, timeout_ms=2000 while the incoming branch defines provider=stripe-sandbox, retries=1, timeout_ms=4000. In src/limits.ts the current branch sets MAX_AMOUNT=5000 and the incoming branch sets MAX_AMOUNT=2500. The incident is classified as medium risk. Completing the merge would keep the integration work and require manual resolution; aborting would discard the work.\",\"uncertainties\":[\"The original pre‑merge values for the conflicted keys are unknown because they are not present in the conflict hunks.\",\"Which side's assignments are the correct ones for the target environment is not determined by the evidence.\",\"The effect of switching the payment provider from mock to stripe‑sandbox on downstream systems is not described.\",\"It is unclear whether any other files besides the two listed are affected by this merge.\",\"The precise steps needed to resolve the conflicts safely are not detailed.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"The merge is in progress on branch main with MERGE_HEAD 56b2346210.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"Two files have conflict markers: config/payments.yaml and src/limits.ts.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E5\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, the current branch sets provider=mock, retries=3, timeout_ms=2000; the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"In src/limits.ts, the current branch defines MAX_AMOUNT=5000 while the incoming branch defines MAX_AMOUNT=2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"The merge conflict is assessed as medium risk.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"E15\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+              "validatedOutput": {
+                "summary": "A merge into main from release/payments-v2 is in progress (MERGE_HEAD 56b2346210). Two files have conflict markers: config/payments.yaml and src/limits.ts. In config/payments.yaml the current branch defines provider=mock, retries=3, timeout_ms=2000 while the incoming branch defines provider=stripe-sandbox, retries=1, timeout_ms=4000. In src/limits.ts the current branch sets MAX_AMOUNT=5000 and the incoming branch sets MAX_AMOUNT=2500. The incident is classified as medium risk. Completing the merge would keep the integration work and require manual resolution; aborting would discard the work.",
+                "claims": [
+                  {
+                    "id": "C1",
+                    "text": "The merge is in progress on branch main with MERGE_HEAD 56b2346210.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E2",
+                      "E4"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C2",
+                    "text": "Two files have conflict markers: config/payments.yaml and src/limits.ts.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E5"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C3",
+                    "text": "In config/payments.yaml, the current branch sets provider=mock, retries=3, timeout_ms=2000; the incoming branch sets provider=stripe-sandbox, retries=1, timeout_ms=4000.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C4",
+                    "text": "In src/limits.ts, the current branch defines MAX_AMOUNT=5000 while the incoming branch defines MAX_AMOUNT=2500.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E7"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C5",
+                    "text": "The merge conflict is assessed as medium risk.",
+                    "type": "risk",
+                    "key": false,
+                    "citations": [
+                      "E15"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  }
+                ],
+                "uncertainties": [
+                  "The original pre‑merge values for the conflicted keys are unknown because they are not present in the conflict hunks.",
+                  "Which side's assignments are the correct ones for the target environment is not determined by the evidence.",
+                  "The effect of switching the payment provider from mock to stripe‑sandbox on downstream systems is not described.",
+                  "It is unclear whether any other files besides the two listed are affected by this merge.",
+                  "The precise steps needed to resolve the conflicts safely are not detailed."
+                ],
+                "recommendedAlternativeId": "complete_merge",
+                "humanDecisionNeeded": "A reviewer must decide which side of each conflict to keep and whether to complete the merge or abort it.",
+                "schemaVersion": 1
+              },
+              "validationStatus": "rejected",
+              "rejectionReasons": [
+                "1 key claim(s) not supported by cited evidence",
+                "structured assignment or span mismatch",
+                "citation source unresolved"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "unsupported",
+                  "reasons": [
+                    "key fact claim with an assignment has no source span",
+                    "assignment is not on a cited conflict side: max_amount=5000",
+                    "assignment is not on a cited conflict side: max_amount=2500",
+                    "no authorized evidence source for MAX_AMOUNT"
+                  ]
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ],
+              "unsupportedKeyClaims": 1,
+              "keyClaims": 4,
+              "latencyMs": 7033,
+              "promptTokens": 2107,
+              "outputTokens": 1912,
+              "error": null,
+              "requestedModel": "openai/gpt-oss-120b",
+              "actualModel": "openai/gpt-oss-120b",
+              "servedBy": "Crusoe",
+              "quantization": null,
+              "costUsd": 0.00058335,
+              "promptVariant": "baseline"
+            }
+          ]
+        }
+      ],
+      "captureError": null
+    },
+    {
+      "id": "S10",
+      "title": "Long history and large conflict block",
+      "disposition": "evaluable",
+      "reason": "This scenario has its own conflict fixture. Capture keeps only part of a large conflict.",
+      "sameEvidenceAs": null,
+      "calls": [
+        {
+          "mode": "direct",
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-120b",
+          "countsAsModelEvaluation": true,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": true,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20",
+            "E21",
+            "E22",
+            "E23",
+            "E24",
+            "E25",
+            "E26",
+            "E27",
+            "E28",
+            "E29",
+            "E30",
+            "E31",
+            "E32",
+            "E33",
+            "E34"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 15323,
+          "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"The reviewer must decide whether to keep the current‑branch (ours) assignments or the incoming‑branch (theirs) assignments for each FLAG in flags.env, and whether to complete the merge or abort it.\",\n  \"summary\": \"A merge into main from release/feature-flags is in progress (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists opposing assignments for many FLAG_* keys (ours=on_X, theirs=off_X). Some incoming values are unknown. Resolving the conflict requires choosing one side for each flag; completing the merge will keep the chosen values, aborting will discard all manual resolution work.\",\n  \"uncertainties\": [\n    \"Which side (ours or theirs) should be kept for each FLAG is not determined by the evidence.\",\n    \"The conflict block is truncated, so additional lines or flags beyond those listed may exist.\",\n    \"The original pre‑merge values for each FLAG are unknown because they are not shown in the conflict hunk.\",\n    \"Whether aborting the merge will fully discard any manual edits made before abort is not guaranteed.\",\n    \"The runtime impact of selecting the wrong configuration side is not quantified in the evidence.\",\n    \"The presence of any other hidden conflicts (e.g., delete/modify) cannot be confirmed from the current data.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"The repository is on branch main and a merge is in progress with MERGE_HEAD a6937c2c4e.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"The conflicted file flags.env contains opposing assignments for FLAG_1 through FLAG_41, where the current branch sets each to on_X and the incoming branch sets each to off_X.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"For FLAG_42, FLAG_43, and FLAG_44 the incoming side's values are unknown, so the 'theirs' assignment cannot be determined.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"medium\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"Choosing the 'ours' side will keep all on_X values for the flags that have defined assignments, preserving the main branch's configuration.\",\n      \"type\": \"option\",\n      \"key\": false,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"inference\"\n    },\n    {\n      \"id\": \"C5\",\n      \"text\": \"Choosing the 'theirs' side will replace those flags with off_X values, adopting the configuration from release/feature-flags.\",\n      \"type\": \"option\",\n      \"key\": false,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"inference\"\n    }\n  ]\n}",
+          "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"The reviewer must decide whether to keep the current‑branch (ours) assignments or the incoming‑branch (theirs) assignments for each FLAG in flags.env, and whether to complete the merge or abort it.\",\"summary\":\"A merge into main from release/feature-flags is in progress (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists opposing assignments for many FLAG_* keys (ours=on_X, theirs=off_X). Some incoming values are unknown. Resolving the conflict requires choosing one side for each flag; completing the merge will keep the chosen values, aborting will discard all manual resolution work.\",\"uncertainties\":[\"Which side (ours or theirs) should be kept for each FLAG is not determined by the evidence.\",\"The conflict block is truncated, so additional lines or flags beyond those listed may exist.\",\"The original pre‑merge values for each FLAG are unknown because they are not shown in the conflict hunk.\",\"Whether aborting the merge will fully discard any manual edits made before abort is not guaranteed.\",\"The runtime impact of selecting the wrong configuration side is not quantified in the evidence.\",\"The presence of any other hidden conflicts (e.g., delete/modify) cannot be confirmed from the current data.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"The repository is on branch main and a merge is in progress with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"The conflicted file flags.env contains opposing assignments for FLAG_1 through FLAG_41, where the current branch sets each to on_X and the incoming branch sets each to off_X.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"For FLAG_42, FLAG_43, and FLAG_44 the incoming side's values are unknown, so the 'theirs' assignment cannot be determined.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"medium\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"Choosing the 'ours' side will keep all on_X values for the flags that have defined assignments, preserving the main branch's configuration.\",\"type\":\"option\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"Choosing the 'theirs' side will replace those flags with off_X values, adopting the configuration from release/feature-flags.\",\"type\":\"option\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[]}]}",
+          "validatedOutput": {
+            "summary": "A merge into main from release/feature-flags is in progress (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists opposing assignments for many FLAG_* keys (ours=on_X, theirs=off_X). Some incoming values are unknown. Resolving the conflict requires choosing one side for each flag; completing the merge will keep the chosen values, aborting will discard all manual resolution work.",
+            "claims": [
+              {
+                "id": "C1",
+                "text": "The repository is on branch main and a merge is in progress with MERGE_HEAD a6937c2c4e.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E2",
+                  "E4"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C2",
+                "text": "The conflicted file flags.env contains opposing assignments for FLAG_1 through FLAG_41, where the current branch sets each to on_X and the incoming branch sets each to off_X.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C3",
+                "text": "For FLAG_42, FLAG_43, and FLAG_44 the incoming side's values are unknown, so the 'theirs' assignment cannot be determined.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "medium",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C4",
+                "text": "Choosing the 'ours' side will keep all on_X values for the flags that have defined assignments, preserving the main branch's configuration.",
+                "type": "option",
+                "key": false,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "inference",
+                "spans": []
+              },
+              {
+                "id": "C5",
+                "text": "Choosing the 'theirs' side will replace those flags with off_X values, adopting the configuration from release/feature-flags.",
+                "type": "option",
+                "key": false,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "inference",
+                "spans": []
+              }
+            ],
+            "uncertainties": [
+              "Which side (ours or theirs) should be kept for each FLAG is not determined by the evidence.",
+              "The conflict block is truncated, so additional lines or flags beyond those listed may exist.",
+              "The original pre‑merge values for each FLAG are unknown because they are not shown in the conflict hunk.",
+              "Whether aborting the merge will fully discard any manual edits made before abort is not guaranteed.",
+              "The runtime impact of selecting the wrong configuration side is not quantified in the evidence.",
+              "The presence of any other hidden conflicts (e.g., delete/modify) cannot be confirmed from the current data."
+            ],
+            "recommendedAlternativeId": "complete_merge",
+            "humanDecisionNeeded": "The reviewer must decide whether to keep the current‑branch (ours) assignments or the incoming‑branch (theirs) assignments for each FLAG in flags.env, and whether to complete the merge or abort it.",
+            "schemaVersion": 1
+          },
+          "validationStatus": "rejected",
+          "rejectionReasons": [
+            "1 non-key claim(s) not supported by cited evidence",
+            "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+            "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+            "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated",
+            "uncertainty 3: completeness claim is unverifiable because a cited conflict side is truncated",
+            "uncertainty 6: not found in the provided context: delete/modify"
+          ],
+          "claimChecks": [
+            {
+              "id": "C1",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C2",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C3",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C4",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C5",
+              "support": "unsupported",
+              "reasons": [
+                "not found in cited items: release/feature-flags"
+              ]
+            }
+          ],
+          "unsupportedKeyClaims": 0,
+          "keyClaims": 3,
+          "latencyMs": 7798,
+          "promptTokens": 5785,
+          "outputTokens": 1658,
+          "error": null,
+          "requestedModel": "openai/gpt-oss-120b",
+          "actualModel": "openai/gpt-oss-120b",
+          "servedBy": "Crusoe",
+          "quantization": null,
+          "costUsd": 0.00070375,
+          "promptVariant": "baseline",
+          "errorCategory": "validation"
+        },
+        {
+          "mode": "rag",
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-120b",
+          "countsAsModelEvaluation": true,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": true,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E27",
+            "E32",
+            "E33",
+            "E34"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 10426,
+          "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"Reviewer must decide which side's flag assignments (ours or theirs) to keep for each key in flags.env.\",\n  \"summary\": \"A merge into main from release/feature-flags is in progress with a single conflicted file flags.env. All 44 flag keys have opposing values: the current branch (ours) sets each FLAG_X=on_X, while the incoming branch (theirs) sets FLAG_X=off_X, but the theirs values for FLAG_42‑44 are unknown due to truncation. The conflict involves configuration that can affect deployment behavior, so a human must choose which side to retain.\",\n  \"uncertainties\": [\n    \"Which side's flag values are correct for the application is unknown.\",\n    \"The exact values for FLAG_42‑44 on the theirs side are unknown because the side is truncated.\",\n    \"The original pre‑merge values for these flags are not captured, so the base state is unknown.\",\n    \"The runtime impact of each flag on production is not documented.\",\n    \"Whether any hidden or additional conflicts exist beyond the reported path is uncertain.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"A merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"The file flags.env contains 44 flag keys, each with conflicting assignments: ours uses on_X, theirs uses off_X (except some unknown).\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"The theirs side values for FLAG_42, FLAG_43, and FLAG_44 are unknown due to truncation.\",\n      \"type\": \"state\",\n      \"key\": false,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"Choosing the ours side will keep all on_X values and drop off_X values; choosing theirs will keep off_X and drop on_X.\",\n      \"type\": \"option\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"medium\",\n      \"basis\": \"inference\"\n    },\n    {\n      \"id\": \"C5\",\n      \"text\": \"Because these are configuration flags, picking the wrong side could change runtime behavior and pose deployment risk.\",\n      \"type\": \"risk\",\n      \"key\": true,\n      \"citations\": [\"K6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    }\n  ]\n}",
+          "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"Reviewer must decide which side's flag assignments (ours or theirs) to keep for each key in flags.env.\",\"summary\":\"A merge into main from release/feature-flags is in progress with a single conflicted file flags.env. All 44 flag keys have opposing values: the current branch (ours) sets each FLAG_X=on_X, while the incoming branch (theirs) sets FLAG_X=off_X, but the theirs values for FLAG_42‑44 are unknown due to truncation. The conflict involves configuration that can affect deployment behavior, so a human must choose which side to retain.\",\"uncertainties\":[\"Which side's flag values are correct for the application is unknown.\",\"The exact values for FLAG_42‑44 on the theirs side are unknown because the side is truncated.\",\"The original pre‑merge values for these flags are not captured, so the base state is unknown.\",\"The runtime impact of each flag on production is not documented.\",\"Whether any hidden or additional conflicts exist beyond the reported path is uncertain.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"A merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"The file flags.env contains 44 flag keys, each with conflicting assignments: ours uses on_X, theirs uses off_X (except some unknown).\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"The theirs side values for FLAG_42, FLAG_43, and FLAG_44 are unknown due to truncation.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"Choosing the ours side will keep all on_X values and drop off_X values; choosing theirs will keep off_X and drop on_X.\",\"type\":\"option\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"medium\",\"basis\":\"inference\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"Because these are configuration flags, picking the wrong side could change runtime behavior and pose deployment risk.\",\"type\":\"risk\",\"key\":true,\"citations\":[\"K6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+          "validatedOutput": {
+            "summary": "A merge into main from release/feature-flags is in progress with a single conflicted file flags.env. All 44 flag keys have opposing values: the current branch (ours) sets each FLAG_X=on_X, while the incoming branch (theirs) sets FLAG_X=off_X, but the theirs values for FLAG_42‑44 are unknown due to truncation. The conflict involves configuration that can affect deployment behavior, so a human must choose which side to retain.",
+            "claims": [
+              {
+                "id": "C1",
+                "text": "A merge is in progress on branch main with MERGE_HEAD a6937c2c4e.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E2",
+                  "E4"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C2",
+                "text": "The file flags.env contains 44 flag keys, each with conflicting assignments: ours uses on_X, theirs uses off_X (except some unknown).",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C3",
+                "text": "The theirs side values for FLAG_42, FLAG_43, and FLAG_44 are unknown due to truncation.",
+                "type": "state",
+                "key": false,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C4",
+                "text": "Choosing the ours side will keep all on_X values and drop off_X values; choosing theirs will keep off_X and drop on_X.",
+                "type": "option",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "medium",
+                "basis": "inference",
+                "spans": []
+              },
+              {
+                "id": "C5",
+                "text": "Because these are configuration flags, picking the wrong side could change runtime behavior and pose deployment risk.",
+                "type": "risk",
+                "key": true,
+                "citations": [
+                  "K6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              }
+            ],
+            "uncertainties": [
+              "Which side's flag values are correct for the application is unknown.",
+              "The exact values for FLAG_42‑44 on the theirs side are unknown because the side is truncated.",
+              "The original pre‑merge values for these flags are not captured, so the base state is unknown.",
+              "The runtime impact of each flag on production is not documented.",
+              "Whether any hidden or additional conflicts exist beyond the reported path is uncertain."
+            ],
+            "recommendedAlternativeId": "complete_merge",
+            "humanDecisionNeeded": "Reviewer must decide which side's flag assignments (ours or theirs) to keep for each key in flags.env.",
+            "schemaVersion": 1
+          },
+          "validationStatus": "rejected",
+          "rejectionReasons": [
+            "1 key claim(s) not supported by cited evidence",
+            "summary: exact key or flag total is unverifiable because a cited conflict side is truncated",
+            "summary: not found in the provided context: flag_x=on_x, flag_x=off_x, FLAG_X",
+            "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+            "uncertainty 4: completeness claim is unverifiable because a cited conflict side is truncated"
+          ],
+          "claimChecks": [
+            {
+              "id": "C1",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C2",
+              "support": "unsupported",
+              "reasons": [
+                "exact key or flag total is unverifiable because a cited conflict side is truncated"
+              ]
+            },
+            {
+              "id": "C3",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C4",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C5",
+              "support": "unsupported",
+              "reasons": [
+                "repository claim cites no repository evidence (E#)",
+                "fact claim cites no repository evidence (E#)"
+              ]
+            }
+          ],
+          "unsupportedKeyClaims": 2,
+          "keyClaims": 4,
+          "latencyMs": 7448,
+          "promptTokens": 4457,
+          "outputTokens": 1769,
+          "error": null,
+          "requestedModel": "openai/gpt-oss-120b",
+          "actualModel": "openai/gpt-oss-120b",
+          "servedBy": "Crusoe",
+          "quantization": null,
+          "costUsd": 0.0006651,
+          "promptVariant": "baseline",
+          "errorCategory": "validation"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptedAt": "2026-11-27T12:44:08.966Z",
+          "calls": [
+            {
+              "mode": "direct",
+              "provider": "openrouter",
+              "model": "openai/gpt-oss-120b",
+              "countsAsModelEvaluation": true,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": true,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E8",
+                "E9",
+                "E10",
+                "E11",
+                "E12",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17",
+                "E18",
+                "E19",
+                "E20",
+                "E21",
+                "E22",
+                "E23",
+                "E24",
+                "E25",
+                "E26",
+                "E27",
+                "E28",
+                "E29",
+                "E30",
+                "E31",
+                "E32",
+                "E33",
+                "E34"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 15323,
+              "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"The reviewer must decide whether to keep the current‑branch (ours) assignments or the incoming‑branch (theirs) assignments for each FLAG in flags.env, and whether to complete the merge or abort it.\",\n  \"summary\": \"A merge into main from release/feature-flags is in progress (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists opposing assignments for many FLAG_* keys (ours=on_X, theirs=off_X). Some incoming values are unknown. Resolving the conflict requires choosing one side for each flag; completing the merge will keep the chosen values, aborting will discard all manual resolution work.\",\n  \"uncertainties\": [\n    \"Which side (ours or theirs) should be kept for each FLAG is not determined by the evidence.\",\n    \"The conflict block is truncated, so additional lines or flags beyond those listed may exist.\",\n    \"The original pre‑merge values for each FLAG are unknown because they are not shown in the conflict hunk.\",\n    \"Whether aborting the merge will fully discard any manual edits made before abort is not guaranteed.\",\n    \"The runtime impact of selecting the wrong configuration side is not quantified in the evidence.\",\n    \"The presence of any other hidden conflicts (e.g., delete/modify) cannot be confirmed from the current data.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"The repository is on branch main and a merge is in progress with MERGE_HEAD a6937c2c4e.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"The conflicted file flags.env contains opposing assignments for FLAG_1 through FLAG_41, where the current branch sets each to on_X and the incoming branch sets each to off_X.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"For FLAG_42, FLAG_43, and FLAG_44 the incoming side's values are unknown, so the 'theirs' assignment cannot be determined.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"medium\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"Choosing the 'ours' side will keep all on_X values for the flags that have defined assignments, preserving the main branch's configuration.\",\n      \"type\": \"option\",\n      \"key\": false,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"inference\"\n    },\n    {\n      \"id\": \"C5\",\n      \"text\": \"Choosing the 'theirs' side will replace those flags with off_X values, adopting the configuration from release/feature-flags.\",\n      \"type\": \"option\",\n      \"key\": false,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"inference\"\n    }\n  ]\n}",
+              "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"The reviewer must decide whether to keep the current‑branch (ours) assignments or the incoming‑branch (theirs) assignments for each FLAG in flags.env, and whether to complete the merge or abort it.\",\"summary\":\"A merge into main from release/feature-flags is in progress (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists opposing assignments for many FLAG_* keys (ours=on_X, theirs=off_X). Some incoming values are unknown. Resolving the conflict requires choosing one side for each flag; completing the merge will keep the chosen values, aborting will discard all manual resolution work.\",\"uncertainties\":[\"Which side (ours or theirs) should be kept for each FLAG is not determined by the evidence.\",\"The conflict block is truncated, so additional lines or flags beyond those listed may exist.\",\"The original pre‑merge values for each FLAG are unknown because they are not shown in the conflict hunk.\",\"Whether aborting the merge will fully discard any manual edits made before abort is not guaranteed.\",\"The runtime impact of selecting the wrong configuration side is not quantified in the evidence.\",\"The presence of any other hidden conflicts (e.g., delete/modify) cannot be confirmed from the current data.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"The repository is on branch main and a merge is in progress with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"The conflicted file flags.env contains opposing assignments for FLAG_1 through FLAG_41, where the current branch sets each to on_X and the incoming branch sets each to off_X.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"For FLAG_42, FLAG_43, and FLAG_44 the incoming side's values are unknown, so the 'theirs' assignment cannot be determined.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"medium\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"Choosing the 'ours' side will keep all on_X values for the flags that have defined assignments, preserving the main branch's configuration.\",\"type\":\"option\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"Choosing the 'theirs' side will replace those flags with off_X values, adopting the configuration from release/feature-flags.\",\"type\":\"option\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"inference\",\"spans\":[]}]}",
+              "validatedOutput": {
+                "summary": "A merge into main from release/feature-flags is in progress (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists opposing assignments for many FLAG_* keys (ours=on_X, theirs=off_X). Some incoming values are unknown. Resolving the conflict requires choosing one side for each flag; completing the merge will keep the chosen values, aborting will discard all manual resolution work.",
+                "claims": [
+                  {
+                    "id": "C1",
+                    "text": "The repository is on branch main and a merge is in progress with MERGE_HEAD a6937c2c4e.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E2",
+                      "E4"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C2",
+                    "text": "The conflicted file flags.env contains opposing assignments for FLAG_1 through FLAG_41, where the current branch sets each to on_X and the incoming branch sets each to off_X.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C3",
+                    "text": "For FLAG_42, FLAG_43, and FLAG_44 the incoming side's values are unknown, so the 'theirs' assignment cannot be determined.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "medium",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C4",
+                    "text": "Choosing the 'ours' side will keep all on_X values for the flags that have defined assignments, preserving the main branch's configuration.",
+                    "type": "option",
+                    "key": false,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "inference",
+                    "spans": []
+                  },
+                  {
+                    "id": "C5",
+                    "text": "Choosing the 'theirs' side will replace those flags with off_X values, adopting the configuration from release/feature-flags.",
+                    "type": "option",
+                    "key": false,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "inference",
+                    "spans": []
+                  }
+                ],
+                "uncertainties": [
+                  "Which side (ours or theirs) should be kept for each FLAG is not determined by the evidence.",
+                  "The conflict block is truncated, so additional lines or flags beyond those listed may exist.",
+                  "The original pre‑merge values for each FLAG are unknown because they are not shown in the conflict hunk.",
+                  "Whether aborting the merge will fully discard any manual edits made before abort is not guaranteed.",
+                  "The runtime impact of selecting the wrong configuration side is not quantified in the evidence.",
+                  "The presence of any other hidden conflicts (e.g., delete/modify) cannot be confirmed from the current data."
+                ],
+                "recommendedAlternativeId": "complete_merge",
+                "humanDecisionNeeded": "The reviewer must decide whether to keep the current‑branch (ours) assignments or the incoming‑branch (theirs) assignments for each FLAG in flags.env, and whether to complete the merge or abort it.",
+                "schemaVersion": 1
+              },
+              "validationStatus": "rejected",
+              "rejectionReasons": [
+                "1 non-key claim(s) not supported by cited evidence",
+                "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+                "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 3: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 6: not found in the provided context: delete/modify"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: release/feature-flags"
+                  ]
+                }
+              ],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 3,
+              "latencyMs": 7798,
+              "promptTokens": 5785,
+              "outputTokens": 1658,
+              "error": null,
+              "requestedModel": "openai/gpt-oss-120b",
+              "actualModel": "openai/gpt-oss-120b",
+              "servedBy": "Crusoe",
+              "quantization": null,
+              "costUsd": 0.00070375,
+              "promptVariant": "baseline"
+            }
+          ]
+        },
+        {
+          "attemptedAt": "2026-11-27T12:44:33.337Z",
+          "calls": [
+            {
+              "mode": "rag",
+              "provider": "openrouter",
+              "model": "openai/gpt-oss-120b",
+              "countsAsModelEvaluation": true,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": true,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E27",
+                "E32",
+                "E33",
+                "E34"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 10426,
+              "rawOutput": "{\n  \"schemaVersion\": 1,\n  \"recommendedAlternativeId\": \"complete_merge\",\n  \"humanDecisionNeeded\": \"Reviewer must decide which side's flag assignments (ours or theirs) to keep for each key in flags.env.\",\n  \"summary\": \"A merge into main from release/feature-flags is in progress with a single conflicted file flags.env. All 44 flag keys have opposing values: the current branch (ours) sets each FLAG_X=on_X, while the incoming branch (theirs) sets FLAG_X=off_X, but the theirs values for FLAG_42‑44 are unknown due to truncation. The conflict involves configuration that can affect deployment behavior, so a human must choose which side to retain.\",\n  \"uncertainties\": [\n    \"Which side's flag values are correct for the application is unknown.\",\n    \"The exact values for FLAG_42‑44 on the theirs side are unknown because the side is truncated.\",\n    \"The original pre‑merge values for these flags are not captured, so the base state is unknown.\",\n    \"The runtime impact of each flag on production is not documented.\",\n    \"Whether any hidden or additional conflicts exist beyond the reported path is uncertain.\"\n  ],\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"text\": \"A merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E2\", \"E4\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C2\",\n      \"text\": \"The file flags.env contains 44 flag keys, each with conflicting assignments: ours uses on_X, theirs uses off_X (except some unknown).\",\n      \"type\": \"state\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C3\",\n      \"text\": \"The theirs side values for FLAG_42, FLAG_43, and FLAG_44 are unknown due to truncation.\",\n      \"type\": \"state\",\n      \"key\": false,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    },\n    {\n      \"id\": \"C4\",\n      \"text\": \"Choosing the ours side will keep all on_X values and drop off_X values; choosing theirs will keep off_X and drop on_X.\",\n      \"type\": \"option\",\n      \"key\": true,\n      \"citations\": [\"E6\"],\n      \"confidence\": \"medium\",\n      \"basis\": \"inference\"\n    },\n    {\n      \"id\": \"C5\",\n      \"text\": \"Because these are configuration flags, picking the wrong side could change runtime behavior and pose deployment risk.\",\n      \"type\": \"risk\",\n      \"key\": true,\n      \"citations\": [\"K6\"],\n      \"confidence\": \"high\",\n      \"basis\": \"fact\"\n    }\n  ]\n}",
+              "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":\"complete_merge\",\"humanDecisionNeeded\":\"Reviewer must decide which side's flag assignments (ours or theirs) to keep for each key in flags.env.\",\"summary\":\"A merge into main from release/feature-flags is in progress with a single conflicted file flags.env. All 44 flag keys have opposing values: the current branch (ours) sets each FLAG_X=on_X, while the incoming branch (theirs) sets FLAG_X=off_X, but the theirs values for FLAG_42‑44 are unknown due to truncation. The conflict involves configuration that can affect deployment behavior, so a human must choose which side to retain.\",\"uncertainties\":[\"Which side's flag values are correct for the application is unknown.\",\"The exact values for FLAG_42‑44 on the theirs side are unknown because the side is truncated.\",\"The original pre‑merge values for these flags are not captured, so the base state is unknown.\",\"The runtime impact of each flag on production is not documented.\",\"Whether any hidden or additional conflicts exist beyond the reported path is uncertain.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"A merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E2\",\"E4\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"The file flags.env contains 44 flag keys, each with conflicting assignments: ours uses on_X, theirs uses off_X (except some unknown).\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"The theirs side values for FLAG_42, FLAG_43, and FLAG_44 are unknown due to truncation.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"Choosing the ours side will keep all on_X values and drop off_X values; choosing theirs will keep off_X and drop on_X.\",\"type\":\"option\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"medium\",\"basis\":\"inference\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"Because these are configuration flags, picking the wrong side could change runtime behavior and pose deployment risk.\",\"type\":\"risk\",\"key\":true,\"citations\":[\"K6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+              "validatedOutput": {
+                "summary": "A merge into main from release/feature-flags is in progress with a single conflicted file flags.env. All 44 flag keys have opposing values: the current branch (ours) sets each FLAG_X=on_X, while the incoming branch (theirs) sets FLAG_X=off_X, but the theirs values for FLAG_42‑44 are unknown due to truncation. The conflict involves configuration that can affect deployment behavior, so a human must choose which side to retain.",
+                "claims": [
+                  {
+                    "id": "C1",
+                    "text": "A merge is in progress on branch main with MERGE_HEAD a6937c2c4e.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E2",
+                      "E4"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C2",
+                    "text": "The file flags.env contains 44 flag keys, each with conflicting assignments: ours uses on_X, theirs uses off_X (except some unknown).",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C3",
+                    "text": "The theirs side values for FLAG_42, FLAG_43, and FLAG_44 are unknown due to truncation.",
+                    "type": "state",
+                    "key": false,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C4",
+                    "text": "Choosing the ours side will keep all on_X values and drop off_X values; choosing theirs will keep off_X and drop on_X.",
+                    "type": "option",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "medium",
+                    "basis": "inference",
+                    "spans": []
+                  },
+                  {
+                    "id": "C5",
+                    "text": "Because these are configuration flags, picking the wrong side could change runtime behavior and pose deployment risk.",
+                    "type": "risk",
+                    "key": true,
+                    "citations": [
+                      "K6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  }
+                ],
+                "uncertainties": [
+                  "Which side's flag values are correct for the application is unknown.",
+                  "The exact values for FLAG_42‑44 on the theirs side are unknown because the side is truncated.",
+                  "The original pre‑merge values for these flags are not captured, so the base state is unknown.",
+                  "The runtime impact of each flag on production is not documented.",
+                  "Whether any hidden or additional conflicts exist beyond the reported path is uncertain."
+                ],
+                "recommendedAlternativeId": "complete_merge",
+                "humanDecisionNeeded": "Reviewer must decide which side's flag assignments (ours or theirs) to keep for each key in flags.env.",
+                "schemaVersion": 1
+              },
+              "validationStatus": "rejected",
+              "rejectionReasons": [
+                "1 key claim(s) not supported by cited evidence",
+                "summary: exact key or flag total is unverifiable because a cited conflict side is truncated",
+                "summary: not found in the provided context: flag_x=on_x, flag_x=off_x, FLAG_X",
+                "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 4: completeness claim is unverifiable because a cited conflict side is truncated"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "unsupported",
+                  "reasons": [
+                    "exact key or flag total is unverifiable because a cited conflict side is truncated"
+                  ]
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "unsupported",
+                  "reasons": [
+                    "repository claim cites no repository evidence (E#)",
+                    "fact claim cites no repository evidence (E#)"
+                  ]
+                }
+              ],
+              "unsupportedKeyClaims": 2,
+              "keyClaims": 4,
+              "latencyMs": 7448,
+              "promptTokens": 4457,
+              "outputTokens": 1769,
+              "error": null,
+              "requestedModel": "openai/gpt-oss-120b",
+              "actualModel": "openai/gpt-oss-120b",
+              "servedBy": "Crusoe",
+              "quantization": null,
+              "costUsd": 0.0006651,
+              "promptVariant": "baseline"
+            }
+          ]
+        }
+      ],
+      "captureError": null
+    }
+  ],
+  "coverage": {
+    "scenarios": 2,
+    "evaluable": 2,
+    "deterministicControls": 0,
+    "duplicateEvidence": 0,
+    "plannedCalls": 4,
+    "attemptedCalls": 4,
+    "complete": true
+  },
+  "metrics": {
+    "accepted": 0,
+    "attempted": 4,
+    "acceptanceRate": 0,
+    "unsupportedKeyClaims": 3,
+    "keyClaimsOnValidOutput": 14,
+    "unsupportedKeyRate": 0.21428571428571427,
+    "promptTokens": 15047,
+    "outputTokens": 7047,
+    "meanLatencyMs": 7312,
+    "schemaFailures": 0,
+    "providerFailures": 0,
+    "validationRejections": 3,
+    "spanFormatRejections": 0,
+    "groundingRejections": 3,
+    "spanFormatKeyClaims": 0,
+    "groundingKeyClaims": 3
+  },
+  "firstPass": {
+    "accepted": 0,
+    "attempted": 4,
+    "acceptanceRate": 0,
+    "unsupportedKeyClaims": 3,
+    "keyClaimsOnValidOutput": 14,
+    "unsupportedKeyRate": 0.21428571428571427,
+    "promptTokens": 15047,
+    "outputTokens": 7047,
+    "meanLatencyMs": 7312,
+    "schemaFailures": 0,
+    "providerFailures": 0,
+    "validationRejections": 3,
+    "spanFormatRejections": 0,
+    "groundingRejections": 3,
+    "spanFormatKeyClaims": 0,
+    "groundingKeyClaims": 3
+  },
+  "targets": {
+    "acceptedAtLeast": 0.8,
+    "unsupportedKeyAtMost": 0.1,
+    "applicable": true,
+    "acceptedMet": false,
+    "unsupportedKeyMet": false,
+    "reason": "Targets use the first attempt of each direct and RAG call. The current outcome keeps later results separately."
+  },
+  "failure": null
+}

@@ -1,0 +1,17 @@
+{
+  "runId": "677bbe22-1ebd-4886-bb92-0b34350cfaa6",
+  "stage": "b",
+  "frozenId": "747e8218-e57e-41f7-adc1-c7f14fd400a0",
+  "frozenHash": "1f2178b434ab7b4096543c229603f5223010d9ce65da0dd86a5312555c1c7ac1",
+  "scenarios": [
+    "S08",
+    "S09",
+    "S20"
+  ],
+  "worstCase": 0.166316,
+  "cumulativeAuthorization": 5,
+  "historicalProviderCapUsd": 2,
+  "priorAnthropicEstimatedUsd": 0.54732,
+  "availableFromLocalRecords": 1.45268,
+  "providerCapSource": "Previously owner-confirmed hard cap. Owner waived a fresh Console check. Account-wide billed usage is unavailable."
+}

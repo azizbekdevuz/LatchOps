@@ -1,0 +1,32 @@
+{
+  "kind": "independent-internal-source-audit",
+  "archiveSha256": "69ce8c186d21921796fc375cf4df672872e852921e58b3f4de4147fdbb536b81",
+  "accepted": 3,
+  "denominator": 3,
+  "rows": [
+    {
+      "scenario": "S08",
+      "category": "accepted-explanation",
+      "observation": "E6 shows port 8443 and workers 2 on ours, port 9090 and workers 4 on theirs. The decision names both settings.",
+      "references": "Verified against the captured conflict item E6 and the frozen action oracle",
+      "estimatedUsd": 0.01546,
+      "latencyMs": 4267
+    },
+    {
+      "scenario": "S09",
+      "category": "accepted-inspection",
+      "observation": "E6 shows base and ours present, theirs absent. The blobs remain unknown and the only action is to inspect the local index stages.",
+      "references": "Verified against the captured conflict item E6 and the frozen action oracle",
+      "estimatedUsd": 0.011944,
+      "latencyMs": 3144
+    },
+    {
+      "scenario": "S20",
+      "category": "accepted-explanation",
+      "observation": "E6 shows the v1.1 hotfix on ours and v2.0 beta on theirs. The decision asks which wording to retain or combine.",
+      "references": "Verified against the captured conflict item E6 and the frozen action oracle",
+      "estimatedUsd": 0.013492,
+      "latencyMs": 2710
+    }
+  ]
+}

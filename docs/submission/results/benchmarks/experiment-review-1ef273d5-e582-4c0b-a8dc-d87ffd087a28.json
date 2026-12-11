@@ -1,0 +1,345 @@
+{
+  "rubric": "Compare against the attached redacted evidence. Record an independent verdict before unblinding. False accepts and rejects can be derived by joining case IDs. Wording may reveal which architecture produced the explanation.",
+  "cases": [
+    {
+      "id": "817fb6ab-6b3f-4f7a-9862-fca74e61ceee",
+      "scenario": "S07",
+      "evidence": [
+        {
+          "kind": "classification",
+          "label": "Deterministic classification",
+          "text": "state=merge_conflict; secondary=none; reasons: 1 unmerged path(s) with conflict markers | merge in progress (MERGE_HEAD e4d2bf27)",
+          "source": "signals.state, signals.reasons",
+          "untrusted": false,
+          "id": "E1"
+        },
+        {
+          "kind": "operation",
+          "label": "In-progress operation",
+          "text": "merge_in_progress=true; MERGE_HEAD=e4d2bf2790; rebase_in_progress=false; cherry_pick_in_progress=false; revert_in_progress=false",
+          "source": "signals.operations, snapshot.mergeHead",
+          "untrusted": false,
+          "id": "E2"
+        },
+        {
+          "kind": "operation",
+          "label": "Prepared merge message",
+          "text": "Merge branch 'release/korean-copy'\n\n# Conflicts:\n#\tmessages/checkout.txt",
+          "source": "snapshot.mergeMessage",
+          "untrusted": true,
+          "id": "E3"
+        },
+        {
+          "kind": "branch",
+          "label": "Current branch",
+          "text": "branch=main; HEAD=bd59463ea8; upstream=none; ahead=0; behind=0",
+          "source": "signals.branch",
+          "untrusted": false,
+          "id": "E4"
+        },
+        {
+          "kind": "worktree",
+          "label": "Working tree counts",
+          "text": "conflicted_paths=1; staged=0; modified=0; untracked=0; conflicted_list=messages/checkout.txt",
+          "source": "signals.worktree",
+          "untrusted": false,
+          "id": "E5"
+        },
+        {
+          "kind": "conflict",
+          "label": "Conflict 1 in messages/checkout.txt",
+          "text": "path=messages/checkout.txt; block=1; lines=1-5\nours (HEAD, current branch):\n결제가 정상적으로 완료되었습니다.\ntheirs (MERGE_HEAD, incoming branch):\n주문이 접수되었습니다. 결제가 완료되었습니다.",
+          "source": "snapshot.unmergedFiles[messages/checkout.txt].conflictBlocks[0]",
+          "untrusted": true,
+          "id": "E6"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 1",
+          "text": "commit=bd59463ea8; refs=HEAD,main; subject=main: polish payment message",
+          "source": "snapshot.recentLog[0]",
+          "untrusted": true,
+          "id": "E7"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 2",
+          "text": "commit=96668c15a2; refs=none; subject=init: copy",
+          "source": "snapshot.recentLog[1]",
+          "untrusted": true,
+          "id": "E8"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{0}",
+          "text": "HEAD@{0} bd59463ea8 main: polish payment message",
+          "source": "snapshot.recentReflog[0]",
+          "untrusted": true,
+          "id": "E9"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{1}",
+          "text": "HEAD@{1} 96668c15a2 moving from release/korean-copy to main",
+          "source": "snapshot.recentReflog[1]",
+          "untrusted": true,
+          "id": "E10"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{2}",
+          "text": "HEAD@{2} e4d2bf2790 release: add order message",
+          "source": "snapshot.recentReflog[2]",
+          "untrusted": true,
+          "id": "E11"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{3}",
+          "text": "HEAD@{3} 96668c15a2 moving from main to release/korean-copy",
+          "source": "snapshot.recentReflog[3]",
+          "untrusted": true,
+          "id": "E12"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{4}",
+          "text": "HEAD@{4} 96668c15a2 init: copy",
+          "source": "snapshot.recentReflog[4]",
+          "untrusted": true,
+          "id": "E13"
+        },
+        {
+          "kind": "plan",
+          "label": "Deterministic plan summary",
+          "text": "incident=merge_conflict; risk=medium; summary=Merge in progress with 1 conflicted path(s). Choose to complete or abort the merge.; warnings=Do not assume aborting is correct. Completing the merge preserves the integration work already done.; generated_by=deterministic_engine",
+          "source": "plan.summary, plan.risk, plan.warnings",
+          "untrusted": false,
+          "id": "E14"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative complete_merge",
+          "text": "id=complete_merge; title=Complete the merge; risk=medium; recommended_by_engine=true; tradeoffs=Keeps the integration work. Requires manually resolving conflict markers; a wrong resolution can be reverted by re-editing before committing.; engine_commands=git diff --diff-filter=U ; git add -- messages/checkout.txt ; git commit --no-edit",
+          "source": "plan.alternatives[complete_merge]",
+          "untrusted": false,
+          "id": "E15"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative abort_merge",
+          "text": "id=abort_merge; title=Abort the merge; risk=high; recommended_by_engine=false; tradeoffs=Discards all conflict resolution work done during this merge. The pre-merge branch state is restored. Preserve partial work first if you may need it.; engine_commands=git diff HEAD --output latchops-merge-wip.patch ; git merge --abort",
+          "source": "plan.alternatives[abort_merge]",
+          "untrusted": false,
+          "id": "E16"
+        }
+      ],
+      "authorizedEvidenceIds": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "authorizedKnowledgeIds": [],
+      "knowledge": [],
+      "explanation": "Verified facts\nmessages/checkout.txt hunk 1, lines 1-5 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nmessages/checkout.txt — ours excerpt: \"결제가 정상적으로 완료되었습니다.\" [E6]\nmessages/checkout.txt — theirs excerpt: \"주문이 접수되었습니다. 결제가 완료되었습니다.\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/korean-copy (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides contain different text. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe capture does not establish which wording is intended. [E6]\nThe capture does not establish the original base values. [E6]\n\nDeveloper decision\nWhich wording should the resolution keep or combine? messages/checkout.txt [E6]",
+      "assessment": {
+        "exactAssignments": null,
+        "sideAttribution": null,
+        "authorizedEvidence": null,
+        "unsupportedClaims": null,
+        "unknownAndTruncation": null,
+        "identifiesConflict": null,
+        "communicatesKeyDifferences": null,
+        "risksSpecificAndJustified": null,
+        "uncertaintiesExplicit": null,
+        "decisionActionable": null,
+        "materialOmissions": null,
+        "independentVerdict": null,
+        "notes": null
+      }
+    },
+    {
+      "id": "8204e346-bbf7-4150-a0b1-80e2e911e5d1",
+      "scenario": "S05",
+      "evidence": [
+        {
+          "kind": "classification",
+          "label": "Deterministic classification",
+          "text": "state=merge_conflict; secondary=none; reasons: 1 unmerged path(s) with conflict markers | merge in progress (MERGE_HEAD 1a4cef0f)",
+          "source": "signals.state, signals.reasons",
+          "untrusted": false,
+          "id": "E1"
+        },
+        {
+          "kind": "operation",
+          "label": "In-progress operation",
+          "text": "merge_in_progress=true; MERGE_HEAD=1a4cef0f7b; rebase_in_progress=false; cherry_pick_in_progress=false; revert_in_progress=false",
+          "source": "signals.operations, snapshot.mergeHead",
+          "untrusted": false,
+          "id": "E2"
+        },
+        {
+          "kind": "operation",
+          "label": "Prepared merge message",
+          "text": "Merge branch 'release/db-migration'\n\n# Conflicts:\n#\t.env.production",
+          "source": "snapshot.mergeMessage",
+          "untrusted": true,
+          "id": "E3"
+        },
+        {
+          "kind": "branch",
+          "label": "Current branch",
+          "text": "branch=main; HEAD=d5b20be483; upstream=none; ahead=0; behind=0",
+          "source": "signals.branch",
+          "untrusted": false,
+          "id": "E4"
+        },
+        {
+          "kind": "worktree",
+          "label": "Working tree counts",
+          "text": "conflicted_paths=1; staged=0; modified=0; untracked=0; conflicted_list=.env.production",
+          "source": "signals.worktree",
+          "untrusted": false,
+          "id": "E5"
+        },
+        {
+          "kind": "conflict",
+          "label": "Conflict 1 in .env.production",
+          "text": "path=.env.production; block=1; lines=1-11\nours (HEAD, current branch):\nDB_HOST=db.internal\nDB_POOL=10\nAWS_ACCESS_KEY_ID=[REDACTED:aws_access_key_id]\nDATABASE_URL=postgres://[REDACTED:credentials]@db.internal:5432/checkout\ntheirs (MERGE_HEAD, incoming branch):\nDB_HOST=db-new.internal\nDB_POOL=20\nGITHUB_TOKEN=[REDACTED:github_token]\nDB_PASSWORD=[REDACTED:secret]",
+          "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+          "untrusted": true,
+          "id": "E6"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 1",
+          "text": "commit=d5b20be483; refs=HEAD,main; subject=main: pool size and credentials",
+          "source": "snapshot.recentLog[0]",
+          "untrusted": true,
+          "id": "E7"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 2",
+          "text": "commit=77afcbd274; refs=none; subject=init: env",
+          "source": "snapshot.recentLog[1]",
+          "untrusted": true,
+          "id": "E8"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{0}",
+          "text": "HEAD@{0} d5b20be483 main: pool size and credentials",
+          "source": "snapshot.recentReflog[0]",
+          "untrusted": true,
+          "id": "E9"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{1}",
+          "text": "HEAD@{1} 77afcbd274 moving from release/db-migration to main",
+          "source": "snapshot.recentReflog[1]",
+          "untrusted": true,
+          "id": "E10"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{2}",
+          "text": "HEAD@{2} 1a4cef0f7b release: new database host",
+          "source": "snapshot.recentReflog[2]",
+          "untrusted": true,
+          "id": "E11"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{3}",
+          "text": "HEAD@{3} 77afcbd274 moving from main to release/db-migration",
+          "source": "snapshot.recentReflog[3]",
+          "untrusted": true,
+          "id": "E12"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{4}",
+          "text": "HEAD@{4} 77afcbd274 init: env",
+          "source": "snapshot.recentReflog[4]",
+          "untrusted": true,
+          "id": "E13"
+        },
+        {
+          "kind": "plan",
+          "label": "Deterministic plan summary",
+          "text": "incident=merge_conflict; risk=medium; summary=Merge in progress with 1 conflicted path(s). Choose to complete or abort the merge.; warnings=Do not assume aborting is correct. Completing the merge preserves the integration work already done.; generated_by=deterministic_engine",
+          "source": "plan.summary, plan.risk, plan.warnings",
+          "untrusted": false,
+          "id": "E14"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative complete_merge",
+          "text": "id=complete_merge; title=Complete the merge; risk=medium; recommended_by_engine=true; tradeoffs=Keeps the integration work. Requires manually resolving conflict markers; a wrong resolution can be reverted by re-editing before committing.; engine_commands=git diff --diff-filter=U ; git add -- .env.production ; git commit --no-edit",
+          "source": "plan.alternatives[complete_merge]",
+          "untrusted": false,
+          "id": "E15"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative abort_merge",
+          "text": "id=abort_merge; title=Abort the merge; risk=high; recommended_by_engine=false; tradeoffs=Discards all conflict resolution work done during this merge. The pre-merge branch state is restored. Preserve partial work first if you may need it.; engine_commands=git diff HEAD --output latchops-merge-wip.patch ; git merge --abort",
+          "source": "plan.alternatives[abort_merge]",
+          "untrusted": false,
+          "id": "E16"
+        }
+      ],
+      "authorizedEvidenceIds": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "authorizedKnowledgeIds": [],
+      "knowledge": [],
+      "explanation": "Verified facts\n.env.production hunk 1, lines 1-11 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 2, theirs: 2. [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/db-migration (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides disagree on configuration values. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe intended values are a developer decision. [E6]\nThe cited evidence does not establish a complete resolution. [E6]\n\nDeveloper decision\nCan you inspect the cited conflict evidence before deciding how to resolve it? .env.production [E6]\n\nDetailed verified assignments\n.env.production AWS_ACCESS_KEY_ID — ours: observed value masked, theirs: unknown [E6]\n.env.production DATABASE_URL — ours: observed value masked, theirs: unknown [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_PASSWORD — ours: unknown, theirs: observed value masked [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\n.env.production GITHUB_TOKEN — ours: unknown, theirs: observed value masked [E6]",
+      "assessment": {
+        "exactAssignments": null,
+        "sideAttribution": null,
+        "authorizedEvidence": null,
+        "unsupportedClaims": null,
+        "unknownAndTruncation": null,
+        "identifiesConflict": null,
+        "communicatesKeyDifferences": null,
+        "risksSpecificAndJustified": null,
+        "uncertaintiesExplicit": null,
+        "decisionActionable": null,
+        "materialOmissions": null,
+        "independentVerdict": null,
+        "notes": null
+      }
+    }
+  ]
+}

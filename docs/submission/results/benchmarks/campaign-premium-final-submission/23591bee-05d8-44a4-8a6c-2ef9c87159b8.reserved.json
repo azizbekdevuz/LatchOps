@@ -1,0 +1,8 @@
+{
+  "caseId": "23591bee-05d8-44a4-8a6c-2ef9c87159b8",
+  "runId": "bb3fcf49-a470-4700-8802-ff6ce3576546",
+  "provider": "openai",
+  "model": "gpt-6.2-astra",
+  "at": "2026-12-07T12:41:28.357Z",
+  "reservedNanoUsd": 266936000
+}

@@ -1,0 +1,8 @@
+{
+  "caseId": "70002d69-e049-446a-ace2-e0bfc3cd8709",
+  "runId": "677bbe22-1ebd-4886-bb92-0b34350cfaa6",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "at": "2026-12-10T09:42:23.290Z",
+  "reservedNanoUsd": 58100000
+}

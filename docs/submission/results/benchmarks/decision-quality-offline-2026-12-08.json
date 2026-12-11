@@ -1,0 +1,187 @@
+{
+  "kind": "deterministic-scenario-audit-and-offline-replay",
+  "modelRequests": 0,
+  "originalStageAArchiveSha256": "2385c9916cf6688906bcd566917973560ae3e4055e1ed88f3895855110e5298a",
+  "recordedStageAVerdicts": {
+    "S05": {
+      "schema": "accepted",
+      "usefulness": "rejected"
+    },
+    "S07": {
+      "schema": "accepted",
+      "usefulness": "accepted"
+    }
+  },
+  "replayMethod": "Original contract compatibility replay, plus deterministic translation of the originally chosen action only. The translated output does not add missing decision information.",
+  "scenarioAudit": [
+    {
+      "scenario": "S01",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S02",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S03",
+      "choices": 2,
+      "inspections": 0,
+      "oldInspect": 2,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S04",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S05",
+      "choices": 1,
+      "inspections": 1,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S06",
+      "choices": 1,
+      "inspections": 1,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S07",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S08",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S09",
+      "choices": 0,
+      "inspections": 1,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S10",
+      "choices": 1,
+      "inspections": 1,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S11",
+      "choices": 7,
+      "inspections": 0,
+      "oldInspect": 7,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S12",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S13",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S14",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S15",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S16",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S17",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S18",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S19",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S20",
+      "choices": 1,
+      "inspections": 0,
+      "oldInspect": 1,
+      "canGenerate": true
+    },
+    {
+      "scenario": "S21",
+      "choices": 20,
+      "inspections": 1,
+      "oldInspect": 1,
+      "canGenerate": true
+    }
+  ],
+  "stageAReplays": [
+    {
+      "scenario": "S05",
+      "compatibilityReplay": "Verified facts\n.env.production hunk 1, lines 1-11 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 2, theirs: 2. [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/db-migration (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides disagree on configuration values. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe intended values are a developer decision. [E6]\nThe cited evidence does not establish a complete resolution. [E6]\n\nDeveloper decision\nCompare the masked settings locally before choosing which of the displayed configuration values to keep. Keep credential values private. .env.production [E6]\n\nDetailed verified assignments\n.env.production AWS_ACCESS_KEY_ID — ours: observed value masked, theirs: unknown [E6]\n.env.production DATABASE_URL — ours: observed value masked, theirs: unknown [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_PASSWORD — ours: unknown, theirs: observed value masked [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\n.env.production GITHUB_TOKEN — ours: unknown, theirs: observed value masked [E6]",
+      "adaptedDecisionUsefulness": {
+        "status": "fail",
+        "reasons": [
+          "chooseObserved: missing required scope E6"
+        ]
+      },
+      "adaptedRendering": "Verified facts\n.env.production hunk 1, lines 1-11 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 2, theirs: 2. [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/db-migration (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe capture does not establish which values are intended.\n\nDeveloper decision\nInspect before resolving\n.env.production hunk 1 — Compare the masked settings locally. Keep credential values private. [E6]\n.env.production hunk 1 — Check missing or unverified settings against both index versions. [E6]\n.env.production hunk 1 — Compare the original hunk and both index versions for differences the capture could not verify. [E6]\nObserved choices after inspection\nChoose the displayed values to keep in .env.production hunk 1 (DB_HOST, DB_POOL). [E6]\n\nDetailed verified assignments\n.env.production AWS_ACCESS_KEY_ID — ours: observed value masked, theirs: unknown [E6]\n.env.production DATABASE_URL — ours: observed value masked, theirs: unknown [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_PASSWORD — ours: unknown, theirs: observed value masked [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\n.env.production GITHUB_TOKEN — ours: unknown, theirs: observed value masked [E6]"
+    },
+    {
+      "scenario": "S07",
+      "compatibilityReplay": "Verified facts\nmessages/checkout.txt hunk 1, lines 1-5 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nmessages/checkout.txt — ours excerpt: \"결제가 정상적으로 완료되었습니다.\" [E6]\nmessages/checkout.txt — theirs excerpt: \"주문이 접수되었습니다. 결제가 완료되었습니다.\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/korean-copy (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides contain different text. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe capture does not establish which wording is intended. [E6]\nThe capture does not establish the original base values. [E6]\n\nDeveloper decision\nWhich wording should the resolution keep or combine? messages/checkout.txt [E6]",
+      "adaptedDecisionUsefulness": {
+        "status": "pass",
+        "reasons": []
+      },
+      "adaptedRendering": "Verified facts\nmessages/checkout.txt hunk 1, lines 1-5 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nmessages/checkout.txt — ours excerpt: \"결제가 정상적으로 완료되었습니다.\" [E6]\nmessages/checkout.txt — theirs excerpt: \"주문이 접수되었습니다. 결제가 완료되었습니다.\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/korean-copy (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides contain different text. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe capture does not establish which wording is intended. [E6]\nThe capture does not establish the original base values. [E6]\n\nDeveloper decision\nObserved choices\nChoose or combine the displayed wording in messages/checkout.txt hunk 1. [E6]"
+    }
+  ]
+}

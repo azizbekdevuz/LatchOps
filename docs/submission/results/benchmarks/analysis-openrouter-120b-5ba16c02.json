@@ -1,0 +1,67 @@
+{
+  "source": "benchmark-openrouter-openai_gpt-oss-120b-baseline-2026-11-27T12-43-21-332Z-5ba16c02.json",
+  "sourceSha256": "78121f10d1341b25d9631784ab7b289c14ceaa7509ea157f534674fdca263554",
+  "methodology": "Recomputed offline from recorded call statuses and sampling settings. No model calls or revalidation. The source report remains frozen.",
+  "provider": "openrouter",
+  "model": "openai/gpt-oss-120b",
+  "runStatus": "completed",
+  "schemaValid": 4,
+  "callStatuses": [
+    {
+      "scenario": "S03",
+      "mode": "direct",
+      "status": "accepted"
+    },
+    {
+      "scenario": "S03",
+      "mode": "rag",
+      "status": "rejected"
+    },
+    {
+      "scenario": "S10",
+      "mode": "direct",
+      "status": "rejected"
+    },
+    {
+      "scenario": "S10",
+      "mode": "rag",
+      "status": "rejected"
+    }
+  ],
+  "metrics": {
+    "accepted": 1,
+    "attempted": 4,
+    "acceptanceRate": 0.25,
+    "unsupportedKeyClaims": 3,
+    "keyClaimsOnValidOutput": 14,
+    "unsupportedKeyRate": 0.21428571428571427,
+    "promptTokens": 15047,
+    "outputTokens": 7047,
+    "meanLatencyMs": 7312,
+    "schemaFailures": 0,
+    "providerFailures": 0,
+    "validationRejections": 3,
+    "spanFormatRejections": 0,
+    "groundingRejections": 3,
+    "spanFormatKeyClaims": 0,
+    "groundingKeyClaims": 3
+  },
+  "firstPass": {
+    "accepted": 1,
+    "attempted": 4,
+    "acceptanceRate": 0.25,
+    "unsupportedKeyClaims": 3,
+    "keyClaimsOnValidOutput": 14,
+    "unsupportedKeyRate": 0.21428571428571427,
+    "promptTokens": 15047,
+    "outputTokens": 7047,
+    "meanLatencyMs": 7312,
+    "schemaFailures": 0,
+    "providerFailures": 0,
+    "validationRejections": 3,
+    "spanFormatRejections": 0,
+    "groundingRejections": 3,
+    "spanFormatKeyClaims": 0,
+    "groundingKeyClaims": 3
+  }
+}

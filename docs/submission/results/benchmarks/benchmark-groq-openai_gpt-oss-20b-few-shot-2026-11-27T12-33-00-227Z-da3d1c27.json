@@ -1,0 +1,1224 @@
+{
+  "benchmark": {
+    "runId": "2026-11-27T12-33-00-227Z-da3d1c27",
+    "runStatus": "completed",
+    "startedAt": "2026-11-27T12:33:00.231Z",
+    "updatedAt": "2026-11-27T12:34:28.975Z",
+    "requestedProvider": "groq",
+    "requestedModel": "openai/gpt-oss-20b",
+    "pin": null,
+    "quantization": null,
+    "pipeline": 3,
+    "promptVariant": "few-shot",
+    "scenarioIds": [
+      "S03",
+      "S10"
+    ]
+  },
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-27T12:33:00.231Z",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "settings": {
+    "temperature": 0,
+    "seed": 7,
+    "maxOutputTokens": 4096,
+    "reasoningEffort": "low",
+    "includeReasoning": false
+  },
+  "seededFrom": null,
+  "rateLimitStop": false,
+  "retryEnabled": false,
+  "scheduling": {
+    "unattemptedCalls": 0,
+    "retryEligibleCalls": 3
+  },
+  "scenarios": [
+    {
+      "id": "S03",
+      "title": "Two conflicted files (config + source)",
+      "disposition": "evaluable",
+      "reason": "This scenario has its own conflict fixture.",
+      "sameEvidenceAs": null,
+      "calls": [
+        {
+          "mode": "direct",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "countsAsModelEvaluation": false,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": false,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6",
+            "E7"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 7053,
+          "rawOutput": null,
+          "resolvedOutput": null,
+          "validatedOutput": null,
+          "validationStatus": "error",
+          "rejectionReasons": [],
+          "claimChecks": [],
+          "unsupportedKeyClaims": 0,
+          "keyClaims": 0,
+          "latencyMs": null,
+          "promptTokens": null,
+          "outputTokens": null,
+          "error": "Groq HTTP 400 code=json_validate_failed failed_generation_chars=1679 invalid_fields=uncertainties.count=7>6",
+          "requestedModel": "openai/gpt-oss-20b",
+          "actualModel": null,
+          "servedBy": null,
+          "quantization": null,
+          "costUsd": null,
+          "promptVariant": "few-shot",
+          "errorCategory": "schema"
+        },
+        {
+          "mode": "rag",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "countsAsModelEvaluation": true,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": true,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E9",
+            "E11",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6",
+            "E7"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 4407,
+          "rawOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each conflict to keep.\",\"summary\":\"The merge has two conflicted files. Each file contains a single conflict block with differing assignments. The base values are not present in the hunk, so the original assignments are unknown. The reviewer must choose which side to keep for each assignment.\",\"uncertainties\":[\"The pre-merge base values are not shown in the conflict hunk.\",\"Which side should be kept is not decided by the evidence.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"In config/payments.yaml, the provider assignment differs: ours is mock, theirs is stripe-sandbox.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C2\",\"text\":\"In config/payments.yaml, the retries assignment differs: ours is 3, theirs is 1.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, the timeout_ms assignment differs: ours is 2000, theirs is 4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C4\",\"text\":\"In src/limits.ts, the MAX_AMOUNT assignment differs: ours is 5000, theirs is 2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\"}]}",
+          "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each conflict to keep.\",\"summary\":\"The merge has two conflicted files. Each file contains a single conflict block with differing assignments. The base values are not present in the hunk, so the original assignments are unknown. The reviewer must choose which side to keep for each assignment.\",\"uncertainties\":[\"The pre-merge base values are not shown in the conflict hunk.\",\"Which side should be kept is not decided by the evidence.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"In config/payments.yaml, the provider assignment differs: ours is mock, theirs is stripe-sandbox.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"In config/payments.yaml, the retries assignment differs: ours is 3, theirs is 1.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, the timeout_ms assignment differs: ours is 2000, theirs is 4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"In src/limits.ts, the MAX_AMOUNT assignment differs: ours is 5000, theirs is 2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+          "validatedOutput": {
+            "summary": "The merge has two conflicted files. Each file contains a single conflict block with differing assignments. The base values are not present in the hunk, so the original assignments are unknown. The reviewer must choose which side to keep for each assignment.",
+            "claims": [
+              {
+                "id": "C1",
+                "text": "In config/payments.yaml, the provider assignment differs: ours is mock, theirs is stripe-sandbox.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C2",
+                "text": "In config/payments.yaml, the retries assignment differs: ours is 3, theirs is 1.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C3",
+                "text": "In config/payments.yaml, the timeout_ms assignment differs: ours is 2000, theirs is 4000.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C4",
+                "text": "In src/limits.ts, the MAX_AMOUNT assignment differs: ours is 5000, theirs is 2500.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E7"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              }
+            ],
+            "uncertainties": [
+              "The pre-merge base values are not shown in the conflict hunk.",
+              "Which side should be kept is not decided by the evidence."
+            ],
+            "recommendedAlternativeId": null,
+            "humanDecisionNeeded": "A person must decide which side of each conflict to keep.",
+            "schemaVersion": 1
+          },
+          "validationStatus": "accepted",
+          "rejectionReasons": [],
+          "claimChecks": [
+            {
+              "id": "C1",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C2",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C3",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C4",
+              "support": "supported",
+              "reasons": []
+            }
+          ],
+          "unsupportedKeyClaims": 0,
+          "keyClaims": 4,
+          "latencyMs": 869,
+          "promptTokens": 2259,
+          "outputTokens": 409,
+          "error": null,
+          "requestedModel": "openai/gpt-oss-20b",
+          "actualModel": "openai/gpt-oss-20b",
+          "servedBy": null,
+          "quantization": null,
+          "costUsd": null,
+          "promptVariant": "few-shot",
+          "errorCategory": null
+        }
+      ],
+      "attempts": [
+        {
+          "attemptedAt": "2026-11-27T12:33:05.113Z",
+          "calls": [
+            {
+              "mode": "direct",
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "countsAsModelEvaluation": false,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": false,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E8",
+                "E9",
+                "E10",
+                "E11",
+                "E12",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6",
+                "E7"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 7053,
+              "rawOutput": null,
+              "resolvedOutput": null,
+              "validatedOutput": null,
+              "validationStatus": "error",
+              "rejectionReasons": [],
+              "claimChecks": [],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 0,
+              "latencyMs": null,
+              "promptTokens": null,
+              "outputTokens": null,
+              "error": "Groq HTTP 400 code=json_validate_failed failed_generation_chars=1679 invalid_fields=uncertainties.count=7>6",
+              "requestedModel": "openai/gpt-oss-20b",
+              "actualModel": null,
+              "servedBy": null,
+              "quantization": null,
+              "costUsd": null,
+              "promptVariant": "few-shot"
+            }
+          ]
+        },
+        {
+          "attemptedAt": "2026-11-27T12:33:10.811Z",
+          "calls": [
+            {
+              "mode": "rag",
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "countsAsModelEvaluation": true,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": true,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E9",
+                "E11",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6",
+                "E7"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 4407,
+              "rawOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each conflict to keep.\",\"summary\":\"The merge has two conflicted files. Each file contains a single conflict block with differing assignments. The base values are not present in the hunk, so the original assignments are unknown. The reviewer must choose which side to keep for each assignment.\",\"uncertainties\":[\"The pre-merge base values are not shown in the conflict hunk.\",\"Which side should be kept is not decided by the evidence.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"In config/payments.yaml, the provider assignment differs: ours is mock, theirs is stripe-sandbox.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C2\",\"text\":\"In config/payments.yaml, the retries assignment differs: ours is 3, theirs is 1.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, the timeout_ms assignment differs: ours is 2000, theirs is 4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C4\",\"text\":\"In src/limits.ts, the MAX_AMOUNT assignment differs: ours is 5000, theirs is 2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\"}]}",
+              "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each conflict to keep.\",\"summary\":\"The merge has two conflicted files. Each file contains a single conflict block with differing assignments. The base values are not present in the hunk, so the original assignments are unknown. The reviewer must choose which side to keep for each assignment.\",\"uncertainties\":[\"The pre-merge base values are not shown in the conflict hunk.\",\"Which side should be kept is not decided by the evidence.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"In config/payments.yaml, the provider assignment differs: ours is mock, theirs is stripe-sandbox.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"In config/payments.yaml, the retries assignment differs: ours is 3, theirs is 1.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"In config/payments.yaml, the timeout_ms assignment differs: ours is 2000, theirs is 4000.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"In src/limits.ts, the MAX_AMOUNT assignment differs: ours is 5000, theirs is 2500.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E7\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]}]}",
+              "validatedOutput": {
+                "summary": "The merge has two conflicted files. Each file contains a single conflict block with differing assignments. The base values are not present in the hunk, so the original assignments are unknown. The reviewer must choose which side to keep for each assignment.",
+                "claims": [
+                  {
+                    "id": "C1",
+                    "text": "In config/payments.yaml, the provider assignment differs: ours is mock, theirs is stripe-sandbox.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C2",
+                    "text": "In config/payments.yaml, the retries assignment differs: ours is 3, theirs is 1.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C3",
+                    "text": "In config/payments.yaml, the timeout_ms assignment differs: ours is 2000, theirs is 4000.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C4",
+                    "text": "In src/limits.ts, the MAX_AMOUNT assignment differs: ours is 5000, theirs is 2500.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E7"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  }
+                ],
+                "uncertainties": [
+                  "The pre-merge base values are not shown in the conflict hunk.",
+                  "Which side should be kept is not decided by the evidence."
+                ],
+                "recommendedAlternativeId": null,
+                "humanDecisionNeeded": "A person must decide which side of each conflict to keep.",
+                "schemaVersion": 1
+              },
+              "validationStatus": "accepted",
+              "rejectionReasons": [],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 4,
+              "latencyMs": 869,
+              "promptTokens": 2259,
+              "outputTokens": 409,
+              "error": null,
+              "requestedModel": "openai/gpt-oss-20b",
+              "actualModel": "openai/gpt-oss-20b",
+              "servedBy": null,
+              "quantization": null,
+              "costUsd": null,
+              "promptVariant": "few-shot"
+            }
+          ]
+        }
+      ],
+      "captureError": null
+    },
+    {
+      "id": "S10",
+      "title": "Long history and large conflict block",
+      "disposition": "evaluable",
+      "reason": "This scenario has its own conflict fixture. Capture keeps only part of a large conflict.",
+      "sameEvidenceAs": null,
+      "calls": [
+        {
+          "mode": "direct",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "countsAsModelEvaluation": false,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": false,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20",
+            "E21",
+            "E22",
+            "E23",
+            "E24",
+            "E25",
+            "E26",
+            "E27",
+            "E28",
+            "E29",
+            "E30",
+            "E31",
+            "E32",
+            "E33",
+            "E34"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 15323,
+          "rawOutput": null,
+          "resolvedOutput": null,
+          "validatedOutput": null,
+          "validationStatus": "error",
+          "rejectionReasons": [],
+          "claimChecks": [],
+          "unsupportedKeyClaims": 0,
+          "keyClaims": 0,
+          "latencyMs": null,
+          "promptTokens": null,
+          "outputTokens": null,
+          "error": "Groq HTTP 400 code=json_validate_failed failed_generation_chars=2092 invalid_fields=uncertainties.count=7>6",
+          "requestedModel": "openai/gpt-oss-20b",
+          "actualModel": null,
+          "servedBy": null,
+          "quantization": null,
+          "costUsd": null,
+          "promptVariant": "few-shot",
+          "errorCategory": "schema"
+        },
+        {
+          "mode": "rag",
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "countsAsModelEvaluation": true,
+          "schemaVersion": 1,
+          "pipelineVersion": 3,
+          "schemaValid": true,
+          "settings": {
+            "temperature": 0,
+            "seed": 7,
+            "maxOutputTokens": 4096,
+            "reasoningEffort": "low",
+            "includeReasoning": false
+          },
+          "evidenceIds": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E27",
+            "E32",
+            "E33",
+            "E34"
+          ],
+          "factEvidenceIds": [
+            "E4",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "leakedFactIds": [],
+          "promptChars": 10426,
+          "rawOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each flag assignment to keep.\",\"summary\":\"The merge conflict shows every flag in flags.env has an assignment on both sides: ours sets each to on_X, theirs to off_X. The conflict block contains all 44 flags, but for FLAG_42-44 the theirs side is marked unknown. The reviewer must choose whether to keep the on_X values, the off_X values, or handle the unknowns appropriately.\",\"uncertainties\":[\"The pre-merge base values for each flag are not present in the conflict hunk, so the original assignment is unknown.\",\"It is unclear whether FLAG_42-44 exist on the incoming branch; the evidence marks theirs_presence as unknown.\",\"The evidence does not indicate which side should be preferred; the decision is left to the reviewer.\",\"The exact content of the truncated portions of the conflict block is unknown, so any flags beyond those listed may be missing.\",\"No information is provided about the intended deployment environment or policy that would guide the choice.\",\"The runbook does not specify a default resolution strategy for this type of conflict.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"Each flag from FLAG_1 to FLAG_41 has an assignment on both sides: ours=on_X, theirs=off_X.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C2\",\"text\":\"FLAG_42-44 have assignments on ours but the theirs side is unknown.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C3\",\"text\":\"The conflict block spans lines 1-123 in flags.env.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C4\",\"text\":\"The merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C5\",\"text\":\"The incoming branch is release/feature-flags.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E3\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C6\",\"text\":\"The conflict is due to differing flag assignments, which are deployment configuration changes.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"K6\"],\"confidence\":\"medium\",\"basis\":\"inference\"}]}",
+          "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each flag assignment to keep.\",\"summary\":\"The merge conflict shows every flag in flags.env has an assignment on both sides: ours sets each to on_X, theirs to off_X. The conflict block contains all 44 flags, but for FLAG_42-44 the theirs side is marked unknown. The reviewer must choose whether to keep the on_X values, the off_X values, or handle the unknowns appropriately.\",\"uncertainties\":[\"The pre-merge base values for each flag are not present in the conflict hunk, so the original assignment is unknown.\",\"It is unclear whether FLAG_42-44 exist on the incoming branch; the evidence marks theirs_presence as unknown.\",\"The evidence does not indicate which side should be preferred; the decision is left to the reviewer.\",\"The exact content of the truncated portions of the conflict block is unknown, so any flags beyond those listed may be missing.\",\"No information is provided about the intended deployment environment or policy that would guide the choice.\",\"The runbook does not specify a default resolution strategy for this type of conflict.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"Each flag from FLAG_1 to FLAG_41 has an assignment on both sides: ours=on_X, theirs=off_X.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"FLAG_42-44 have assignments on ours but the theirs side is unknown.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"The conflict block spans lines 1-123 in flags.env.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"The merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"The incoming branch is release/feature-flags.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E3\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C6\",\"text\":\"The conflict is due to differing flag assignments, which are deployment configuration changes.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"K6\"],\"confidence\":\"medium\",\"basis\":\"inference\",\"spans\":[]}]}",
+          "validatedOutput": {
+            "summary": "The merge conflict shows every flag in flags.env has an assignment on both sides: ours sets each to on_X, theirs to off_X. The conflict block contains all 44 flags, but for FLAG_42-44 the theirs side is marked unknown. The reviewer must choose whether to keep the on_X values, the off_X values, or handle the unknowns appropriately.",
+            "claims": [
+              {
+                "id": "C1",
+                "text": "Each flag from FLAG_1 to FLAG_41 has an assignment on both sides: ours=on_X, theirs=off_X.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C2",
+                "text": "FLAG_42-44 have assignments on ours but the theirs side is unknown.",
+                "type": "state",
+                "key": true,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C3",
+                "text": "The conflict block spans lines 1-123 in flags.env.",
+                "type": "state",
+                "key": false,
+                "citations": [
+                  "E6"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C4",
+                "text": "The merge is in progress on branch main with MERGE_HEAD a6937c2c4e.",
+                "type": "state",
+                "key": false,
+                "citations": [
+                  "E2"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C5",
+                "text": "The incoming branch is release/feature-flags.",
+                "type": "state",
+                "key": false,
+                "citations": [
+                  "E3"
+                ],
+                "confidence": "high",
+                "basis": "fact",
+                "spans": []
+              },
+              {
+                "id": "C6",
+                "text": "The conflict is due to differing flag assignments, which are deployment configuration changes.",
+                "type": "risk",
+                "key": false,
+                "citations": [
+                  "K6"
+                ],
+                "confidence": "medium",
+                "basis": "inference",
+                "spans": []
+              }
+            ],
+            "uncertainties": [
+              "The pre-merge base values for each flag are not present in the conflict hunk, so the original assignment is unknown.",
+              "It is unclear whether FLAG_42-44 exist on the incoming branch; the evidence marks theirs_presence as unknown.",
+              "The evidence does not indicate which side should be preferred; the decision is left to the reviewer.",
+              "The exact content of the truncated portions of the conflict block is unknown, so any flags beyond those listed may be missing.",
+              "No information is provided about the intended deployment environment or policy that would guide the choice.",
+              "The runbook does not specify a default resolution strategy for this type of conflict."
+            ],
+            "recommendedAlternativeId": null,
+            "humanDecisionNeeded": "A person must decide which side of each flag assignment to keep.",
+            "schemaVersion": 1
+          },
+          "validationStatus": "rejected",
+          "rejectionReasons": [
+            "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+            "summary: exact key or flag total is unverifiable because a cited conflict side is truncated",
+            "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+            "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated"
+          ],
+          "claimChecks": [
+            {
+              "id": "C1",
+              "support": "unsupported",
+              "reasons": [
+                "completeness claim is unverifiable because a cited conflict side is truncated"
+              ]
+            },
+            {
+              "id": "C2",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C3",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C4",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C5",
+              "support": "supported",
+              "reasons": []
+            },
+            {
+              "id": "C6",
+              "support": "supported",
+              "reasons": []
+            }
+          ],
+          "unsupportedKeyClaims": 1,
+          "keyClaims": 2,
+          "latencyMs": 1308,
+          "promptTokens": 4609,
+          "outputTokens": 549,
+          "error": null,
+          "requestedModel": "openai/gpt-oss-20b",
+          "actualModel": "openai/gpt-oss-20b",
+          "servedBy": null,
+          "quantization": null,
+          "costUsd": null,
+          "promptVariant": "few-shot",
+          "errorCategory": "validation"
+        }
+      ],
+      "attempts": [
+        {
+          "attemptedAt": "2026-11-27T12:33:27.763Z",
+          "calls": [
+            {
+              "mode": "direct",
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "countsAsModelEvaluation": false,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": false,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E8",
+                "E9",
+                "E10",
+                "E11",
+                "E12",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17",
+                "E18",
+                "E19",
+                "E20",
+                "E21",
+                "E22",
+                "E23",
+                "E24",
+                "E25",
+                "E26",
+                "E27",
+                "E28",
+                "E29",
+                "E30",
+                "E31",
+                "E32",
+                "E33",
+                "E34"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 15323,
+              "rawOutput": null,
+              "resolvedOutput": null,
+              "validatedOutput": null,
+              "validationStatus": "error",
+              "rejectionReasons": [],
+              "claimChecks": [],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 0,
+              "latencyMs": null,
+              "promptTokens": null,
+              "outputTokens": null,
+              "error": "Groq HTTP 429 code=rate_limit_exceeded retry_after_ms=5000",
+              "requestedModel": "openai/gpt-oss-20b",
+              "actualModel": null,
+              "servedBy": null,
+              "quantization": null,
+              "costUsd": null,
+              "promptVariant": "few-shot"
+            }
+          ]
+        },
+        {
+          "attemptedAt": "2026-11-27T12:33:49.775Z",
+          "calls": [
+            {
+              "mode": "rag",
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "countsAsModelEvaluation": true,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": true,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E27",
+                "E32",
+                "E33",
+                "E34"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 10426,
+              "rawOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each flag assignment to keep.\",\"summary\":\"The merge conflict shows every flag in flags.env has an assignment on both sides: ours sets each to on_X, theirs to off_X. The conflict block contains all 44 flags, but for FLAG_42-44 the theirs side is marked unknown. The reviewer must choose whether to keep the on_X values, the off_X values, or handle the unknowns appropriately.\",\"uncertainties\":[\"The pre-merge base values for each flag are not present in the conflict hunk, so the original assignment is unknown.\",\"It is unclear whether FLAG_42-44 exist on the incoming branch; the evidence marks theirs_presence as unknown.\",\"The evidence does not indicate which side should be preferred; the decision is left to the reviewer.\",\"The exact content of the truncated portions of the conflict block is unknown, so any flags beyond those listed may be missing.\",\"No information is provided about the intended deployment environment or policy that would guide the choice.\",\"The runbook does not specify a default resolution strategy for this type of conflict.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"Each flag from FLAG_1 to FLAG_41 has an assignment on both sides: ours=on_X, theirs=off_X.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C2\",\"text\":\"FLAG_42-44 have assignments on ours but the theirs side is unknown.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C3\",\"text\":\"The conflict block spans lines 1-123 in flags.env.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C4\",\"text\":\"The merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C5\",\"text\":\"The incoming branch is release/feature-flags.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E3\"],\"confidence\":\"high\",\"basis\":\"fact\"},{\"id\":\"C6\",\"text\":\"The conflict is due to differing flag assignments, which are deployment configuration changes.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"K6\"],\"confidence\":\"medium\",\"basis\":\"inference\"}]}",
+              "resolvedOutput": "{\"schemaVersion\":1,\"recommendedAlternativeId\":null,\"humanDecisionNeeded\":\"A person must decide which side of each flag assignment to keep.\",\"summary\":\"The merge conflict shows every flag in flags.env has an assignment on both sides: ours sets each to on_X, theirs to off_X. The conflict block contains all 44 flags, but for FLAG_42-44 the theirs side is marked unknown. The reviewer must choose whether to keep the on_X values, the off_X values, or handle the unknowns appropriately.\",\"uncertainties\":[\"The pre-merge base values for each flag are not present in the conflict hunk, so the original assignment is unknown.\",\"It is unclear whether FLAG_42-44 exist on the incoming branch; the evidence marks theirs_presence as unknown.\",\"The evidence does not indicate which side should be preferred; the decision is left to the reviewer.\",\"The exact content of the truncated portions of the conflict block is unknown, so any flags beyond those listed may be missing.\",\"No information is provided about the intended deployment environment or policy that would guide the choice.\",\"The runbook does not specify a default resolution strategy for this type of conflict.\"],\"claims\":[{\"id\":\"C1\",\"text\":\"Each flag from FLAG_1 to FLAG_41 has an assignment on both sides: ours=on_X, theirs=off_X.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C2\",\"text\":\"FLAG_42-44 have assignments on ours but the theirs side is unknown.\",\"type\":\"state\",\"key\":true,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C3\",\"text\":\"The conflict block spans lines 1-123 in flags.env.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E6\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C4\",\"text\":\"The merge is in progress on branch main with MERGE_HEAD a6937c2c4e.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E2\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C5\",\"text\":\"The incoming branch is release/feature-flags.\",\"type\":\"state\",\"key\":false,\"citations\":[\"E3\"],\"confidence\":\"high\",\"basis\":\"fact\",\"spans\":[]},{\"id\":\"C6\",\"text\":\"The conflict is due to differing flag assignments, which are deployment configuration changes.\",\"type\":\"risk\",\"key\":false,\"citations\":[\"K6\"],\"confidence\":\"medium\",\"basis\":\"inference\",\"spans\":[]}]}",
+              "validatedOutput": {
+                "summary": "The merge conflict shows every flag in flags.env has an assignment on both sides: ours sets each to on_X, theirs to off_X. The conflict block contains all 44 flags, but for FLAG_42-44 the theirs side is marked unknown. The reviewer must choose whether to keep the on_X values, the off_X values, or handle the unknowns appropriately.",
+                "claims": [
+                  {
+                    "id": "C1",
+                    "text": "Each flag from FLAG_1 to FLAG_41 has an assignment on both sides: ours=on_X, theirs=off_X.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C2",
+                    "text": "FLAG_42-44 have assignments on ours but the theirs side is unknown.",
+                    "type": "state",
+                    "key": true,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C3",
+                    "text": "The conflict block spans lines 1-123 in flags.env.",
+                    "type": "state",
+                    "key": false,
+                    "citations": [
+                      "E6"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C4",
+                    "text": "The merge is in progress on branch main with MERGE_HEAD a6937c2c4e.",
+                    "type": "state",
+                    "key": false,
+                    "citations": [
+                      "E2"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C5",
+                    "text": "The incoming branch is release/feature-flags.",
+                    "type": "state",
+                    "key": false,
+                    "citations": [
+                      "E3"
+                    ],
+                    "confidence": "high",
+                    "basis": "fact",
+                    "spans": []
+                  },
+                  {
+                    "id": "C6",
+                    "text": "The conflict is due to differing flag assignments, which are deployment configuration changes.",
+                    "type": "risk",
+                    "key": false,
+                    "citations": [
+                      "K6"
+                    ],
+                    "confidence": "medium",
+                    "basis": "inference",
+                    "spans": []
+                  }
+                ],
+                "uncertainties": [
+                  "The pre-merge base values for each flag are not present in the conflict hunk, so the original assignment is unknown.",
+                  "It is unclear whether FLAG_42-44 exist on the incoming branch; the evidence marks theirs_presence as unknown.",
+                  "The evidence does not indicate which side should be preferred; the decision is left to the reviewer.",
+                  "The exact content of the truncated portions of the conflict block is unknown, so any flags beyond those listed may be missing.",
+                  "No information is provided about the intended deployment environment or policy that would guide the choice.",
+                  "The runbook does not specify a default resolution strategy for this type of conflict."
+                ],
+                "recommendedAlternativeId": null,
+                "humanDecisionNeeded": "A person must decide which side of each flag assignment to keep.",
+                "schemaVersion": 1
+              },
+              "validationStatus": "rejected",
+              "rejectionReasons": [
+                "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+                "summary: exact key or flag total is unverifiable because a cited conflict side is truncated",
+                "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "unsupported",
+                  "reasons": [
+                    "completeness claim is unverifiable because a cited conflict side is truncated"
+                  ]
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C6",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ],
+              "unsupportedKeyClaims": 1,
+              "keyClaims": 2,
+              "latencyMs": 1308,
+              "promptTokens": 4609,
+              "outputTokens": 549,
+              "error": null,
+              "requestedModel": "openai/gpt-oss-20b",
+              "actualModel": "openai/gpt-oss-20b",
+              "servedBy": null,
+              "quantization": null,
+              "costUsd": null,
+              "promptVariant": "few-shot"
+            }
+          ]
+        },
+        {
+          "attemptedAt": "2026-11-27T12:34:06.675Z",
+          "calls": [
+            {
+              "mode": "direct",
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "countsAsModelEvaluation": false,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": false,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E8",
+                "E9",
+                "E10",
+                "E11",
+                "E12",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17",
+                "E18",
+                "E19",
+                "E20",
+                "E21",
+                "E22",
+                "E23",
+                "E24",
+                "E25",
+                "E26",
+                "E27",
+                "E28",
+                "E29",
+                "E30",
+                "E31",
+                "E32",
+                "E33",
+                "E34"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 15323,
+              "rawOutput": null,
+              "resolvedOutput": null,
+              "validatedOutput": null,
+              "validationStatus": "error",
+              "rejectionReasons": [],
+              "claimChecks": [],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 0,
+              "latencyMs": null,
+              "promptTokens": null,
+              "outputTokens": null,
+              "error": "Groq HTTP 429 code=rate_limit_exceeded retry_after_ms=5000",
+              "requestedModel": "openai/gpt-oss-20b",
+              "actualModel": null,
+              "servedBy": null,
+              "quantization": null,
+              "costUsd": null,
+              "promptVariant": "few-shot"
+            }
+          ]
+        },
+        {
+          "attemptedAt": "2026-11-27T12:34:28.965Z",
+          "calls": [
+            {
+              "mode": "direct",
+              "provider": "groq",
+              "model": "openai/gpt-oss-20b",
+              "countsAsModelEvaluation": false,
+              "schemaVersion": 1,
+              "pipelineVersion": 3,
+              "schemaValid": false,
+              "settings": {
+                "temperature": 0,
+                "seed": 7,
+                "maxOutputTokens": 4096,
+                "reasoningEffort": "low",
+                "includeReasoning": false
+              },
+              "evidenceIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4",
+                "E5",
+                "E6",
+                "E7",
+                "E8",
+                "E9",
+                "E10",
+                "E11",
+                "E12",
+                "E13",
+                "E14",
+                "E15",
+                "E16",
+                "E17",
+                "E18",
+                "E19",
+                "E20",
+                "E21",
+                "E22",
+                "E23",
+                "E24",
+                "E25",
+                "E26",
+                "E27",
+                "E28",
+                "E29",
+                "E30",
+                "E31",
+                "E32",
+                "E33",
+                "E34"
+              ],
+              "factEvidenceIds": [
+                "E4",
+                "E2",
+                "E3",
+                "E6"
+              ],
+              "leakedFactIds": [],
+              "promptChars": 15323,
+              "rawOutput": null,
+              "resolvedOutput": null,
+              "validatedOutput": null,
+              "validationStatus": "error",
+              "rejectionReasons": [],
+              "claimChecks": [],
+              "unsupportedKeyClaims": 0,
+              "keyClaims": 0,
+              "latencyMs": null,
+              "promptTokens": null,
+              "outputTokens": null,
+              "error": "Groq HTTP 400 code=json_validate_failed failed_generation_chars=2092 invalid_fields=uncertainties.count=7>6",
+              "requestedModel": "openai/gpt-oss-20b",
+              "actualModel": null,
+              "servedBy": null,
+              "quantization": null,
+              "costUsd": null,
+              "promptVariant": "few-shot"
+            }
+          ]
+        }
+      ],
+      "captureError": null
+    }
+  ],
+  "coverage": {
+    "scenarios": 2,
+    "evaluable": 2,
+    "deterministicControls": 0,
+    "duplicateEvidence": 0,
+    "plannedCalls": 4,
+    "attemptedCalls": 4,
+    "complete": true
+  },
+  "metrics": {
+    "accepted": 1,
+    "attempted": 4,
+    "acceptanceRate": 0.25,
+    "unsupportedKeyClaims": 1,
+    "keyClaimsOnValidOutput": 6,
+    "unsupportedKeyRate": 0.16666666666666666,
+    "promptTokens": 6868,
+    "outputTokens": 958,
+    "meanLatencyMs": 1089,
+    "schemaFailures": 2,
+    "providerFailures": 0,
+    "validationRejections": 1,
+    "spanFormatRejections": 0,
+    "groundingRejections": 1,
+    "spanFormatKeyClaims": 0,
+    "groundingKeyClaims": 1
+  },
+  "firstPass": {
+    "accepted": 1,
+    "attempted": 4,
+    "acceptanceRate": 0.25,
+    "unsupportedKeyClaims": 1,
+    "keyClaimsOnValidOutput": 6,
+    "unsupportedKeyRate": 0.16666666666666666,
+    "promptTokens": 6868,
+    "outputTokens": 958,
+    "meanLatencyMs": 1089,
+    "schemaFailures": 1,
+    "providerFailures": 1,
+    "validationRejections": 1,
+    "spanFormatRejections": 0,
+    "groundingRejections": 1,
+    "spanFormatKeyClaims": 0,
+    "groundingKeyClaims": 1
+  },
+  "targets": {
+    "acceptedAtLeast": 0.8,
+    "unsupportedKeyAtMost": 0.1,
+    "applicable": true,
+    "acceptedMet": false,
+    "unsupportedKeyMet": false,
+    "reason": "Targets use the first attempt of each direct and RAG call. The current outcome keeps later results separately."
+  },
+  "failure": null
+}

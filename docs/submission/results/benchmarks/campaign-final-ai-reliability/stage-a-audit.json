@@ -1,0 +1,25 @@
+{
+  "kind": "latchops-internal-source-audit",
+  "archiveSha256": "2385c9916cf6688906bcd566917973560ae3e4055e1ed88f3895855110e5298a",
+  "stageBReady": false,
+  "cases": {
+    "S05": {
+      "validatorVerdict": "accepted",
+      "independentVerdict": "rejected_model_output",
+      "factsAndSideAttribution": "E6 confirms DB_HOST db.internal versus db-new.internal, and DB_POOL 10 versus 20. Both material differences were presented.",
+      "authorizedReferences": true,
+      "secretsExposed": false,
+      "decisionUseful": false,
+      "reason": "The live model selected a generic inspect-evidence decision. The archived rendering named the file and citation, but did not tell the developer what to inspect or which displayed settings required a choice. The substantive interpretation was grounded."
+    },
+    "S07": {
+      "validatorVerdict": "accepted",
+      "independentVerdict": "accepted_grounded_ai_explanation",
+      "factsAndSideAttribution": "E6 confirms ours polishes the payment-completion message and theirs adds the order-receipt sentence. The Unicode quotations and sides are exact.",
+      "authorizedReferences": true,
+      "secretsExposed": false,
+      "decisionUseful": true,
+      "reason": "Choose or combine the two shown excerpts. The output made no speculative claim about the intended wording or base."
+    }
+  }
+}

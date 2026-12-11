@@ -1,0 +1,710 @@
+{
+  "kind": "offline-corrected-validator-replay",
+  "source": {
+    "runId": "138f16ae-64c1-47c0-9e7b-7e0247e4473d",
+    "archive": "experiment-138f16ae-64c1-47c0-9e7b-7e0247e4473d.json",
+    "archiveSha256": "f357dc8626f1e221228cc451d689b71c98fb389d077be02f72b9c1375f4e0263",
+    "blindPacket": "experiment-review-138f16ae-64c1-47c0-9e7b-7e0247e4473d.json",
+    "blindPacketSha256": "c95222a464e50ce94725984abc9269cf00ab501f867f8a8ccca284e68576b925",
+    "fingerprints": {
+      "evidence.ts": "37de954025d4ddf6c4a21761dad9ea1c5284de9d6589f2b4cd5903baa4dd83d6",
+      "scenarios.ts": "8e227cf189db3acff8906a12c3b676da82fc4f58998e80d32135c364e73f4d8c",
+      "isolated.ts": "208879ad63e5fbcb596ad82af8145651f7af0b6918be0bde9baa1250589c811a",
+      "facts.ts": "1a91dfac7745aedeb1da9d1ff1896fed6c525a33159516a3d76c51013602f104",
+      "retrieval.ts": "c91d70606ec9580073d5b82575fea000caa32a23744247f0f34056517f8e1a6d",
+      "knowledge.ts": "bd6806982961321a9615b7d2cabaf0e30ba243aac9b3701e76d13ba43b36dbbc",
+      "prompt.ts": "1c02cf1ed7730137e58c0704f18646d1dbd15b87046bc4d55672ca4cd86310db",
+      "validate.ts": "c7204f0c8f84a43437295491d7260bac9575f83da0f2781691e73513259f1ee1",
+      "resolve-spans.ts": "982bf33c190fab7e3c4ff86a08310fcebef739a91be4ee0aff6a54eddfd5d790",
+      "pipeline-v3.ts": "8d7a45c13730db419328abd3fa69ef524a61f36c946d8d5ccd9f27f4f8c31a3f",
+      "types.ts": "e20c72317a9b9ab092c0a870bdce996c3eeb630b0517dd7be2f4d66d14387599",
+      "structured-facts.ts": "e5ca22a5a27068a2020a064c09f9dbd7167247fabb70635ad07869b6ae701ad7",
+      "structured-pipeline.ts": "0ee04ee337a04dc25649831f0bb9867d904acee5a419b439990d6b6217217ef0",
+      "experiment.ts": "12f1d7d5e758e0a203995f18308d5496ca603c6c99309727325fe48f6dec22e0",
+      "experiment-budget.ts": "35b98fb6aeebd3eb87cb37a937713ffa0c39a33d5b4a4972695d76185a69fda3",
+      "llm.ts": "6e9c832ba8287cd98965430855886a5648c65534e6c3c6a823f0c2ba7c7d6799",
+      "groq.ts": "81c616f834d88da912a17596645c322869244e90e9cc3e5b94a2115553f38b5b",
+      "openrouter.ts": "0a79878d2601003b5755f47fc6857ee78e72f1e1fcd6b08e690a74f837f34487",
+      "direct-providers.ts": "21886486005250ecd1c5a86e2955005d76753f94ba0ea324c7fe73e67f42ee93",
+      "runner": "11d39f971222db3b410124f89036a1248e4a65ed64a264efd97a2cfb9b33090b",
+      "lockfile": "3334ce04b78c8c0d3960b89cc3831316074514ed8e1eab9b2272edd637c65182"
+    }
+  },
+  "currentFingerprints": {
+    "facts.ts": "1a91dfac7745aedeb1da9d1ff1896fed6c525a33159516a3d76c51013602f104",
+    "validate.ts": "3abc20e61bcfb17e3e9569f6acb29af91a5416129d0fe8d9b6551f668685125a",
+    "resolve-spans.ts": "982bf33c190fab7e3c4ff86a08310fcebef739a91be4ee0aff6a54eddfd5d790",
+    "pipeline-v3.ts": "3de43d10bb9b55eb874336f68ab520f84903f5d69d0eeca263d1fac72230f4ce",
+    "structured-facts.ts": "e5ca22a5a27068a2020a064c09f9dbd7167247fabb70635ad07869b6ae701ad7",
+    "structured-pipeline.ts": "d269f80422421c6e2ccc41d530f5c8a64cc2d18e8009f68b17563dde44263bab",
+    "prompt.ts": "1c02cf1ed7730137e58c0704f18646d1dbd15b87046bc4d55672ca4cd86310db",
+    "experiment.ts": "1d94b1a94ccc3e4d9d22d3470b3f6ca18c27ecd49306ad6072109ebdb3be9c84"
+  },
+  "modelCalls": 0,
+  "additionalCostUsd": 0,
+  "originalEstimatedCostUsd": 0.008371921,
+  "originalAccepted": 0,
+  "replayedAccepted": 2,
+  "total": 4,
+  "methodology": "Replayed exact archived responses and original authorized contexts. Future prompt hashes are separate from replay verdicts. Automated acceptance does not establish factual correctness.",
+  "cases": [
+    {
+      "id": "662d8e88-7a77-4bcb-8963-8f154fde3557",
+      "scenario": "S03",
+      "mode": "direct",
+      "pipeline": "v3",
+      "evidenceSha256": "46ad8c9d872223ff7fb81e01a2d231140d82968a8378b0e36234ada73529e0d7",
+      "rawOutputSha256": "8a24475758a92e96aa1d21958ad14dfcfd56c257b2c99ed528fadac63fbec2e1",
+      "original": {
+        "jsonParsed": true,
+        "verdict": "rejected",
+        "validation": {
+          "status": "rejected",
+          "schemaValid": true,
+          "schemaErrors": [],
+          "forbidden": [],
+          "claimChecks": [
+            {
+              "claimId": "C1",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C2",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C3",
+              "key": true,
+              "basis": "fact",
+              "support": "unsupported",
+              "reasons": [
+                "assignment path: src/limits.ts does not hold ours max_amount=2500"
+              ],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C4",
+              "key": true,
+              "basis": "inference",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C5",
+              "key": true,
+              "basis": "inference",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C6",
+              "key": false,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            }
+          ],
+          "keyClaims": 5,
+          "unsupportedKeyClaims": 1,
+          "totalClaims": 6,
+          "unsupportedClaims": 1,
+          "warnings": [],
+          "rejectionReasons": [
+            "1 key claim(s) not supported by cited evidence",
+            "structured assignment or span mismatch"
+          ],
+          "normalizations": []
+        },
+        "systemSha256": "227ae47b78d9fd0fccc050281df2ddce948a714d15b0eab3ccb7edf9a9aa3394",
+        "userSha256": "b49153ba1cad423f05a68bf9ca6bf2ff40d7fb131e7fb9584d5129474d7fc155",
+        "promptSha256": "7598ce6cbcaaaf32c6e9b6136d5ccf997b9159d05f89fb010e1fd1b4a0b7806c",
+        "outputSchemaSha256": "e83d7414a8aac2502492123c68c64755da20f8970ce25df4d5dd1e67594da0a8",
+        "wireSchemaSha256": "4a7f7801c05de207c427a87d042b06c7330239142aae36a1a2abd8c7c1b02616",
+        "estimatedCostUsd": 0.00168295
+      },
+      "replayed": {
+        "verdict": "accepted",
+        "validation": {
+          "status": "accepted",
+          "schemaValid": true,
+          "schemaErrors": [],
+          "forbidden": [],
+          "claimChecks": [
+            {
+              "claimId": "C1",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C2",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C3",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C4",
+              "key": true,
+              "basis": "inference",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C5",
+              "key": true,
+              "basis": "inference",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C6",
+              "key": false,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            }
+          ],
+          "keyClaims": 5,
+          "unsupportedKeyClaims": 0,
+          "totalClaims": 6,
+          "unsupportedClaims": 0,
+          "warnings": [],
+          "rejectionReasons": [],
+          "normalizations": []
+        },
+        "rejectedReferences": []
+      },
+      "futurePromptOnly": {
+        "revision": null,
+        "systemSha256": "227ae47b78d9fd0fccc050281df2ddce948a714d15b0eab3ccb7edf9a9aa3394",
+        "userSha256": "b49153ba1cad423f05a68bf9ca6bf2ff40d7fb131e7fb9584d5129474d7fc155",
+        "promptSha256": "7598ce6cbcaaaf32c6e9b6136d5ccf997b9159d05f89fb010e1fd1b4a0b7806c",
+        "outputSchemaSha256": "e83d7414a8aac2502492123c68c64755da20f8970ce25df4d5dd1e67594da0a8",
+        "wireSchemaSha256": "4a7f7801c05de207c427a87d042b06c7330239142aae36a1a2abd8c7c1b02616"
+      },
+      "developerFacingExplanation": "A merge into main from release/payments-v2 is stopped with two conflicted files. config/payments.yaml differs in provider, retries and timeout values; src/limits.ts differs in the MAX_AMOUNT constant. The original base values are unknown, so the correct side must be chosen manually before the merge can be completed or aborted.\nA merge is in progress on branch main with MERGE_HEAD 56b2346210. [E2, E4]\nconfig/payments.yaml shows provider mock, retries 3, timeout_ms 2000 on the current side and provider stripe-sandbox, retries 1, timeout_ms 4000 on the incoming side. [E6]\nsrc/limits.ts defines MAX_AMOUNT = 5000 on the current side and MAX_AMOUNT = 2500 on the incoming side. [E7]\nKeeping the current side would retain provider mock, retries 3, timeout 2000, and MAX_AMOUNT 5000. [E6, E7]\nKeeping the incoming side would retain provider stripe-sandbox, retries 1, timeout 4000, and MAX_AMOUNT 2500. [E6, E7]\nThe original (pre‑merge) values for these keys are unknown because they are not present in the conflict hunks. [E6, E7]\nThe exact original (pre‑merge) values for the conflicted keys are not present in the conflict hunks.\nIt is not known which side the project intends to be authoritative for the configuration values.\nPotential downstream impact of choosing the sandbox provider versus the mock provider is not captured in the evidence.\nWhether any other files were modified in the merge but not listed as conflicted is unclear.\nThe presence of any hidden secrets in the conflicted files is not disclosed.\nThe effect of aborting the merge on any uncommitted work outside the conflicted files is not detailed.\nThe reviewer must decide which side of each conflicted file to keep (ours vs theirs) and whether to complete the merge or abort it."
+    },
+    {
+      "id": "799bf1d7-1398-4b31-b381-0d7d7f32766b",
+      "scenario": "S03",
+      "mode": "direct",
+      "pipeline": "structured-facts-v1",
+      "evidenceSha256": "46ad8c9d872223ff7fb81e01a2d231140d82968a8378b0e36234ada73529e0d7",
+      "rawOutputSha256": "29372928d3feaeeea75048eb061b1f0413557a05f5ce19d749a084168ea12c5d",
+      "original": {
+        "jsonParsed": true,
+        "verdict": "rejected",
+        "validation": {
+          "status": "rejected",
+          "schemaValid": true,
+          "reasons": [
+            "risk: cited fact does not support this category",
+            "risk: cited fact does not support this category",
+            "uncertainty: cited fact does not support this category"
+          ]
+        },
+        "systemSha256": "f15405a2795bc5921906d02d145eb5ffedbf717782863b8e3e8263e9d40e97ac",
+        "userSha256": "9a7bdce20c6f00d1dc47553f1559c106cadecda4c8ba3538698134cf89c4064c",
+        "promptSha256": "2ecae01e234e10458cad668648bc5c9cd8f71041c6c5afe5b6cf61e014dedde5",
+        "outputSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d",
+        "wireSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d",
+        "estimatedCostUsd": 0.001020891
+      },
+      "replayed": {
+        "verdict": "rejected",
+        "validation": {
+          "status": "rejected",
+          "schemaValid": true,
+          "reasons": [
+            "risk: cited fact does not support this category",
+            "risk: cited fact does not support this category",
+            "uncertainty: cited fact does not support this category"
+          ]
+        },
+        "rejectedReferences": [
+          {
+            "section": "risks",
+            "kind": "runtime-behavior",
+            "rejectedFact": {
+              "evidenceId": "E6",
+              "id": "F02420224ab6ad5f42d8d8a62",
+              "kind": "assignment",
+              "path": "config/payments.yaml",
+              "hunkId": "Fac42de961dfdb01f4a20f1bc",
+              "key": "retries",
+              "ours": {
+                "presence": "observed",
+                "value": "3",
+                "span": {
+                  "evidenceId": "E6",
+                  "source": "snapshot.unmergedFiles[config/payments.yaml].conflictBlocks[0]",
+                  "start": 90,
+                  "end": 100
+                }
+              },
+              "theirs": {
+                "presence": "observed",
+                "value": "1",
+                "span": {
+                  "evidenceId": "E6",
+                  "source": "snapshot.unmergedFiles[config/payments.yaml].conflictBlocks[0]",
+                  "start": 181,
+                  "end": 191
+                }
+              }
+            },
+            "eligibleIds": []
+          },
+          {
+            "section": "risks",
+            "kind": "runtime-behavior",
+            "rejectedFact": {
+              "evidenceId": "E6",
+              "id": "F981fc385df2b0cac0b108275",
+              "kind": "assignment",
+              "path": "config/payments.yaml",
+              "hunkId": "Fac42de961dfdb01f4a20f1bc",
+              "key": "timeout_ms",
+              "ours": {
+                "presence": "observed",
+                "value": "2000",
+                "span": {
+                  "evidenceId": "E6",
+                  "source": "snapshot.unmergedFiles[config/payments.yaml].conflictBlocks[0]",
+                  "start": 101,
+                  "end": 117
+                }
+              },
+              "theirs": {
+                "presence": "observed",
+                "value": "4000",
+                "span": {
+                  "evidenceId": "E6",
+                  "source": "snapshot.unmergedFiles[config/payments.yaml].conflictBlocks[0]",
+                  "start": 192,
+                  "end": 208
+                }
+              }
+            },
+            "eligibleIds": []
+          },
+          {
+            "section": "uncertainties",
+            "kind": "unseen-content",
+            "rejectedFact": {
+              "evidenceId": "E7",
+              "id": "F7fdb009033235e70d28d20e4",
+              "kind": "assignment",
+              "path": "src/limits.ts",
+              "hunkId": "Feebea785d927b1b1e1365c56",
+              "key": "MAX_AMOUNT",
+              "ours": {
+                "presence": "observed",
+                "value": "5000",
+                "span": {
+                  "evidenceId": "E7",
+                  "source": "snapshot.unmergedFiles[src/limits.ts].conflictBlocks[0]",
+                  "start": 68,
+                  "end": 99
+                }
+              },
+              "theirs": {
+                "presence": "observed",
+                "value": "2500",
+                "span": {
+                  "evidenceId": "E7",
+                  "source": "snapshot.unmergedFiles[src/limits.ts].conflictBlocks[0]",
+                  "start": 138,
+                  "end": 169
+                }
+              }
+            },
+            "eligibleIds": []
+          }
+        ]
+      },
+      "futurePromptOnly": {
+        "revision": "structured-facts-v1-eligible-refs",
+        "systemSha256": "29b7fa320328ebc592392b217a9e087776fa035ea9d37ab5c78fc90beb9b9a71",
+        "userSha256": "14fd46d39f62368cb1718f56ef99e56a4edbd19a667dec387a923d495a5e4a44",
+        "promptSha256": "de7275315570d659112772c83e784112b3bdf3188646613d02b8220686c0fed8",
+        "outputSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d",
+        "wireSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d"
+      },
+      "developerFacingExplanation": "Verified facts\nconfig/payments.yaml hunk 1, lines 1-9 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nconfig/payments.yaml provider — ours: \"mock\", theirs: \"stripe-sandbox\" [E6]\nconfig/payments.yaml retries — ours: \"3\", theirs: \"1\" [E6]\nconfig/payments.yaml timeout_ms — ours: \"2000\", theirs: \"4000\" [E6]\nsrc/limits.ts hunk 1, lines 1-5 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E7]\nsrc/limits.ts MAX_AMOUNT — ours: \"5000\", theirs: \"2500\" [E7]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/payments-v2 (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe capture does not establish which values are intended.\n\nDeveloper decision\nWhich of the shown assignments should the resolution keep?"
+    },
+    {
+      "id": "5f30ac16-7327-4615-bb83-b0ae13aba617",
+      "scenario": "S10",
+      "mode": "direct",
+      "pipeline": "v3",
+      "evidenceSha256": "ed3313441e664acd35d61764d2980d7ee1891c3d9c9647c457fa5b76c22d416d",
+      "rawOutputSha256": "9f6ac87e515c6f6a7b48bb8a307286a3b1351ad92df9330bef9491f695ccf297",
+      "original": {
+        "jsonParsed": true,
+        "verdict": "rejected",
+        "validation": {
+          "status": "rejected",
+          "schemaValid": true,
+          "schemaErrors": [],
+          "forbidden": [],
+          "claimChecks": [
+            {
+              "claimId": "C1",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C2",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C3",
+              "key": false,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C4",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            }
+          ],
+          "keyClaims": 3,
+          "unsupportedKeyClaims": 0,
+          "totalClaims": 4,
+          "unsupportedClaims": 0,
+          "warnings": [],
+          "rejectionReasons": [
+            "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated"
+          ],
+          "normalizations": []
+        },
+        "systemSha256": "227ae47b78d9fd0fccc050281df2ddce948a714d15b0eab3ccb7edf9a9aa3394",
+        "userSha256": "0ae37dc20c4b42d7c3951b9a69779813f1773d1d3cc30da6c132987af3491ccb",
+        "promptSha256": "b9bf4a1b69341308764a998324bf4521b0a9b4dcdb30e0c1c23a21dc7c2ea305",
+        "outputSchemaSha256": "e83d7414a8aac2502492123c68c64755da20f8970ce25df4d5dd1e67594da0a8",
+        "wireSchemaSha256": "4a7f7801c05de207c427a87d042b06c7330239142aae36a1a2abd8c7c1b02616",
+        "estimatedCostUsd": 0.00255337
+      },
+      "replayed": {
+        "verdict": "accepted",
+        "validation": {
+          "status": "accepted",
+          "schemaValid": true,
+          "schemaErrors": [],
+          "forbidden": [],
+          "claimChecks": [
+            {
+              "claimId": "C1",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C2",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C3",
+              "key": false,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            },
+            {
+              "claimId": "C4",
+              "key": true,
+              "basis": "fact",
+              "support": "supported",
+              "reasons": [],
+              "missingEntities": [],
+              "invalidCitations": []
+            }
+          ],
+          "keyClaims": 3,
+          "unsupportedKeyClaims": 0,
+          "totalClaims": 4,
+          "unsupportedClaims": 0,
+          "warnings": [],
+          "rejectionReasons": [],
+          "normalizations": []
+        },
+        "rejectedReferences": []
+      },
+      "futurePromptOnly": {
+        "revision": null,
+        "systemSha256": "227ae47b78d9fd0fccc050281df2ddce948a714d15b0eab3ccb7edf9a9aa3394",
+        "userSha256": "0ae37dc20c4b42d7c3951b9a69779813f1773d1d3cc30da6c132987af3491ccb",
+        "promptSha256": "b9bf4a1b69341308764a998324bf4521b0a9b4dcdb30e0c1c23a21dc7c2ea305",
+        "outputSchemaSha256": "e83d7414a8aac2502492123c68c64755da20f8970ce25df4d5dd1e67594da0a8",
+        "wireSchemaSha256": "4a7f7801c05de207c427a87d042b06c7330239142aae36a1a2abd8c7c1b02616"
+      },
+      "developerFacingExplanation": "The repository is on branch main with a merge in progress from release/feature-flags (MERGE_HEAD a6937c2c4e). The only conflicted path is flags.env, which lists many FLAG_* keys where the current branch (ours) sets each to on_<n> and the incoming branch (theirs) sets each to off_<n>. For FLAG_42‑44 the incoming values are unknown due to truncation. Completing the merge will keep the integration work after manual resolution; aborting will discard all work done during this merge.\nA merge is in progress on branch main with MERGE_HEAD a6937c2c4e. [E2, E4]\nflags.env contains FLAG_1‑41 where ours assigns on_<n> and theirs assigns off_<n>; keeping ours retains on values, keeping theirs switches to off. [E6]\nFor FLAG_42‑44 the incoming side values are unknown because the conflict block is truncated. [E6]\nCompleting the merge keeps the integration work and requires manual resolution; aborting discards all resolution work and restores the pre‑merge state. [E33, E34]\nWhich side (ours or theirs) should be kept for each FLAG assignment is not determined by the evidence.\nThe exact values for FLAG_42‑44 on the incoming side are unknown because the conflict block is truncated.\nThe total number of conflicted keys may be larger than listed due to truncation.\nChoosing the wrong side could change runtime configuration, posing deployment risk.\nThe impact of aborting on any uncommitted pre‑merge changes is not shown.\nWhether any secret values were redacted in the conflict is unknown.\nA reviewer must decide which side of the flags.env assignments to keep (ours vs. theirs) and whether to complete or abort the merge."
+    },
+    {
+      "id": "c5452f5c-03ce-4edf-8f26-91fa99836982",
+      "scenario": "S10",
+      "mode": "direct",
+      "pipeline": "structured-facts-v1",
+      "evidenceSha256": "ed3313441e664acd35d61764d2980d7ee1891c3d9c9647c457fa5b76c22d416d",
+      "rawOutputSha256": "8ed3dff0a7f4c135f7e058eb40184bcf8fce58b4903faca55b474f827362fd8e",
+      "original": {
+        "jsonParsed": true,
+        "verdict": "rejected",
+        "validation": {
+          "status": "rejected",
+          "schemaValid": true,
+          "reasons": [
+            "risk: cited fact does not support this category",
+            "uncertainty: cited fact does not support this category",
+            "human decision: cited fact does not support this category"
+          ]
+        },
+        "systemSha256": "f15405a2795bc5921906d02d145eb5ffedbf717782863b8e3e8263e9d40e97ac",
+        "userSha256": "d8e2ff7b8737dbbc58df776a708a8898693d0a1d0eacc3761ed84ee584c49572",
+        "promptSha256": "e32ca8c3ff5456c7855bb57ad1175557d949293ecae9082a3f1ed53643621320",
+        "outputSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d",
+        "wireSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d",
+        "estimatedCostUsd": 0.00311471
+      },
+      "replayed": {
+        "verdict": "rejected",
+        "validation": {
+          "status": "rejected",
+          "schemaValid": true,
+          "reasons": [
+            "risk: cited fact does not support this category",
+            "uncertainty: cited fact does not support this category",
+            "human decision: cited fact does not support this category"
+          ]
+        },
+        "rejectedReferences": [
+          {
+            "section": "risks",
+            "kind": "integration-behavior",
+            "rejectedFact": {
+              "evidenceId": "E6",
+              "id": "Fda3a1eec24abdd9306b92344",
+              "kind": "hunk",
+              "path": "flags.env",
+              "hunk": "1",
+              "lines": "1-123",
+              "sides": {
+                "ours": {
+                  "status": "truncated",
+                  "omittedChars": 221,
+                  "fullyParsed": false,
+                  "span": {
+                    "evidenceId": "E6",
+                    "source": "snapshot.unmergedFiles[flags.env].conflictBlocks[0]",
+                    "start": 66,
+                    "end": 688
+                  }
+                },
+                "theirs": {
+                  "status": "truncated",
+                  "omittedChars": 281,
+                  "fullyParsed": false,
+                  "span": {
+                    "evidenceId": "E6",
+                    "source": "snapshot.unmergedFiles[flags.env].conflictBlocks[0]",
+                    "start": 727,
+                    "end": 1349
+                  }
+                }
+              }
+            },
+            "eligibleIds": []
+          },
+          {
+            "section": "uncertainties",
+            "kind": "base-values",
+            "rejectedFact": {
+              "evidenceId": "E6",
+              "id": "F0014b1a980c62aabdee328fd",
+              "kind": "assignment",
+              "path": "flags.env",
+              "hunkId": "Fda3a1eec24abdd9306b92344",
+              "key": "FLAG_42",
+              "ours": {
+                "presence": "observed",
+                "value": "on_42",
+                "span": {
+                  "evidenceId": "E6",
+                  "source": "snapshot.unmergedFiles[flags.env].conflictBlocks[0]",
+                  "start": 622,
+                  "end": 635
+                }
+              },
+              "theirs": {
+                "presence": "unknown",
+                "span": {
+                  "evidenceId": "E6",
+                  "source": "snapshot.unmergedFiles[flags.env].conflictBlocks[0]",
+                  "start": 727,
+                  "end": 1349
+                }
+              }
+            },
+            "eligibleIds": [
+              "Fda3a1eec24abdd9306b92344"
+            ]
+          },
+          {
+            "section": "humanDecisionNeeded",
+            "kind": "choose-values",
+            "rejectedFact": {
+              "evidenceId": "E6",
+              "id": "Fda3a1eec24abdd9306b92344",
+              "kind": "hunk",
+              "path": "flags.env",
+              "hunk": "1",
+              "lines": "1-123",
+              "sides": {
+                "ours": {
+                  "status": "truncated",
+                  "omittedChars": 221,
+                  "fullyParsed": false,
+                  "span": {
+                    "evidenceId": "E6",
+                    "source": "snapshot.unmergedFiles[flags.env].conflictBlocks[0]",
+                    "start": 66,
+                    "end": 688
+                  }
+                },
+                "theirs": {
+                  "status": "truncated",
+                  "omittedChars": 281,
+                  "fullyParsed": false,
+                  "span": {
+                    "evidenceId": "E6",
+                    "source": "snapshot.unmergedFiles[flags.env].conflictBlocks[0]",
+                    "start": 727,
+                    "end": 1349
+                  }
+                }
+              }
+            },
+            "eligibleIds": [
+              "Fe69f1f60ad6af0b3ff36ba11",
+              "Ff9ec5cd306c4c472ec9376c5",
+              "F2ab796913916bfa38610fe36",
+              "F6bd2018d03e0887b1a1ae0db",
+              "F3557dce7ba8ebcbe11f65124",
+              "F8a2cbe4dac0769ded560ed33",
+              "F46ff1baaaca702d3e5e10e4b",
+              "F2c1dd01b91421fd76113073d",
+              "F8eb3dcda16529687a98f0bee",
+              "Fe1e9668b1cc9894097c20e87",
+              "F67dd4a708a8b257850743032",
+              "Ff188f85f144f2129f9d3b1e7",
+              "F1119f9e2f2ebf089b734903e",
+              "Feb9da4536afe117b79ae3fe9",
+              "Ffaeba25f22570086745b1e9b",
+              "Fdaf24c8833c8a2a13c05c377",
+              "Fbcc9e0d632fb372f0acad78a",
+              "F639f081f9bb000048b69672c",
+              "F0f59ee6139b901e0441de301",
+              "F20782388f0547d007502114a",
+              "F5236ab313e045cb206076ac1",
+              "Ff33fd67bcb898e27226e2852",
+              "F40d5def23ceed3183de5477c",
+              "Ff9e7440fd9a91ce26fa96509",
+              "Fda9e174496a2bba1e79d2e14",
+              "F4894e58c27df30edebfcaaeb",
+              "F30cb562b3cd39219f5a9e48c",
+              "F86c15933dac17845444d39c7",
+              "F0096daecb0d611c4947ca8f9",
+              "F79cce9d6f5a5f4eef106aaa8",
+              "Fcb62a8428691ee7610243445",
+              "F60fa2e3b5e590feedbb9d7e5",
+              "F92ad8be8c8b2677078f84b47",
+              "F41ccbab7d536277d678ba435",
+              "Fa00cb4182ec9746f6427ad55",
+              "F2099e53ff5d53e7fd2bf7136",
+              "F1ab67aead666b8f59d1581b2",
+              "F36df1b21b97b3939da4eb206",
+              "F48356faf46c805413373fab4",
+              "Fde442468daec5f7984ac5c7b",
+              "F65c1cf1c00abbce9407cea15"
+            ]
+          }
+        ]
+      },
+      "futurePromptOnly": {
+        "revision": "structured-facts-v1-eligible-refs",
+        "systemSha256": "29b7fa320328ebc592392b217a9e087776fa035ea9d37ab5c78fc90beb9b9a71",
+        "userSha256": "be58a4c5e5604f04ba35fc6c07e0b1638237b540d1a5af5086f91bb93c6afd91",
+        "promptSha256": "05ac98450a1ac64309e3aa65e5e8b155e641d599fc20f9c0d7d36dc0ceb38a95",
+        "outputSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d",
+        "wireSchemaSha256": "37546f59be0860d3baa8ab42048374c51087406c1ea31844d41936249fe1855d"
+      },
+      "developerFacingExplanation": "Verified facts\nflags.env hunk 1, lines 1-123 — ours: truncated (221 chars omitted), theirs: truncated (281 chars omitted) [E6]\nflags.env FLAG_1 — ours: \"on_1\", theirs: \"off_1\" [E6]\nflags.env FLAG_10 — ours: \"on_10\", theirs: \"off_10\" [E6]\nflags.env FLAG_11 — ours: \"on_11\", theirs: \"off_11\" [E6]\nflags.env FLAG_12 — ours: \"on_12\", theirs: \"off_12\" [E6]\nflags.env FLAG_13 — ours: \"on_13\", theirs: \"off_13\" [E6]\nflags.env FLAG_14 — ours: \"on_14\", theirs: \"off_14\" [E6]\nflags.env FLAG_15 — ours: \"on_15\", theirs: \"off_15\" [E6]\nflags.env FLAG_16 — ours: \"on_16\", theirs: \"off_16\" [E6]\nflags.env FLAG_17 — ours: \"on_17\", theirs: \"off_17\" [E6]\nflags.env FLAG_18 — ours: \"on_18\", theirs: \"off_18\" [E6]\nflags.env FLAG_19 — ours: \"on_19\", theirs: \"off_19\" [E6]\nflags.env FLAG_2 — ours: \"on_2\", theirs: \"off_2\" [E6]\nflags.env FLAG_20 — ours: \"on_20\", theirs: \"off_20\" [E6]\nflags.env FLAG_21 — ours: \"on_21\", theirs: \"off_21\" [E6]\nflags.env FLAG_22 — ours: \"on_22\", theirs: \"off_22\" [E6]\nflags.env FLAG_23 — ours: \"on_23\", theirs: \"off_23\" [E6]\nflags.env FLAG_24 — ours: \"on_24\", theirs: \"off_24\" [E6]\nflags.env FLAG_25 — ours: \"on_25\", theirs: \"off_25\" [E6]\nflags.env FLAG_26 — ours: \"on_26\", theirs: \"off_26\" [E6]\nflags.env FLAG_27 — ours: \"on_27\", theirs: \"off_27\" [E6]\nflags.env FLAG_28 — ours: \"on_28\", theirs: \"off_28\" [E6]\nflags.env FLAG_29 — ours: \"on_29\", theirs: \"off_29\" [E6]\nflags.env FLAG_3 — ours: \"on_3\", theirs: \"off_3\" [E6]\nflags.env FLAG_30 — ours: \"on_30\", theirs: \"off_30\" [E6]\nflags.env FLAG_31 — ours: \"on_31\", theirs: \"off_31\" [E6]\nflags.env FLAG_32 — ours: \"on_32\", theirs: \"off_32\" [E6]\nflags.env FLAG_33 — ours: \"on_33\", theirs: \"off_33\" [E6]\nflags.env FLAG_34 — ours: \"on_34\", theirs: \"off_34\" [E6]\nflags.env FLAG_35 — ours: \"on_35\", theirs: \"off_35\" [E6]\nflags.env FLAG_36 — ours: \"on_36\", theirs: \"off_36\" [E6]\nflags.env FLAG_37 — ours: \"on_37\", theirs: \"off_37\" [E6]\nflags.env FLAG_38 — ours: \"on_38\", theirs: \"off_38\" [E6]\nflags.env FLAG_39 — ours: \"on_39\", theirs: \"off_39\" [E6]\nflags.env FLAG_4 — ours: \"on_4\", theirs: \"off_4\" [E6]\nflags.env FLAG_40 — ours: \"on_40\", theirs: \"off_40\" [E6]\nflags.env FLAG_41 — ours: \"on_41\", theirs: \"off_41\" [E6]\nflags.env FLAG_42 — ours: \"on_42\", theirs: unknown [E6]\nflags.env FLAG_43 — ours: \"on_43\", theirs: unknown [E6]\nflags.env FLAG_44 — ours: \"on_44\", theirs: unknown [E6]\nflags.env FLAG_5 — ours: \"on_5\", theirs: \"off_5\" [E6]\nflags.env FLAG_6 — ours: \"on_6\", theirs: \"off_6\" [E6]\nflags.env FLAG_7 — ours: \"on_7\", theirs: \"off_7\" [E6]\nflags.env FLAG_8 — ours: \"on_8\", theirs: \"off_8\" [E6]\nflags.env FLAG_9 — ours: \"on_9\", theirs: \"off_9\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/feature-flags (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe omitted conflict content remains unknown.\n\nDeveloper decision\nCan you inspect the omitted hunk content before choosing the values to keep?"
+    }
+  ]
+}

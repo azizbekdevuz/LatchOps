@@ -1,0 +1,13 @@
+{
+  "runId": "c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48",
+  "source": "account-owner-confirmation",
+  "confirmedOn": "2026-12-07",
+  "campaignId": "premium-final-submission",
+  "frozenRunId": "2e11b4ae-183c-4166-a325-db8101c6cb43",
+  "maximumRequests": 6,
+  "externalCapsUsd": {
+    "anthropic": 2,
+    "openai": 3
+  },
+  "scope": "account owner reported provider-side cap verification"
+}

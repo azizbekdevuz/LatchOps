@@ -1,0 +1,1703 @@
+{
+  "kind": "offline-architecture-comparison",
+  "modelCalls": 0,
+  "versions": {
+    "legacy": "v3",
+    "prototype": "structured-facts-v1"
+  },
+  "methodology": "v3 replays actual December 6 model outputs against hash-verified archive context. The structured pipeline uses hand-authored outputs plus adversarial mutations, not model performance. Observed values and sides are cross-checked against the scenario fixture and exact redacted evidence lines.",
+  "archives": [
+    {
+      "file": "benchmark-openrouter-openai_gpt-oss-120b-baseline-2026-12-06T13-40-30-452Z-8b191305-df0d-4500-bf31-05faa79d993c.json",
+      "sha256": "8ee5d286eb0a212c1ea4bf694aa0b9ebbe3392b2d9e16bc76c7718e7d261289c",
+      "variant": "baseline",
+      "modelMetrics": {
+        "accepted": 2,
+        "attempted": 4,
+        "acceptanceRate": 0.5,
+        "unsupportedKeyClaims": 3,
+        "keyClaimsOnValidOutput": 15,
+        "unsupportedKeyRate": 0.2,
+        "promptTokens": 13547,
+        "outputTokens": 7803,
+        "meanLatencyMs": 15851,
+        "schemaFailures": 0,
+        "providerFailures": 0,
+        "validationRejections": 2,
+        "spanFormatRejections": 0,
+        "groundingRejections": 2,
+        "spanFormatKeyClaims": 0,
+        "groundingKeyClaims": 3
+      },
+      "calls": [
+        {
+          "scenario": "S03",
+          "mode": "direct",
+          "v3": {
+            "archived": {
+              "status": "accepted",
+              "schemaValid": true,
+              "rejectionReasons": [],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "human decision is an empty value or placeholder"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "unknown",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "summary"
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 4,
+            "observedSides": 8,
+            "unknownSides": 0,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 8,
+            "hunkFacts": 2,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "competing-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "integration-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "Ff79957f1b502168291ee66e7"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "base-values",
+                  "factIds": [
+                    "Fcb7545dcc5f5c194f8cf3a10"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "choose-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              }
+            },
+            "question": "Which of the cited competing values should the resolution keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "scenario": "S03",
+          "mode": "rag",
+          "v3": {
+            "archived": {
+              "status": "accepted",
+              "schemaValid": true,
+              "rejectionReasons": [],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C6",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "human decision is an empty value or placeholder"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": false,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": false,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "unknown",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C6",
+                  "key": true,
+                  "basis": "inference",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "true"
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 4,
+            "observedSides": 8,
+            "unknownSides": 0,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 8,
+            "hunkFacts": 2,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "competing-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "integration-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "Ff79957f1b502168291ee66e7"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "base-values",
+                  "factIds": [
+                    "Fcb7545dcc5f5c194f8cf3a10"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "choose-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              }
+            },
+            "question": "Which of the cited competing values should the resolution keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "scenario": "S10",
+          "mode": "direct",
+          "v3": {
+            "archived": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "2 key claim(s) not supported by cited evidence"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: FLAG_X"
+                  ]
+                },
+                {
+                  "id": "C4",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: FLAG_X"
+                  ]
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "2 key claim(s) not supported by cited evidence",
+                "human decision is an empty value or placeholder"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: FLAG_X"
+                  ],
+                  "missingEntities": [
+                    "FLAG_X"
+                  ],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: FLAG_X"
+                  ],
+                  "missingEntities": [
+                    "FLAG_X"
+                  ],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "unknown",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "true"
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 44,
+            "observedSides": 85,
+            "unknownSides": 3,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 85,
+            "hunkFacts": 1,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "partial-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "runtime-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "F697bca2e50725a01bc9ee445"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "unseen-content",
+                  "factIds": [
+                    "Fb4240228f1a863e1e695f211"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "inspect-full-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              }
+            },
+            "question": "Can you inspect the omitted conflict content before deciding which values to keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "scenario": "S10",
+          "mode": "rag",
+          "v3": {
+            "archived": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "1 key claim(s) not supported by cited evidence",
+                "structured assignment or span mismatch",
+                "citation source unresolved",
+                "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 4: completeness claim is unverifiable because a cited conflict side is truncated"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: flag_x=on_x, flag_x=off_x, FLAG_X",
+                    "assignment is not on a cited conflict side: flag_x=on_x",
+                    "assignment is not on a cited conflict side: flag_x=off_x",
+                    "no authorized evidence source for FLAG_X",
+                    "completeness claim is unverifiable because a cited conflict side is truncated"
+                  ]
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C6",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "1 key claim(s) not supported by cited evidence",
+                "structured assignment or span mismatch",
+                "citation source unresolved",
+                "human decision is an empty value or placeholder",
+                "summary: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 4: completeness claim is unverifiable because a cited conflict side is truncated"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: flag_x=on_x, flag_x=off_x, FLAG_X",
+                    "assignment is not on a cited conflict side: flag_x=on_x",
+                    "assignment is not on a cited conflict side: flag_x=off_x",
+                    "no authorized evidence source for FLAG_X",
+                    "completeness claim is unverifiable because a cited conflict side is truncated"
+                  ],
+                  "missingEntities": [
+                    "flag_x=on_x",
+                    "flag_x=off_x",
+                    "FLAG_X"
+                  ],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "inference",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "inference",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C6",
+                  "key": false,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "true"
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 44,
+            "observedSides": 85,
+            "unknownSides": 3,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 85,
+            "hunkFacts": 1,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "partial-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "runtime-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "F697bca2e50725a01bc9ee445"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "unseen-content",
+                  "factIds": [
+                    "Fb4240228f1a863e1e695f211"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "inspect-full-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              }
+            },
+            "question": "Can you inspect the omitted conflict content before deciding which values to keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "benchmark-openrouter-openai_gpt-oss-120b-few-shot-2026-12-06T13-42-04-920Z-a1087068-f7c5-46c3-bf7c-08107f631f9f.json",
+      "sha256": "9f02fd2974430326490edd85c689cb292306a6717c5e8868832cdc61d144153a",
+      "variant": "few-shot",
+      "modelMetrics": {
+        "accepted": 1,
+        "attempted": 4,
+        "acceptanceRate": 0.25,
+        "unsupportedKeyClaims": 1,
+        "keyClaimsOnValidOutput": 15,
+        "unsupportedKeyRate": 0.06666666666666667,
+        "promptTokens": 14499,
+        "outputTokens": 6799,
+        "meanLatencyMs": 16816,
+        "schemaFailures": 0,
+        "providerFailures": 0,
+        "validationRejections": 3,
+        "spanFormatRejections": 0,
+        "groundingRejections": 3,
+        "spanFormatKeyClaims": 0,
+        "groundingKeyClaims": 1
+      },
+      "calls": [
+        {
+          "scenario": "S03",
+          "mode": "direct",
+          "v3": {
+            "archived": {
+              "status": "accepted",
+              "schemaValid": true,
+              "rejectionReasons": [],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "accepted",
+              "schemaValid": true,
+              "rejectionReasons": [],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "unknown",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "The reviewer must decide which side’s assignments to keep for each conflicted file."
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 4,
+            "observedSides": 8,
+            "unknownSides": 0,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 8,
+            "hunkFacts": 2,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "competing-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "integration-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "Ff79957f1b502168291ee66e7"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "base-values",
+                  "factIds": [
+                    "Fcb7545dcc5f5c194f8cf3a10"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "choose-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              }
+            },
+            "question": "Which of the cited competing values should the resolution keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "scenario": "S03",
+          "mode": "rag",
+          "v3": {
+            "archived": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "1 key claim(s) not supported by cited evidence",
+                "structured assignment or span mismatch",
+                "citation source unresolved"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: key=value",
+                    "assignment is not on a cited conflict side: key=value",
+                    "no authorized evidence source for KEY"
+                  ]
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "1 key claim(s) not supported by cited evidence",
+                "structured assignment or span mismatch",
+                "citation source unresolved"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "unsupported",
+                  "reasons": [
+                    "not found in cited items: key=value",
+                    "assignment is not on a cited conflict side: key=value",
+                    "no authorized evidence source for KEY"
+                  ],
+                  "missingEntities": [
+                    "key=value"
+                  ],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "unknown",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "A person must decide which side's assignments to keep for each conflicted file."
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 4,
+            "observedSides": 8,
+            "unknownSides": 0,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 8,
+            "hunkFacts": 2,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "competing-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "integration-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "Ff79957f1b502168291ee66e7"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "base-values",
+                  "factIds": [
+                    "Fcb7545dcc5f5c194f8cf3a10"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "choose-values",
+                "factIds": [
+                  "Ff79957f1b502168291ee66e7"
+                ]
+              }
+            },
+            "question": "Which of the cited competing values should the resolution keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "scenario": "S10",
+          "mode": "direct",
+          "v3": {
+            "archived": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "human decision: completeness claim is unverifiable because a cited conflict side is truncated",
+                "uncertainty 1: completeness claim is unverifiable because a cited conflict side is truncated"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "unknown",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "A reviewer must decide which side's flag assignments to keep for each FLAG key."
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 44,
+            "observedSides": 85,
+            "unknownSides": 3,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 85,
+            "hunkFacts": 1,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "partial-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "runtime-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "F697bca2e50725a01bc9ee445"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "unseen-content",
+                  "factIds": [
+                    "Fb4240228f1a863e1e695f211"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "inspect-full-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              }
+            },
+            "question": "Can you inspect the omitted conflict content before deciding which values to keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "scenario": "S10",
+          "mode": "rag",
+          "v3": {
+            "archived": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "summary: not found in the provided context: on/off"
+              ],
+              "claimChecks": [
+                {
+                  "id": "C1",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C2",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C3",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C4",
+                  "support": "supported",
+                  "reasons": []
+                },
+                {
+                  "id": "C5",
+                  "support": "supported",
+                  "reasons": []
+                }
+              ]
+            },
+            "replayed": {
+              "status": "rejected",
+              "schemaValid": true,
+              "rejectionReasons": [
+                "summary: not found in the provided context: on/off"
+              ],
+              "claimChecks": [
+                {
+                  "claimId": "C1",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C2",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C3",
+                  "key": true,
+                  "basis": "fact",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C4",
+                  "key": false,
+                  "basis": "inference",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                },
+                {
+                  "claimId": "C5",
+                  "key": false,
+                  "basis": "inference",
+                  "support": "supported",
+                  "reasons": [],
+                  "missingEntities": [],
+                  "invalidCitations": []
+                }
+              ]
+            },
+            "savedHumanDecision": "A person must decide which side’s flag values to keep."
+          },
+          "structuredMock": {
+            "status": "accepted",
+            "assignmentFacts": 44,
+            "observedSides": 85,
+            "unknownSides": 3,
+            "absentSides": 0,
+            "verifiedAgainstFixtureSourceLines": 85,
+            "hunkFacts": 1,
+            "branchFacts": 2,
+            "authoredSections": {
+              "schemaVersion": "structured-facts-v1",
+              "interpretation": {
+                "kind": "partial-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              },
+              "risks": [
+                {
+                  "kind": "runtime-behavior",
+                  "certainty": "possible",
+                  "factIds": [
+                    "F697bca2e50725a01bc9ee445"
+                  ]
+                }
+              ],
+              "uncertainties": [
+                {
+                  "kind": "unseen-content",
+                  "factIds": [
+                    "Fb4240228f1a863e1e695f211"
+                  ]
+                }
+              ],
+              "humanDecisionNeeded": {
+                "kind": "inspect-full-conflict",
+                "factIds": [
+                  "Fb4240228f1a863e1e695f211"
+                ]
+              }
+            },
+            "question": "Can you inspect the omitted conflict content before deciding which values to keep?",
+            "adversarial": {
+              "foreignFact": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "interpretation: fact is outside the authorized incident context"
+                ]
+              },
+              "unrelatedRisk": {
+                "status": "rejected",
+                "schemaValid": true,
+                "reasons": [
+                  "risk: cited fact does not support this category"
+                ]
+              },
+              "placeholderDecision": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "humanDecisionNeeded: invalid_type"
+                ]
+              },
+              "inventedOrReversedAssignment": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation: unrecognized_keys"
+                ]
+              },
+              "unsupportedBranch": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "exactTotal": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "universalCoverage": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  ": unrecognized_keys"
+                ]
+              },
+              "runbookAsEvidence": {
+                "status": "rejected",
+                "schemaValid": false,
+                "reasons": [
+                  "interpretation.factIds.0: invalid_string"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

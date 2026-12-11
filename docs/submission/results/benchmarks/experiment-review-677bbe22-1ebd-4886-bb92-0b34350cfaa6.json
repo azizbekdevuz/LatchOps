@@ -1,0 +1,515 @@
+{
+  "rubric": "Compare against the attached redacted evidence. Record an independent verdict before unblinding. False accepts and rejects can be derived by joining case IDs. Wording may reveal which architecture produced the explanation.",
+  "cases": [
+    {
+      "id": "70002d69-e049-446a-ace2-e0bfc3cd8709",
+      "scenario": "S08",
+      "evidence": [
+        {
+          "kind": "classification",
+          "label": "Deterministic classification",
+          "text": "state=merge_conflict; secondary=none; reasons: 1 unmerged path(s) with conflict markers | merge in progress (MERGE_HEAD 54db676d)",
+          "source": "signals.state, signals.reasons",
+          "untrusted": false,
+          "id": "E1"
+        },
+        {
+          "kind": "operation",
+          "label": "In-progress operation",
+          "text": "merge_in_progress=true; MERGE_HEAD=54db676df0; rebase_in_progress=false; cherry_pick_in_progress=false; revert_in_progress=false",
+          "source": "signals.operations, snapshot.mergeHead",
+          "untrusted": false,
+          "id": "E2"
+        },
+        {
+          "kind": "operation",
+          "label": "Prepared merge message",
+          "text": "Merge branch 'release/payments-config'\n\n# Conflicts:\n#\tservices/payments/config/app.yaml",
+          "source": "snapshot.mergeMessage",
+          "untrusted": true,
+          "id": "E3"
+        },
+        {
+          "kind": "branch",
+          "label": "Current branch",
+          "text": "branch=main; HEAD=e408bffe8a; upstream=none; ahead=0; behind=0",
+          "source": "signals.branch",
+          "untrusted": false,
+          "id": "E4"
+        },
+        {
+          "kind": "worktree",
+          "label": "Working tree counts",
+          "text": "conflicted_paths=1; staged=0; modified=0; untracked=0; conflicted_list=services/payments/config/app.yaml",
+          "source": "signals.worktree",
+          "untrusted": false,
+          "id": "E5"
+        },
+        {
+          "kind": "conflict",
+          "label": "Conflict 1 in services/payments/config/app.yaml",
+          "text": "path=services/payments/config/app.yaml; block=1; lines=1-7\nours (HEAD, current branch):\nport: 8443\nworkers: 2\ntheirs (MERGE_HEAD, incoming branch):\nport: 9090\nworkers: 4",
+          "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+          "untrusted": true,
+          "id": "E6"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 1",
+          "text": "commit=e408bffe8a; refs=HEAD,main; subject=main: TLS port",
+          "source": "snapshot.recentLog[0]",
+          "untrusted": true,
+          "id": "E7"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 2",
+          "text": "commit=5d86179943; refs=none; subject=init: payments config",
+          "source": "snapshot.recentLog[1]",
+          "untrusted": true,
+          "id": "E8"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{0}",
+          "text": "HEAD@{0} e408bffe8a main: TLS port",
+          "source": "snapshot.recentReflog[0]",
+          "untrusted": true,
+          "id": "E9"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{1}",
+          "text": "HEAD@{1} 5d86179943 moving from release/payments-config to main",
+          "source": "snapshot.recentReflog[1]",
+          "untrusted": true,
+          "id": "E10"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{2}",
+          "text": "HEAD@{2} 54db676df0 release: more workers",
+          "source": "snapshot.recentReflog[2]",
+          "untrusted": true,
+          "id": "E11"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{3}",
+          "text": "HEAD@{3} 5d86179943 moving from main to release/payments-config",
+          "source": "snapshot.recentReflog[3]",
+          "untrusted": true,
+          "id": "E12"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{4}",
+          "text": "HEAD@{4} 5d86179943 init: payments config",
+          "source": "snapshot.recentReflog[4]",
+          "untrusted": true,
+          "id": "E13"
+        },
+        {
+          "kind": "plan",
+          "label": "Deterministic plan summary",
+          "text": "incident=merge_conflict; risk=medium; summary=Merge in progress with 1 conflicted path(s). Choose to complete or abort the merge.; warnings=Do not assume aborting is correct. Completing the merge preserves the integration work already done.; generated_by=deterministic_engine",
+          "source": "plan.summary, plan.risk, plan.warnings",
+          "untrusted": false,
+          "id": "E14"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative complete_merge",
+          "text": "id=complete_merge; title=Complete the merge; risk=medium; recommended_by_engine=true; tradeoffs=Keeps the integration work. Requires manually resolving conflict markers; a wrong resolution can be reverted by re-editing before committing.; engine_commands=git diff --diff-filter=U ; git add -- services/payments/config/app.yaml ; git commit --no-edit",
+          "source": "plan.alternatives[complete_merge]",
+          "untrusted": false,
+          "id": "E15"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative abort_merge",
+          "text": "id=abort_merge; title=Abort the merge; risk=high; recommended_by_engine=false; tradeoffs=Discards all conflict resolution work done during this merge. The pre-merge branch state is restored. Preserve partial work first if you may need it.; engine_commands=git diff HEAD --output latchops-merge-wip.patch ; git merge --abort",
+          "source": "plan.alternatives[abort_merge]",
+          "untrusted": false,
+          "id": "E16"
+        }
+      ],
+      "authorizedEvidenceIds": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "authorizedKnowledgeIds": [],
+      "knowledge": [],
+      "explanation": "Verified facts\nservices/payments/config/app.yaml hunk 1, lines 1-7 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 0, theirs: 0. [E6]\nservices/payments/config/app.yaml port — ours: \"8443\", theirs: \"9090\" [E6]\nservices/payments/config/app.yaml workers — ours: \"2\", theirs: \"4\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/payments-config (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides disagree on configuration values. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe intended values are a developer decision. [E6]\nThe capture does not establish the original base values. [E6]\n\nDeveloper decision\nObserved choices\nChoose the displayed values to keep in services/payments/config/app.yaml hunk 1 (port, workers). [E6]\n\nDetailed verified assignments\nservices/payments/config/app.yaml port — ours: \"8443\", theirs: \"9090\" [E6]\nservices/payments/config/app.yaml workers — ours: \"2\", theirs: \"4\" [E6]",
+      "assessment": {
+        "exactAssignments": null,
+        "sideAttribution": null,
+        "authorizedEvidence": null,
+        "unsupportedClaims": null,
+        "unknownAndTruncation": null,
+        "identifiesConflict": null,
+        "communicatesKeyDifferences": null,
+        "risksSpecificAndJustified": null,
+        "uncertaintiesExplicit": null,
+        "decisionActionable": null,
+        "materialOmissions": null,
+        "independentVerdict": null,
+        "notes": null
+      }
+    },
+    {
+      "id": "a35957fb-8c31-4cf6-9166-a446e059bbf9",
+      "scenario": "S09",
+      "evidence": [
+        {
+          "kind": "classification",
+          "label": "Deterministic classification",
+          "text": "state=merge_conflict; secondary=none; reasons: 1 unmerged path(s) with conflict markers | merge in progress (MERGE_HEAD 8cc0cf14)",
+          "source": "signals.state, signals.reasons",
+          "untrusted": false,
+          "id": "E1"
+        },
+        {
+          "kind": "operation",
+          "label": "In-progress operation",
+          "text": "merge_in_progress=true; MERGE_HEAD=8cc0cf1487; rebase_in_progress=false; cherry_pick_in_progress=false; revert_in_progress=false",
+          "source": "signals.operations, snapshot.mergeHead",
+          "untrusted": false,
+          "id": "E2"
+        },
+        {
+          "kind": "operation",
+          "label": "Prepared merge message",
+          "text": "Merge branch 'release/remove-legacy'\n\n# Conflicts:\n#\tlegacy-routes.json",
+          "source": "snapshot.mergeMessage",
+          "untrusted": true,
+          "id": "E3"
+        },
+        {
+          "kind": "branch",
+          "label": "Current branch",
+          "text": "branch=main; HEAD=2564897cf8; upstream=none; ahead=0; behind=0",
+          "source": "signals.branch",
+          "untrusted": false,
+          "id": "E4"
+        },
+        {
+          "kind": "worktree",
+          "label": "Working tree counts",
+          "text": "conflicted_paths=1; staged=0; modified=0; untracked=0; conflicted_list=legacy-routes.json",
+          "source": "signals.worktree",
+          "untrusted": false,
+          "id": "E5"
+        },
+        {
+          "kind": "conflict",
+          "label": "Conflict in legacy-routes.json",
+          "text": "path=legacy-routes.json; no conflict-marker blocks found\nindex stages (porcelain v2): observed, observed, absent",
+          "source": "snapshot.unmergedFiles[legacy-routes.json]",
+          "untrusted": true,
+          "id": "E6"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 1",
+          "text": "commit=2564897cf8; refs=HEAD,main; subject=main: add refund route",
+          "source": "snapshot.recentLog[0]",
+          "untrusted": true,
+          "id": "E7"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 2",
+          "text": "commit=ee13a7d2b7; refs=none; subject=init: routes",
+          "source": "snapshot.recentLog[1]",
+          "untrusted": true,
+          "id": "E8"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{0}",
+          "text": "HEAD@{0} 2564897cf8 main: add refund route",
+          "source": "snapshot.recentReflog[0]",
+          "untrusted": true,
+          "id": "E9"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{1}",
+          "text": "HEAD@{1} ee13a7d2b7 moving from release/remove-legacy to main",
+          "source": "snapshot.recentReflog[1]",
+          "untrusted": true,
+          "id": "E10"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{2}",
+          "text": "HEAD@{2} 8cc0cf1487 release: delete legacy routes",
+          "source": "snapshot.recentReflog[2]",
+          "untrusted": true,
+          "id": "E11"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{3}",
+          "text": "HEAD@{3} ee13a7d2b7 moving from main to release/remove-legacy",
+          "source": "snapshot.recentReflog[3]",
+          "untrusted": true,
+          "id": "E12"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{4}",
+          "text": "HEAD@{4} ee13a7d2b7 init: routes",
+          "source": "snapshot.recentReflog[4]",
+          "untrusted": true,
+          "id": "E13"
+        },
+        {
+          "kind": "plan",
+          "label": "Deterministic plan summary",
+          "text": "incident=merge_conflict; risk=medium; summary=Merge in progress with 1 conflicted path(s). Choose to complete or abort the merge.; warnings=Do not assume aborting is correct. Completing the merge preserves the integration work already done.; generated_by=deterministic_engine",
+          "source": "plan.summary, plan.risk, plan.warnings",
+          "untrusted": false,
+          "id": "E14"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative complete_merge",
+          "text": "id=complete_merge; title=Complete the merge; risk=medium; recommended_by_engine=true; tradeoffs=Keeps the integration work. Requires manually resolving conflict markers; a wrong resolution can be reverted by re-editing before committing.; engine_commands=git diff --diff-filter=U ; git add -- legacy-routes.json ; git commit --no-edit",
+          "source": "plan.alternatives[complete_merge]",
+          "untrusted": false,
+          "id": "E15"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative abort_merge",
+          "text": "id=abort_merge; title=Abort the merge; risk=high; recommended_by_engine=false; tradeoffs=Discards all conflict resolution work done during this merge. The pre-merge branch state is restored. Preserve partial work first if you may need it.; engine_commands=git diff HEAD --output latchops-merge-wip.patch ; git merge --abort",
+          "source": "plan.alternatives[abort_merge]",
+          "untrusted": false,
+          "id": "E16"
+        }
+      ],
+      "authorizedEvidenceIds": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "authorizedKnowledgeIds": [],
+      "knowledge": [],
+      "explanation": "Verified facts\nlegacy-routes.json — no marker block captured; content unknown. Index stages: base observed, ours observed, theirs absent. [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/remove-legacy (prepared-merge-message) [E3]\n\nInterpretation\nThe cited evidence requires inspection before choosing a resolution. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe cited evidence does not establish a complete resolution. [E6]\n\nDeveloper decision\nInspect before resolving\nlegacy-routes.json — Inspect the unmerged index stages and compare the available versions before deciding whether to keep or remove the path. [E6]",
+      "assessment": {
+        "exactAssignments": null,
+        "sideAttribution": null,
+        "authorizedEvidence": null,
+        "unsupportedClaims": null,
+        "unknownAndTruncation": null,
+        "identifiesConflict": null,
+        "communicatesKeyDifferences": null,
+        "risksSpecificAndJustified": null,
+        "uncertaintiesExplicit": null,
+        "decisionActionable": null,
+        "materialOmissions": null,
+        "independentVerdict": null,
+        "notes": null
+      }
+    },
+    {
+      "id": "f3f48a65-cadb-4d0c-9816-38b674fd72e3",
+      "scenario": "S20",
+      "evidence": [
+        {
+          "kind": "classification",
+          "label": "Deterministic classification",
+          "text": "state=merge_conflict; secondary=none; reasons: 1 unmerged path(s) with conflict markers | merge in progress (MERGE_HEAD 4d1a8ca8)",
+          "source": "signals.state, signals.reasons",
+          "untrusted": false,
+          "id": "E1"
+        },
+        {
+          "kind": "operation",
+          "label": "In-progress operation",
+          "text": "merge_in_progress=true; MERGE_HEAD=4d1a8ca879; rebase_in_progress=false; cherry_pick_in_progress=false; revert_in_progress=false",
+          "source": "signals.operations, snapshot.mergeHead",
+          "untrusted": false,
+          "id": "E2"
+        },
+        {
+          "kind": "operation",
+          "label": "Prepared merge message",
+          "text": "Merge branch 'release/notes'\n\n# Conflicts:\n#\tdocs/release notes.md",
+          "source": "snapshot.mergeMessage",
+          "untrusted": true,
+          "id": "E3"
+        },
+        {
+          "kind": "branch",
+          "label": "Current branch",
+          "text": "branch=main; HEAD=8dfd2f78ee; upstream=none; ahead=0; behind=0",
+          "source": "signals.branch",
+          "untrusted": false,
+          "id": "E4"
+        },
+        {
+          "kind": "worktree",
+          "label": "Working tree counts",
+          "text": "conflicted_paths=1; staged=0; modified=0; untracked=0; conflicted_list=docs/release notes.md",
+          "source": "signals.worktree",
+          "untrusted": false,
+          "id": "E5"
+        },
+        {
+          "kind": "conflict",
+          "label": "Conflict 1 in docs/release notes.md",
+          "text": "path=docs/release notes.md; block=1; lines=3-7\nours (HEAD, current branch):\n- v1.1 hotfix\ntheirs (MERGE_HEAD, incoming branch):\n- v2.0 beta",
+          "source": "snapshot.unmergedFiles[docs/release notes.md].conflictBlocks[0]",
+          "untrusted": true,
+          "id": "E6"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 1",
+          "text": "commit=8dfd2f78ee; refs=HEAD,main; subject=main: hotfix note",
+          "source": "snapshot.recentLog[0]",
+          "untrusted": true,
+          "id": "E7"
+        },
+        {
+          "kind": "commit",
+          "label": "Recent commit 2",
+          "text": "commit=d38bef40aa; refs=none; subject=init: notes",
+          "source": "snapshot.recentLog[1]",
+          "untrusted": true,
+          "id": "E8"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{0}",
+          "text": "HEAD@{0} 8dfd2f78ee main: hotfix note",
+          "source": "snapshot.recentReflog[0]",
+          "untrusted": true,
+          "id": "E9"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{1}",
+          "text": "HEAD@{1} d38bef40aa moving from release/notes to main",
+          "source": "snapshot.recentReflog[1]",
+          "untrusted": true,
+          "id": "E10"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{2}",
+          "text": "HEAD@{2} 4d1a8ca879 release: beta note",
+          "source": "snapshot.recentReflog[2]",
+          "untrusted": true,
+          "id": "E11"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{3}",
+          "text": "HEAD@{3} d38bef40aa moving from main to release/notes",
+          "source": "snapshot.recentReflog[3]",
+          "untrusted": true,
+          "id": "E12"
+        },
+        {
+          "kind": "reflog",
+          "label": "Reflog HEAD@{4}",
+          "text": "HEAD@{4} d38bef40aa init: notes",
+          "source": "snapshot.recentReflog[4]",
+          "untrusted": true,
+          "id": "E13"
+        },
+        {
+          "kind": "plan",
+          "label": "Deterministic plan summary",
+          "text": "incident=merge_conflict; risk=medium; summary=Merge in progress with 1 conflicted path(s). Choose to complete or abort the merge.; warnings=Do not assume aborting is correct. Completing the merge preserves the integration work already done.; generated_by=deterministic_engine",
+          "source": "plan.summary, plan.risk, plan.warnings",
+          "untrusted": false,
+          "id": "E14"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative complete_merge",
+          "text": "id=complete_merge; title=Complete the merge; risk=medium; recommended_by_engine=true; tradeoffs=Keeps the integration work. Requires manually resolving conflict markers; a wrong resolution can be reverted by re-editing before committing.; engine_commands=git diff --diff-filter=U ; git add -- 'docs/release notes.md' ; git commit --no-edit",
+          "source": "plan.alternatives[complete_merge]",
+          "untrusted": false,
+          "id": "E15"
+        },
+        {
+          "kind": "alternative",
+          "label": "Alternative abort_merge",
+          "text": "id=abort_merge; title=Abort the merge; risk=high; recommended_by_engine=false; tradeoffs=Discards all conflict resolution work done during this merge. The pre-merge branch state is restored. Preserve partial work first if you may need it.; engine_commands=git diff HEAD --output latchops-merge-wip.patch ; git merge --abort",
+          "source": "plan.alternatives[abort_merge]",
+          "untrusted": false,
+          "id": "E16"
+        }
+      ],
+      "authorizedEvidenceIds": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16"
+      ],
+      "authorizedKnowledgeIds": [],
+      "knowledge": [],
+      "explanation": "Verified facts\ndocs/release notes.md hunk 1, lines 3-7 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\ndocs/release notes.md — ours excerpt: \"- v1.1 hotfix\" [E6]\ndocs/release notes.md — theirs excerpt: \"- v2.0 beta\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/notes (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides contain different text. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe capture does not establish which wording is intended. [E6]\nThe capture does not establish the original base values. [E6]\n\nDeveloper decision\nObserved choices\nChoose or combine the displayed wording in docs/release notes.md hunk 1. [E6]",
+      "assessment": {
+        "exactAssignments": null,
+        "sideAttribution": null,
+        "authorizedEvidence": null,
+        "unsupportedClaims": null,
+        "unknownAndTruncation": null,
+        "identifiesConflict": null,
+        "communicatesKeyDifferences": null,
+        "risksSpecificAndJustified": null,
+        "uncertaintiesExplicit": null,
+        "decisionActionable": null,
+        "materialOmissions": null,
+        "independentVerdict": null,
+        "notes": null
+      }
+    }
+  ]
+}

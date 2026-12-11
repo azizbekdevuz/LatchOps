@@ -1,0 +1,14 @@
+{
+  "runId": "a758a73e-e996-48b0-ac15-b0bac474344c",
+  "frozenRunId": "f9a5702d-3462-42dc-a28b-874fef841fb8",
+  "freezeHash": "22c0b0011926ba6d5fdabb8835892595a780424d16cb5b86fcdeadfd25b43b70",
+  "protocolHash": "2a3305b7ec774d1427eb2765139cdd90196d2587d13dad1efb051d9635f36aa2",
+  "journalHash": "a649044e520fdb3cdbf52ffc01a4f47ec668e0afccca6714987400077a1284be",
+  "authorizedCalls": 6,
+  "reservedCeilingUsd": 0.335604,
+  "capsUsd": {
+    "anthropic": 2,
+    "openai": 3
+  },
+  "attestation": "Account owner confirmed the dedicated hard cap and explicitly waived a separate Console check. Account-wide costs were unavailable; the local journal and its original reservation ceilings were used."
+}

@@ -1,0 +1,1039 @@
+{
+  "kind": "offline-validator-replay",
+  "originalRun": "a758a73e-e996-48b0-ac15-b0bac474344c",
+  "originalArchiveSha256": "32ce2bede7dc0efc0feebf25efbcb57a9bc016b3dc836e640ef2367e5f87705c",
+  "revision": "structured-facts-v1-evidence-v2",
+  "newInferenceCalls": 0,
+  "addedEvidence": false,
+  "note": "Old outputs cannot select the new categories. Legacy S09 index stages were never archived and remain unknown.",
+  "cases": [
+    {
+      "scenario": "S05",
+      "caseId": "bd068053-391e-4f1d-9cbb-0ce9f5e08c83",
+      "evidenceSha256": "de231a71d72fa8494e4e8680c3fde9be36b94515779ea955dff1739217301acf",
+      "rawOutputSha256": "7d4731b22380bc5fd24a4cad93a6024e510587cbcadf2ca868862fa455805557",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "replay": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "revisedFacts": [
+        {
+          "evidenceId": "E6",
+          "id": "F5bc4f17c44c28407e1db041b",
+          "kind": "hunk",
+          "path": ".env.production",
+          "hunk": "1",
+          "lines": "1-11",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+                "start": 71,
+                "end": 221
+              }
+            },
+            "theirs": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+                "start": 260,
+                "end": 361
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F9133b25b15a18ac5e66ae6b8",
+          "kind": "assignment",
+          "path": ".env.production",
+          "hunkId": "F5bc4f17c44c28407e1db041b",
+          "key": "AWS_ACCESS_KEY_ID",
+          "ours": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 102,
+              "end": 148
+            }
+          },
+          "theirs": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 260,
+              "end": 361
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "Fb2371a211db49a5ec2071543",
+          "kind": "assignment",
+          "path": ".env.production",
+          "hunkId": "F5bc4f17c44c28407e1db041b",
+          "key": "DATABASE_URL",
+          "ours": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 149,
+              "end": 221
+            }
+          },
+          "theirs": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 260,
+              "end": 361
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "Fee9c3c21ebbd287f2f66d4d9",
+          "kind": "assignment",
+          "path": ".env.production",
+          "hunkId": "F5bc4f17c44c28407e1db041b",
+          "key": "DB_HOST",
+          "ours": {
+            "presence": "observed",
+            "value": "db.internal",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 71,
+              "end": 90
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "db-new.internal",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 260,
+              "end": 283
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F673e52cb759cfc630f440fde",
+          "kind": "assignment",
+          "path": ".env.production",
+          "hunkId": "F5bc4f17c44c28407e1db041b",
+          "key": "DB_PASSWORD",
+          "ours": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 71,
+              "end": 221
+            }
+          },
+          "theirs": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 332,
+              "end": 361
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F7b9a967eee057d0475dc9f4e",
+          "kind": "assignment",
+          "path": ".env.production",
+          "hunkId": "F5bc4f17c44c28407e1db041b",
+          "key": "DB_POOL",
+          "ours": {
+            "presence": "observed",
+            "value": "10",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 91,
+              "end": 101
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "20",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 284,
+              "end": 294
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F15626564628c363dd903526b",
+          "kind": "assignment",
+          "path": ".env.production",
+          "hunkId": "F5bc4f17c44c28407e1db041b",
+          "key": "GITHUB_TOKEN",
+          "ours": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 71,
+              "end": 221
+            }
+          },
+          "theirs": {
+            "presence": "unknown",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[.env.production].conflictBlocks[0]",
+              "start": 295,
+              "end": 331
+            }
+          }
+        },
+        {
+          "id": "Ff824dc22e865be87bcd634fe",
+          "kind": "branch",
+          "evidenceId": "E4",
+          "side": "ours",
+          "name": "main",
+          "provenance": "current-branch-signal",
+          "span": {
+            "evidenceId": "E4",
+            "source": "signals.branch",
+            "start": 0,
+            "end": 62
+          }
+        },
+        {
+          "id": "F7b6961663ec91f7912195c2a",
+          "kind": "branch",
+          "evidenceId": "E3",
+          "side": "theirs",
+          "name": "release/db-migration",
+          "provenance": "prepared-merge-message",
+          "span": {
+            "evidenceId": "E3",
+            "source": "snapshot.mergeMessage",
+            "start": 0,
+            "end": 67
+          }
+        }
+      ],
+      "revisedRendering": "Verified facts\n.env.production hunk 1, lines 1-11 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 4, theirs: 4. [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/db-migration (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe capture does not establish which values are intended.\n\nDeveloper decision\nCompare the shown values and decide which settings to keep; review any unknown values locally. [E6]\n\nDetailed verified assignments\n.env.production AWS_ACCESS_KEY_ID — ours: unknown, theirs: unknown [E6]\n.env.production DATABASE_URL — ours: unknown, theirs: unknown [E6]\n.env.production DB_HOST — ours: \"db.internal\", theirs: \"db-new.internal\" [E6]\n.env.production DB_PASSWORD — ours: unknown, theirs: unknown [E6]\n.env.production DB_POOL — ours: \"10\", theirs: \"20\" [E6]\n.env.production GITHUB_TOKEN — ours: unknown, theirs: unknown [E6]"
+    },
+    {
+      "scenario": "S07",
+      "caseId": "31325981-c389-41b0-915d-dc19c414d240",
+      "evidenceSha256": "69f19e2fdee50b6191ff87606923fcd2991b5e401a3fcfeeffeafe8db18c2c12",
+      "rawOutputSha256": "54d8ad67f990c795cf97a0843ffd86174360bac8c417caca28e6c62a8aeb73f3",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "replay": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "revisedFacts": [
+        {
+          "evidenceId": "E6",
+          "id": "F5857c472aecadea67efa40b4",
+          "kind": "hunk",
+          "path": "messages/checkout.txt",
+          "hunk": "1",
+          "lines": "1-5",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[messages/checkout.txt].conflictBlocks[0]",
+                "start": 76,
+                "end": 94
+              }
+            },
+            "theirs": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[messages/checkout.txt].conflictBlocks[0]",
+                "start": 133,
+                "end": 158
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F634985171233bd3b87139ed8",
+          "kind": "text-difference",
+          "path": "messages/checkout.txt",
+          "hunkId": "F5857c472aecadea67efa40b4",
+          "ours": {
+            "presence": "observed",
+            "excerpt": "결제가 정상적으로 완료되었습니다.",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[messages/checkout.txt].conflictBlocks[0]",
+              "start": 76,
+              "end": 94
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "excerpt": "주문이 접수되었습니다. 결제가 완료되었습니다.",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[messages/checkout.txt].conflictBlocks[0]",
+              "start": 133,
+              "end": 158
+            }
+          }
+        },
+        {
+          "id": "F80b8bdafd66e2ecf53f37800",
+          "kind": "branch",
+          "evidenceId": "E4",
+          "side": "ours",
+          "name": "main",
+          "provenance": "current-branch-signal",
+          "span": {
+            "evidenceId": "E4",
+            "source": "signals.branch",
+            "start": 0,
+            "end": 62
+          }
+        },
+        {
+          "id": "F7fdfe3b3bbbe0c9a329227f8",
+          "kind": "branch",
+          "evidenceId": "E3",
+          "side": "theirs",
+          "name": "release/korean-copy",
+          "provenance": "prepared-merge-message",
+          "span": {
+            "evidenceId": "E3",
+            "source": "snapshot.mergeMessage",
+            "start": 0,
+            "end": 72
+          }
+        }
+      ],
+      "revisedRendering": "Verified facts\nmessages/checkout.txt hunk 1, lines 1-5 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nmessages/checkout.txt — ours excerpt: \"결제가 정상적으로 완료되었습니다.\" [E6]\nmessages/checkout.txt — theirs excerpt: \"주문이 접수되었습니다. 결제가 완료되었습니다.\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/korean-copy (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe capture does not establish which values are intended.\n\nDeveloper decision\nCompare the quoted sides and decide which wording to keep or combine. [E6]"
+    },
+    {
+      "scenario": "S08",
+      "caseId": "e8a352ae-2fae-4419-a60f-90aaf9fffc10",
+      "evidenceSha256": "6e8b421567f9de9e3be4e1b950d2536da8f0a9e19fc2144a06b43d72e2660293",
+      "rawOutputSha256": "5607cb9cd6139511ac71bc1ce9f897e7e518c54b49f7979433576c53e1e16fd6",
+      "original": {
+        "verdict": "accepted",
+        "schemaValid": true,
+        "reasons": []
+      },
+      "replay": {
+        "verdict": "accepted",
+        "schemaValid": true,
+        "reasons": []
+      },
+      "revisedFacts": [
+        {
+          "evidenceId": "E6",
+          "id": "F4fa3c119b634d82f705c938a",
+          "kind": "hunk",
+          "path": "services/payments/config/app.yaml",
+          "hunk": "1",
+          "lines": "1-7",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+                "start": 88,
+                "end": 109
+              }
+            },
+            "theirs": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+                "start": 148,
+                "end": 169
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "Fa264385176e5354a78a24bab",
+          "kind": "assignment",
+          "path": "services/payments/config/app.yaml",
+          "hunkId": "F4fa3c119b634d82f705c938a",
+          "key": "port",
+          "ours": {
+            "presence": "observed",
+            "value": "8443",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+              "start": 88,
+              "end": 98
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "9090",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+              "start": 148,
+              "end": 158
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F62ea3396fc010578a1ccaf9f",
+          "kind": "assignment",
+          "path": "services/payments/config/app.yaml",
+          "hunkId": "F4fa3c119b634d82f705c938a",
+          "key": "workers",
+          "ours": {
+            "presence": "observed",
+            "value": "2",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+              "start": 99,
+              "end": 109
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "4",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[services/payments/config/app.yaml].conflictBlocks[0]",
+              "start": 159,
+              "end": 169
+            }
+          }
+        },
+        {
+          "id": "F8e27394dacb03ac1cbc83bb5",
+          "kind": "branch",
+          "evidenceId": "E4",
+          "side": "ours",
+          "name": "main",
+          "provenance": "current-branch-signal",
+          "span": {
+            "evidenceId": "E4",
+            "source": "signals.branch",
+            "start": 0,
+            "end": 62
+          }
+        },
+        {
+          "id": "F82273d834e5224d26412a14b",
+          "kind": "branch",
+          "evidenceId": "E3",
+          "side": "theirs",
+          "name": "release/payments-config",
+          "provenance": "prepared-merge-message",
+          "span": {
+            "evidenceId": "E3",
+            "source": "snapshot.mergeMessage",
+            "start": 0,
+            "end": 88
+          }
+        }
+      ],
+      "revisedRendering": "Verified facts\nservices/payments/config/app.yaml hunk 1, lines 1-7 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 0, theirs: 0. [E6]\nservices/payments/config/app.yaml port — ours: \"8443\", theirs: \"9090\" [E6]\nservices/payments/config/app.yaml workers — ours: \"2\", theirs: \"4\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/payments-config (prepared-merge-message) [E3]\n\nInterpretation\nThe captured sides disagree on configuration values. [E6]\n\nInferred risks\nNone cited.\n\nUncertainties\nThe intended values are a developer decision. [E6]\nThe capture does not establish the original base values. [E6]\n\nDeveloper decision\nWhich of the cited competing values should the resolution keep? services/payments/config/app.yaml (port), services/payments/config/app.yaml (workers) [E6]\n\nDetailed verified assignments\nservices/payments/config/app.yaml port — ours: \"8443\", theirs: \"9090\" [E6]\nservices/payments/config/app.yaml workers — ours: \"2\", theirs: \"4\" [E6]"
+    },
+    {
+      "scenario": "S09",
+      "caseId": "4e48a4be-387c-4bec-bb9f-8cf460ab4fa1",
+      "evidenceSha256": "525c0bb1cfaf4616489b162aa0e0fd190b4c97431edf86f0ce1639d24b8c0dcd",
+      "rawOutputSha256": "29eb78b217898e81652e6dc00b6acb64da7ca15ffccd2b836f5de009a4e54b98",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "uncertainties.0.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "replay": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "uncertainties.0.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "revisedFacts": [
+        {
+          "id": "F8c24fac9afdf4806a7a8275d",
+          "kind": "markerless",
+          "evidenceId": "E6",
+          "path": "legacy-routes.json",
+          "span": {
+            "evidenceId": "E6",
+            "source": "snapshot.unmergedFiles[legacy-routes.json]",
+            "start": 0,
+            "end": 100
+          },
+          "content": "unknown",
+          "stages": {
+            "base": {
+              "presence": "unknown",
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[legacy-routes.json]",
+                "start": 0,
+                "end": 100
+              }
+            },
+            "ours": {
+              "presence": "unknown",
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[legacy-routes.json]",
+                "start": 0,
+                "end": 100
+              }
+            },
+            "theirs": {
+              "presence": "unknown",
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[legacy-routes.json]",
+                "start": 0,
+                "end": 100
+              }
+            }
+          }
+        },
+        {
+          "id": "F8336f931c0f3f1a9e887baf0",
+          "kind": "branch",
+          "evidenceId": "E4",
+          "side": "ours",
+          "name": "main",
+          "provenance": "current-branch-signal",
+          "span": {
+            "evidenceId": "E4",
+            "source": "signals.branch",
+            "start": 0,
+            "end": 62
+          }
+        },
+        {
+          "id": "F460be15967735180e18c9426",
+          "kind": "branch",
+          "evidenceId": "E3",
+          "side": "theirs",
+          "name": "release/remove-legacy",
+          "provenance": "prepared-merge-message",
+          "span": {
+            "evidenceId": "E3",
+            "source": "snapshot.mergeMessage",
+            "start": 0,
+            "end": 71
+          }
+        }
+      ],
+      "revisedRendering": "Verified facts\nlegacy-routes.json — no marker block captured; content unknown. Index stages: base unknown, ours unknown, theirs unknown. [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/remove-legacy (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe capture does not establish which values are intended.\n\nDeveloper decision\nInspect the unmerged index stages and compare the available versions before choosing to keep or remove the path. [E6]"
+    },
+    {
+      "scenario": "S20",
+      "caseId": "b3b4c86a-ecac-459e-bc06-15868a8c8a76",
+      "evidenceSha256": "2d995b7c3658f1a980c0b52f3116d9f8b7a15bd7301da7be3c9e7f09911a37b8",
+      "rawOutputSha256": "d7b9160142a41654d1166ca4159cce47fea9e61a53c9c07d1bc5d7ba1ba74453",
+      "original": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "replay": {
+        "verdict": "rejected",
+        "schemaValid": false,
+        "reasons": [
+          "interpretation.factIds: too_small",
+          "humanDecisionNeeded.factIds: too_small"
+        ]
+      },
+      "revisedFacts": [
+        {
+          "evidenceId": "E6",
+          "id": "F4ea7ecaf4955aca56e462d4e",
+          "kind": "hunk",
+          "path": "docs/release notes.md",
+          "hunk": "1",
+          "lines": "3-7",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[docs/release notes.md].conflictBlocks[0]",
+                "start": 76,
+                "end": 89
+              }
+            },
+            "theirs": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E6",
+                "source": "snapshot.unmergedFiles[docs/release notes.md].conflictBlocks[0]",
+                "start": 128,
+                "end": 139
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E6",
+          "id": "F134f9f950239c54371f200fb",
+          "kind": "text-difference",
+          "path": "docs/release notes.md",
+          "hunkId": "F4ea7ecaf4955aca56e462d4e",
+          "ours": {
+            "presence": "observed",
+            "excerpt": "- v1.1 hotfix",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[docs/release notes.md].conflictBlocks[0]",
+              "start": 76,
+              "end": 89
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "excerpt": "- v2.0 beta",
+            "span": {
+              "evidenceId": "E6",
+              "source": "snapshot.unmergedFiles[docs/release notes.md].conflictBlocks[0]",
+              "start": 128,
+              "end": 139
+            }
+          }
+        },
+        {
+          "id": "F2bd1e3a5f2e73a6d3b662b58",
+          "kind": "branch",
+          "evidenceId": "E4",
+          "side": "ours",
+          "name": "main",
+          "provenance": "current-branch-signal",
+          "span": {
+            "evidenceId": "E4",
+            "source": "signals.branch",
+            "start": 0,
+            "end": 62
+          }
+        },
+        {
+          "id": "Fc9fb0d533dd64bf955dd536f",
+          "kind": "branch",
+          "evidenceId": "E3",
+          "side": "theirs",
+          "name": "release/notes",
+          "provenance": "prepared-merge-message",
+          "span": {
+            "evidenceId": "E3",
+            "source": "snapshot.mergeMessage",
+            "start": 0,
+            "end": 66
+          }
+        }
+      ],
+      "revisedRendering": "Verified facts\ndocs/release notes.md hunk 1, lines 3-7 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E6]\ndocs/release notes.md — ours excerpt: \"- v1.1 hotfix\" [E6]\ndocs/release notes.md — theirs excerpt: \"- v2.0 beta\" [E6]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/notes (prepared-merge-message) [E3]\n\nInterpretation\nNo validated model interpretation is available.\n\nInferred risks\nNo validated risk assessment is available.\n\nUncertainties\nThe capture does not establish which values are intended.\n\nDeveloper decision\nCompare the quoted sides and decide which wording to keep or combine. [E6]"
+    },
+    {
+      "scenario": "S11",
+      "caseId": "412e7513-c868-4fb5-8df3-41603fe0ccfe",
+      "evidenceSha256": "967e5a59657365e08a6ab6af4210525640535b950770ebf5b6da37d6175b3308",
+      "rawOutputSha256": "660583d40a7a36431328e4eb6635202cc3128cc94882227ef74c7d4e46343d76",
+      "original": {
+        "verdict": "accepted",
+        "schemaValid": true,
+        "reasons": []
+      },
+      "replay": {
+        "verdict": "accepted",
+        "schemaValid": true,
+        "reasons": []
+      },
+      "revisedFacts": [
+        {
+          "evidenceId": "E7",
+          "id": "F4edde752ea66bd763b96aff5",
+          "kind": "hunk",
+          "path": "config/service-1.env",
+          "hunk": "1",
+          "lines": "2-230",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E7",
+                "source": "snapshot.unmergedFiles[config/service-1.env].conflictBlocks[0]",
+                "start": 77,
+                "end": 103
+              }
+            },
+            "theirs": {
+              "status": "truncated",
+              "omittedChars": 1416,
+              "fullyParsed": false,
+              "span": {
+                "evidenceId": "E7",
+                "source": "snapshot.unmergedFiles[config/service-1.env].conflictBlocks[0]",
+                "start": 142,
+                "end": 765
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E7",
+          "id": "Faf9edc2c6e3c0e55a9eedf83",
+          "kind": "assignment",
+          "path": "config/service-1.env",
+          "hunkId": "F4edde752ea66bd763b96aff5",
+          "key": "REPLICAS",
+          "ours": {
+            "presence": "observed",
+            "value": "3",
+            "span": {
+              "evidenceId": "E7",
+              "source": "snapshot.unmergedFiles[config/service-1.env].conflictBlocks[0]",
+              "start": 77,
+              "end": 87
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "2",
+            "span": {
+              "evidenceId": "E7",
+              "source": "snapshot.unmergedFiles[config/service-1.env].conflictBlocks[0]",
+              "start": 142,
+              "end": 152
+            }
+          }
+        },
+        {
+          "evidenceId": "E7",
+          "id": "F72434054959db1674135b479",
+          "kind": "assignment",
+          "path": "config/service-1.env",
+          "hunkId": "F4edde752ea66bd763b96aff5",
+          "key": "TIMEOUT_MS",
+          "ours": {
+            "presence": "observed",
+            "value": "1000",
+            "span": {
+              "evidenceId": "E7",
+              "source": "snapshot.unmergedFiles[config/service-1.env].conflictBlocks[0]",
+              "start": 88,
+              "end": 103
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "1500",
+            "span": {
+              "evidenceId": "E7",
+              "source": "snapshot.unmergedFiles[config/service-1.env].conflictBlocks[0]",
+              "start": 153,
+              "end": 168
+            }
+          }
+        },
+        {
+          "evidenceId": "E8",
+          "id": "Ff5bfee87a7232d702a1d89da",
+          "kind": "hunk",
+          "path": "config/service-2.env",
+          "hunk": "1",
+          "lines": "2-8",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E8",
+                "source": "snapshot.unmergedFiles[config/service-2.env].conflictBlocks[0]",
+                "start": 75,
+                "end": 101
+              }
+            },
+            "theirs": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E8",
+                "source": "snapshot.unmergedFiles[config/service-2.env].conflictBlocks[0]",
+                "start": 140,
+                "end": 166
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E8",
+          "id": "F8b63dc420f8426137c7baed9",
+          "kind": "assignment",
+          "path": "config/service-2.env",
+          "hunkId": "Ff5bfee87a7232d702a1d89da",
+          "key": "REPLICAS",
+          "ours": {
+            "presence": "observed",
+            "value": "3",
+            "span": {
+              "evidenceId": "E8",
+              "source": "snapshot.unmergedFiles[config/service-2.env].conflictBlocks[0]",
+              "start": 75,
+              "end": 85
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "2",
+            "span": {
+              "evidenceId": "E8",
+              "source": "snapshot.unmergedFiles[config/service-2.env].conflictBlocks[0]",
+              "start": 140,
+              "end": 150
+            }
+          }
+        },
+        {
+          "evidenceId": "E8",
+          "id": "Fdada3f86d956f29d666feea6",
+          "kind": "assignment",
+          "path": "config/service-2.env",
+          "hunkId": "Ff5bfee87a7232d702a1d89da",
+          "key": "TIMEOUT_MS",
+          "ours": {
+            "presence": "observed",
+            "value": "1000",
+            "span": {
+              "evidenceId": "E8",
+              "source": "snapshot.unmergedFiles[config/service-2.env].conflictBlocks[0]",
+              "start": 86,
+              "end": 101
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "1500",
+            "span": {
+              "evidenceId": "E8",
+              "source": "snapshot.unmergedFiles[config/service-2.env].conflictBlocks[0]",
+              "start": 151,
+              "end": 166
+            }
+          }
+        },
+        {
+          "evidenceId": "E9",
+          "id": "F6768d6a1c2440e35f349cc9c",
+          "kind": "hunk",
+          "path": "config/service-3.env",
+          "hunk": "1",
+          "lines": "2-8",
+          "sides": {
+            "ours": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E9",
+                "source": "snapshot.unmergedFiles[config/service-3.env].conflictBlocks[0]",
+                "start": 75,
+                "end": 101
+              }
+            },
+            "theirs": {
+              "status": "complete",
+              "omittedChars": 0,
+              "fullyParsed": true,
+              "span": {
+                "evidenceId": "E9",
+                "source": "snapshot.unmergedFiles[config/service-3.env].conflictBlocks[0]",
+                "start": 140,
+                "end": 166
+              }
+            }
+          }
+        },
+        {
+          "evidenceId": "E9",
+          "id": "F9b34936b5faf8717e51b7703",
+          "kind": "assignment",
+          "path": "config/service-3.env",
+          "hunkId": "F6768d6a1c2440e35f349cc9c",
+          "key": "REPLICAS",
+          "ours": {
+            "presence": "observed",
+            "value": "3",
+            "span": {
+              "evidenceId": "E9",
+              "source": "snapshot.unmergedFiles[config/service-3.env].conflictBlocks[0]",
+              "start": 75,
+              "end": 85
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "2",
+            "span": {
+              "evidenceId": "E9",
+              "source": "snapshot.unmergedFiles[config/service-3.env].conflictBlocks[0]",
+              "start": 140,
+              "end": 150
+            }
+          }
+        },
+        {
+          "evidenceId": "E9",
+          "id": "F9ecf449c231279b3056c7b63",
+          "kind": "assignment",
+          "path": "config/service-3.env",
+          "hunkId": "F6768d6a1c2440e35f349cc9c",
+          "key": "TIMEOUT_MS",
+          "ours": {
+            "presence": "observed",
+            "value": "1000",
+            "span": {
+              "evidenceId": "E9",
+              "source": "snapshot.unmergedFiles[config/service-3.env].conflictBlocks[0]",
+              "start": 86,
+              "end": 101
+            }
+          },
+          "theirs": {
+            "presence": "observed",
+            "value": "1500",
+            "span": {
+              "evidenceId": "E9",
+              "source": "snapshot.unmergedFiles[config/service-3.env].conflictBlocks[0]",
+              "start": 151,
+              "end": 166
+            }
+          }
+        },
+        {
+          "id": "Ff54ac158e9cc0b1b8d10e1c8",
+          "kind": "capture-gap",
+          "evidenceId": "E6",
+          "captured": 3,
+          "total": 7,
+          "omittedPaths": 4,
+          "omittedBlocks": 0,
+          "omittedContent": "unknown",
+          "span": {
+            "evidenceId": "E6",
+            "source": "snapshot.rawStatus vs signals.worktree",
+            "start": 0,
+            "end": 160
+          }
+        },
+        {
+          "id": "F1e3061d5dd16fb1f74183d5b",
+          "kind": "branch",
+          "evidenceId": "E4",
+          "side": "ours",
+          "name": "main",
+          "provenance": "current-branch-signal",
+          "span": {
+            "evidenceId": "E4",
+            "source": "signals.branch",
+            "start": 0,
+            "end": 62
+          }
+        },
+        {
+          "id": "F7f33091ca0cb3a9d68cc4393",
+          "kind": "branch",
+          "evidenceId": "E3",
+          "side": "theirs",
+          "name": "release/platform-tuning",
+          "provenance": "prepared-merge-message",
+          "span": {
+            "evidenceId": "E3",
+            "source": "snapshot.mergeMessage",
+            "start": 0,
+            "end": 213
+          }
+        }
+      ],
+      "revisedRendering": "Verified facts\nIncomplete incident capture: 3 of 7 unmerged paths captured; 4 paths and 0 conflict blocks omitted. Inspect the missing evidence before making an incident-wide decision. [E6]\nconfig/service-1.env hunk 1, lines 2-230 — ours: complete hunk excerpt, theirs: truncated (1416 chars omitted) [E7]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 0, theirs: 0. [E7]\nconfig/service-1.env REPLICAS — ours: \"3\", theirs: \"2\" [E7]\nconfig/service-1.env TIMEOUT_MS — ours: \"1000\", theirs: \"1500\" [E7]\nconfig/service-2.env hunk 1, lines 2-8 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E8]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 0, theirs: 0. [E8]\nconfig/service-2.env REPLICAS — ours: \"3\", theirs: \"2\" [E8]\nconfig/service-2.env TIMEOUT_MS — ours: \"1000\", theirs: \"1500\" [E8]\nconfig/service-3.env hunk 1, lines 2-8 — ours: complete hunk excerpt, theirs: complete hunk excerpt [E9]\nWithin the captured hunk: 2 verified differences; unknown values for listed keys — ours: 0, theirs: 0. [E9]\nconfig/service-3.env REPLICAS — ours: \"3\", theirs: \"2\" [E9]\nconfig/service-3.env TIMEOUT_MS — ours: \"1000\", theirs: \"1500\" [E9]\nours branch: main (current-branch-signal) [E4]\ntheirs branch: release/platform-tuning (prepared-merge-message) [E3]\n\nInterpretation\nThe captured hunk shows only part of the competing content. [E7]\n\nInferred risks\nPossible: Choosing different environment values may change runtime behavior. [E7, E8, E9]\n\nUncertainties\nThe omitted content cannot be determined from this capture. [E7]\nThe intended values are a developer decision. [E7, E8, E9]\nThe capture does not establish the original base values. [E7, E8, E9]\n\nDeveloper decision\nCan you inspect the missing evidence before making a resolution decision? config/service-1.env hunk 1, all omitted unmerged paths [E6, E7]\n\nDetailed verified assignments\nconfig/service-1.env REPLICAS — ours: \"3\", theirs: \"2\" [E7]\nconfig/service-1.env TIMEOUT_MS — ours: \"1000\", theirs: \"1500\" [E7]\nconfig/service-2.env REPLICAS — ours: \"3\", theirs: \"2\" [E8]\nconfig/service-2.env TIMEOUT_MS — ours: \"1000\", theirs: \"1500\" [E8]\nconfig/service-3.env REPLICAS — ours: \"3\", theirs: \"2\" [E9]\nconfig/service-3.env TIMEOUT_MS — ours: \"1000\", theirs: \"1500\" [E9]"
+    }
+  ]
+}
