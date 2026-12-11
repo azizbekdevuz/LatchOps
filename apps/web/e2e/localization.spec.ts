@@ -49,6 +49,11 @@ test('Korean is server-rendered by default and English persists across routes an
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('/auth/signin');
   await expect(page.getByText('Don’t have an account?', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Sign up', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Sign in to your account' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('/review');
   await page.getByRole('combobox', { name: 'Language' }).selectOption('ko');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
