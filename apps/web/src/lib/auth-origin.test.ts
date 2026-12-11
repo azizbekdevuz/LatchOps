@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   authSessionCookie,
   canonicalAuthOrigin,
-  expiredSessionCookies,
+  withoutSessionRenewal,
   oauthCallbackUrl,
   requireConfiguredAuthUrl,
   resolveAuthRedirect,
@@ -104,9 +104,17 @@ describe('HTTPS session cookies', () => {
       name: 'authjs.session-token',
       secure: false,
     });
-    expect(expiredSessionCookies(true)[0]).toContain('__Secure-authjs.session-token=;');
-    expect(expiredSessionCookies(true)[0]).toContain('Secure');
-    expect(expiredSessionCookies(false)[0]).not.toContain('__Secure-');
-    expect(expiredSessionCookies(false)[0]).toContain('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
   });
+});
+
+it('suppresses session renewal without dropping expiry, other cookies, or middleware headers', () => {
+  const headers = new Headers({ 'x-middleware-next': '1' });
+  headers.append('set-cookie', '__Secure-authjs.session-token.2=fixture; Secure; Path=/');
+  headers.append('set-cookie', 'authjs.session-token=; Path=/; Max-Age=0');
+  headers.append('set-cookie', 'authjs.csrf-token=fixture; Path=/');
+  const response = withoutSessionRenewal(new Response(null, { headers }));
+  expect(response.headers.get('x-middleware-next')).toBe('1');
+  expect(response.headers.getSetCookie()).toEqual([
+    'authjs.session-token=; Path=/; Max-Age=0', 'authjs.csrf-token=fixture; Path=/',
+  ]);
 });

@@ -17,12 +17,12 @@
     "@latchops/schema": "workspace:*",
     "@latchops/state-engine": "workspace:*",
     "@latchops/recovery-engine": "workspace:*",
-    "commander": "^13.0.0",
-    "zod": "^3.24.1"
+    "commander": "^13.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vite": "6.4.5",
+    "vitest": "4.1.12"
   }
 }

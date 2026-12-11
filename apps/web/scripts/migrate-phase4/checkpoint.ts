@@ -58,7 +58,7 @@ export async function releaseBackfillLock(db: PrismaClient): Promise<void> {
 
 export async function applySwitchConstraints(db: PrismaClient): Promise<void> {
   const here = dirname(fileURLToPath(import.meta.url));
-  const sqlPath = join(here, '../../../prisma/manual-migrations/20260910_phase4d_switch.sql');
+  const sqlPath = join(here, '../../prisma/manual-migrations/20260910_phase4d_switch.sql');
   const sql = readFileSync(sqlPath, 'utf8');
   await db.$executeRawUnsafe(sql);
 }

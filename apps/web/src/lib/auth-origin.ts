@@ -133,20 +133,21 @@ export function oauthCallbackUrl(provider: string, authUrl: string): string {
   return new URL(`/api/auth/callback/${provider}`, origin).toString();
 }
 
-/**
- * Cookie name and Secure flag Auth.js 0.41 applies for an origin.
- * HTTPS uses the `__Secure-` prefix. Sign-out must expire that same cookie.
- */
-/** Expire the session cookie Auth.js would have set for this protocol, including one chunk. */
-export function expiredSessionCookies(secure: boolean): string[] {
-  const prefix = secure ? '__Secure-' : '';
-  const secureFlag = secure ? '; Secure' : '';
-  return [0, 1].map(
-    (chunk) =>
-      `${prefix}authjs.session-token${chunk === 0 ? '' : `.${chunk}`}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax${secureFlag}`,
-  );
+/** A late read response must never recreate a session that was cleared by sign-out. */
+export function withoutSessionRenewal(response: Response): Response {
+  const cookies = response.headers.getSetCookie();
+  const retained = cookies.filter((cookie) => {
+    const session = /^(?:__Secure-)?authjs\.session-token(?:\.\d+)?=/.test(cookie);
+    return !session || /(?:^|;)\s*Max-Age=0(?:;|$)/i.test(cookie);
+  });
+  if (cookies.length === retained.length) return response;
+  const headers = new Headers(response.headers);
+  headers.delete('set-cookie');
+  for (const cookie of retained) headers.append('set-cookie', cookie);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** Cookie name and security flags Auth.js uses for the configured protocol. */
 export function authSessionCookie(authUrl: string): {
   name: string;
   secure: boolean;

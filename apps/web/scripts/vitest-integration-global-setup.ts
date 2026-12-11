@@ -1,4 +1,5 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -10,7 +11,8 @@ export default async function globalSetup() {
   }
 
   const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  execSync('pnpm exec prisma migrate deploy', {
+  const prisma = createRequire(import.meta.url).resolve('prisma/build/index.js');
+  execFileSync(process.execPath, [prisma, 'migrate', 'deploy'], {
     cwd: webRoot,
     env: { ...process.env, DATABASE_URL: url },
     stdio: 'inherit',

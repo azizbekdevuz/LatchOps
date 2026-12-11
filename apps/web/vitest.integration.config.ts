@@ -13,8 +13,8 @@ export default defineConfig({
     setupFiles: ['./src/lib/test-support/integration-setup.ts'],
     globalSetup: ['./scripts/vitest-integration-global-setup.ts'],
     fileParallelism: false,
-    poolOptions: {
-      threads: { singleThread: true },
-    },
+    pool: 'threads',
+    maxWorkers: 1,
+    isolate: false,
   },
 });
