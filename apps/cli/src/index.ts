@@ -8,7 +8,7 @@ import { verifyCommand } from './commands/verify.js';
 import { doctorCommand } from './commands/doctor.js';
 
 program
-  .name('latchops')
+  .name('lops')
   .description('LatchOps CLI - inspect repository state and generate deterministic recovery diagnostics')
   .version('1.0.0');
 

@@ -1,6 +1,6 @@
 # LatchOps CLI (`@latchops/cli`)
 
-Workspace package for read-only Git diagnostics and deterministic recovery. Diagnosis, planning, and verification all run **locally and deterministically** (`@latchops/state-engine` + `@latchops/recovery-engine`) — no network call and no LLM are required. **Not published to npm**—use the monorepo commands below.
+Workspace package for read-only Git diagnostics and deterministic recovery. Diagnosis, planning and verification run locally without a network call or an LLM. The npm package is currently available as a local build.
 
 ## Run from monorepo (recommended)
 
@@ -103,6 +103,42 @@ The root `package.json` script `"cli": "pnpm --filter @latchops/cli --"` forward
 **Environment:** `LATCHOPS_API_URL` overrides the default API URL.
 
 Exit codes are stable and documented in `apps/cli/src/exit-codes.ts` (`0` success/clean, `1` runtime error, `2` usage error, `3` not a repo / git missing, `4` issues found, `5` verification incomplete).
+
+## Local install from tarballs
+
+Use Node.js 20.9 or later, Git, and the pnpm version pinned at the repository root. Build and pack the four artifacts from the monorepo. The commands below use PowerShell.
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm build:cli
+$packDir = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) "latchops-packs-$([guid]::NewGuid())")).FullName
+foreach ($pkg in 'packages/schema','packages/state-engine','packages/recovery-engine','apps/cli') {
+  pnpm --dir $pkg pack --pack-destination $packDir
+  if ($LASTEXITCODE -ne 0) { throw "Packing failed for $pkg" }
+}
+$artifacts = @(Get-ChildItem -LiteralPath $packDir -Filter '*.tgz' | ForEach-Object FullName)
+$installDir = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) "latchops-install-$([guid]::NewGuid())")).FullName
+Set-Location $installDir
+npm init -y
+npm install @artifacts
+npm exec -- lops --help
+```
+
+For pnpm, create the following manifest in a second clean directory before running `pnpm install`. The overrides resolve the unpublished transitive dependencies from the same four tarballs.
+
+```powershell
+$localDependencies = @{}
+foreach ($name in 'schema','state-engine','recovery-engine','cli') {
+  $tarball = Join-Path $packDir "latchops-$name-1.0.0.tgz"
+  $localDependencies["@latchops/$name"] = 'file:' + ($tarball -replace '\\', '/')
+}
+@{name='local-lops'; version='1.0.0'; private=$true; dependencies=$localDependencies
+  pnpm=@{overrides=$localDependencies}} | ConvertTo-Json -Depth 5 | Set-Content package.json
+pnpm install
+pnpm exec lops --help
+```
+
+The compatibility command `latchops` remains available.
 
 ## Direct binary (after build)
 
