@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { computeRepositoryFingerprint } from '@latchops/schema';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   applyStaleMarkers,
   clearPendingSubmission,
@@ -314,6 +314,24 @@ describe('pending-send lifecycle', () => {
     const marked = applyStaleMarkers(store);
     expect(Object.keys(marked.entries)).toHaveLength(1);
     expect(marked.entries.k?.stale).toBe(true);
+  });
+
+  it.skipIf(process.platform !== 'win32')('retries an exclusive lock open during a Windows pending deletion', async () => {
+    const dir = await setup();
+    const open = vi.spyOn(fs, 'open').mockRejectedValueOnce(Object.assign(new Error('Lock deletion is pending'), { code: 'EPERM' }));
+    try {
+      await createPendingSubmission({
+        apiOrigin: API,
+        repositoryFingerprint: REPO_A.fingerprint,
+        requestBodyBytes: '{"snapshot":{"retry":true}}',
+        stateDir: dir,
+      });
+      const lockCalls = open.mock.calls.filter(([, flags]) => flags === 'wx');
+      expect(lockCalls).toHaveLength(2);
+      expect(lockCalls[0]?.[0]).toBe(lockCalls[1]?.[0]);
+    } finally {
+      open.mockRestore();
+    }
   });
 
   it('concurrent submissions for the same fingerprint reuse one identity', async () => {

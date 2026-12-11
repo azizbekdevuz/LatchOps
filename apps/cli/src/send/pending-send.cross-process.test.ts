@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { computeRepositoryFingerprint } from '@latchops/schema';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, afterEach, describe, expect, it } from 'vitest';
 import { resetPendingStoreForTest } from './pending-send.js';
@@ -31,10 +32,10 @@ describe('pending-send cross-process retry proof', () => {
   let stateDir: string;
 
   beforeAll(() => {
-    const build = spawnSync('pnpm', ['exec', 'tsc', '-p', 'tsconfig.json'], {
+    const compiler = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+    const build = spawnSync(process.execPath, [compiler, '-p', 'tsconfig.json'], {
       cwd: cliRoot,
       encoding: 'utf8',
-      shell: true,
     });
     if (build.status !== 0) {
       throw new Error(`CLI build failed for cross-process tests:\n${build.stderr}`);

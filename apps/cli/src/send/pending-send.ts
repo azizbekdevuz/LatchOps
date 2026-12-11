@@ -123,17 +123,22 @@ async function withStoreLock<T>(stateDir: string, fn: () => Promise<T>): Promise
   const lockPath = pendingSendsLockPath(stateDir);
   await ensureStateDir(stateDir);
   for (let attempt = 0; attempt < 30; attempt++) {
+    let fd: Awaited<ReturnType<typeof fs.open>>;
     try {
-      const fd = await fs.open(lockPath, 'wx');
-      await fd.close();
-      try {
-        return await fn();
-      } finally {
-        await fs.unlink(lockPath).catch(() => {});
-      }
+      fd = await fs.open(lockPath, 'wx');
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      // Windows can report EPERM while a previous owner is deleting the lock.
+      const windowsPendingDelete = process.platform === 'win32' && code === 'EPERM';
+      if (code !== 'EEXIST' && (!windowsPendingDelete || attempt === 29)) throw error;
       await sleep(25 + Math.floor(Math.random() * 25));
+      continue;
+    }
+    try {
+      await fd.close();
+      return await fn();
+    } finally {
+      await fs.unlink(lockPath).catch(() => {});
     }
   }
   throw new Error('Timed out acquiring pending-send state lock');
