@@ -1,0 +1,28 @@
+{
+  "campaignId": "premium-final-submission",
+  "budgetUsd": 5,
+  "maxRequests": 8,
+  "scenarios": ["S03", "S10"],
+  "modes": ["direct"],
+  "pipelines": ["v3", "structured-facts-v1"],
+  "promptVariant": "baseline",
+  "structuredPromptRevision": "structured-facts-v1-eligible-refs",
+  "providers": [
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "maxOutputTokens": 4096,
+      "adaptiveThinking": true,
+      "effort": "low",
+      "prices": { "inputUsdPerMillion": 4, "outputUsdPerMillion": 20, "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview" }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-astra",
+      "maxOutputTokens": 4096,
+      "disablePromptCaching": true,
+      "effort": "low",
+      "prices": { "inputUsdPerMillion": 8, "outputUsdPerMillion": 40, "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra" }
+    }
+  ]
+}

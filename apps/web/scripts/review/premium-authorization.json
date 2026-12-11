@@ -1,0 +1,8 @@
+{
+  "source": "account-owner-confirmation",
+  "confirmedOn": "2026-12-07",
+  "campaignId": "premium-final-submission",
+  "frozenRunId": "56e0331e-d489-4047-92f7-d3d49f310f78",
+  "maximumRequests": 8,
+  "externalCapsUsd": { "anthropic": 2, "openai": 3 }
+}

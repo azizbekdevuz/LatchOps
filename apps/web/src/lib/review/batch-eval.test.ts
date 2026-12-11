@@ -85,6 +85,37 @@ describe('explanation batch plan', () => {
     expect(report.metrics.attempted).toBe(2);
   });
 
+  it.each(['groq', 'openrouter'] as const)('scores only accepted and valid %s calls', (provider) => {
+    const accepted = call({ provider, mode: 'direct', validationStatus: 'accepted' });
+    expect(callSucceeded(accepted)).toBe(true);
+    for (const invalid of [
+      { provider: 'fixture' },
+      { countsAsModelEvaluation: false },
+      { validationStatus: 'rejected' as const },
+      { error: 'HTTP 429' },
+      { rawOutput: '' },
+      ...Object.keys(GROQ_GENERATION).map((key) => ({ settings: { ...accepted.settings, [key]: null } })),
+    ]) {
+      expect(callSucceeded({ ...accepted, ...invalid })).toBe(false);
+    }
+    expect(callSucceeded({ ...accepted, provider: 'openrouter', schemaValid: false })).toBe(false);
+
+    const [entry] = emptyBatch([REVIEW_SCENARIOS[0]]);
+    const rejected = { ...accepted, validationStatus: 'rejected' as const };
+    const rag = { ...accepted, mode: 'rag' as const };
+    entry.calls = [rag]; // A saved mode with no attempt history.
+    entry.attempts = [
+      { attemptedAt: 'first', calls: [rejected] },
+      { attemptedAt: 'retry', calls: [accepted] },
+    ];
+    const input = { entries: [entry], generatedAt: 'now', model: accepted.model, seededFrom: null, rateLimitStop: false };
+    const report = buildReport({ ...input, provider });
+    expect(report.provider).toBe(provider);
+    expect(report.metrics).toMatchObject({ attempted: 2, accepted: 2 });
+    expect(report.firstPass).toMatchObject({ attempted: 2, accepted: 1, validationRejections: 1 });
+    expect(buildReport({ ...input, provider: provider === 'groq' ? 'openrouter' : 'groq' }).metrics.accepted).toBe(0);
+  });
+
   it('applies the academic targets only when every evaluable call was attempted', () => {
     const entries = emptyBatch([REVIEW_SCENARIOS[0]]);
     entries[0]?.calls.push(

@@ -1,7 +1,7 @@
 import type { RecoveryPlanV1, RepoSignalsV1 } from '@latchops/schema';
 import { GROQ_GENERATION } from './groq';
 import { EXPLANATION_SAMPLING, type LlmProvider } from './llm';
-import { buildPrompt } from './prompt';
+import { buildPrompt, type PromptVariant } from './prompt';
 import { redactText } from './redact';
 import { validatePipelineV3 } from './pipeline-v3';
 import { validatePipelineV2 } from './resolve-spans';
@@ -43,14 +43,20 @@ export interface ModeCallRecord {
   promptTokens: number | null;
   outputTokens: number | null;
   error: string | null;
+  requestedModel?: string;
+  actualModel?: string | null;
+  servedBy?: string | null;
+  quantization?: string | null;
+  costUsd?: number | null;
+  promptVariant?: PromptVariant;
 }
 
 export function countsAsModelEvaluation(providerId: string): boolean {
-  return providerId !== 'fixture' && providerId !== 'none';
+  return providerId === 'groq' || providerId === 'openrouter';
 }
 
 function generationSettings(providerId: string): ModeCallRecord['settings'] {
-  if (providerId === 'groq') return { ...GROQ_GENERATION };
+  if (providerId === 'groq' || providerId === 'openrouter') return { ...GROQ_GENERATION };
   return { ...EXPLANATION_SAMPLING };
 }
 
@@ -68,13 +74,16 @@ export async function compareExplanationModes(input: {
   modes?: readonly ExplanationMode[];
   /** Default v1. v2 and v3 are opt-in and are not used by the live review service. */
   pipeline?: 1 | 2 | 3;
+  /** Few-shot is only valid for pipeline v3. The baseline v3 prompt stays unchanged. */
+  promptVariant?: PromptVariant;
 }): Promise<ModeCallRecord[]> {
   const pipeline = input.pipeline ?? 1;
+  const promptVariant = input.promptVariant ?? 'baseline';
   const countable = countsAsModelEvaluation(input.provider.id);
   const calls: ModeCallRecord[] = [];
   const modes = input.modes && input.modes.length > 0 ? input.modes : (['direct', 'rag'] as const);
   for (const mode of modes) {
-    const prompt = buildPrompt(input.items, mode, { pipeline });
+    const prompt = buildPrompt(input.items, mode, { pipeline, promptVariant });
     const leakedFactIds = prompt.factEvidenceIds.filter((id) => !prompt.contextIds.includes(id));
     const validationContext = {
       prompt,
@@ -116,6 +125,12 @@ export async function compareExplanationModes(input: {
         promptTokens: result.promptTokens,
         outputTokens: result.outputTokens,
         error: null,
+        requestedModel: input.provider.model,
+        actualModel: result.actualModel ?? null,
+        servedBy: result.servedBy ?? null,
+        quantization: result.quantization ?? null,
+        costUsd: result.costUsd ?? null,
+        promptVariant,
       });
     } catch (error) {
       calls.push({
@@ -143,6 +158,12 @@ export async function compareExplanationModes(input: {
         promptTokens: null,
         outputTokens: null,
         error: redactText(error instanceof Error ? error.message : 'provider call failed').text.slice(0, 500),
+        requestedModel: input.provider.model,
+        actualModel: null,
+        servedBy: null,
+        quantization: null,
+        costUsd: null,
+        promptVariant,
       });
     }
   }

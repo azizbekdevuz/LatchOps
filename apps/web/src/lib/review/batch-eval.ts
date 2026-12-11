@@ -5,6 +5,7 @@ import { REVIEW_SCENARIOS, type ReviewScenario } from './scenarios';
 export const BATCH_SCHEMA_VERSION = 1;
 export const ACCEPTED_TARGET = 0.8;
 export const UNSUPPORTED_KEY_TARGET = 0.1;
+const PROVIDER_NAMES = { groq: 'Groq', openrouter: 'OpenRouter', ollama: 'Ollama' };
 
 export type ScenarioDisposition = 'evaluable' | 'deterministic_control' | 'duplicate_evidence';
 
@@ -30,7 +31,7 @@ export interface ScenarioBatchEntry extends ScenarioPlan {
 export interface BatchReport {
   schemaVersion: 1;
   generatedAt: string;
-  provider: 'groq';
+  provider: 'groq' | 'openrouter' | 'ollama';
   model: string | null;
   settings: typeof GROQ_GENERATION;
   seededFrom: string | null;
@@ -139,11 +140,13 @@ export function emptyBatch(scenarios: readonly ReviewScenario[] = REVIEW_SCENARI
   return planExplanationScenarios(scenarios).map((plan) => ({ ...plan, calls: [], attempts: [], captureError: null }));
 }
 
-/** A saved call is successful only when Groq returned JSON and the grounding validator accepted it. */
-export function callSucceeded(call: ModeCallRecord | undefined): boolean {
+/** A saved hosted-model call succeeds only when its validated explanation meets the evaluation requirements. */
+export function callSucceeded(call: ModeCallRecord | undefined, provider?: BatchReport['provider']): boolean {
   if (!call) return false;
   const settings = call.settings;
-  return call.provider === 'groq'
+  return (call.provider === 'groq' || call.provider === 'openrouter')
+    && (provider === undefined || call.provider === provider)
+    && (call.provider !== 'openrouter' || call.schemaValid === true)
     && call.countsAsModelEvaluation
     && call.validationStatus === 'accepted'
     && call.error === null
@@ -285,7 +288,8 @@ function firstPassCalls(entries: ScenarioBatchEntry[]): ModeCallRecord[] {
   for (const entry of entries) {
     if (entry.disposition !== 'evaluable') continue;
     const earliest = new Map<'direct' | 'rag', ModeCallRecord>();
-    const history = entry.attempts.length > 0 ? entry.attempts.flatMap((attempt) => attempt.calls) : entry.calls;
+    // Legacy checkpoints may have a saved call without attempt history for that mode.
+    const history = [...entry.attempts.flatMap((attempt) => attempt.calls), ...entry.calls];
     for (const call of history) {
       if (!earliest.has(call.mode)) earliest.set(call.mode, call);
     }
@@ -297,8 +301,8 @@ function firstPassCalls(entries: ScenarioBatchEntry[]): ModeCallRecord[] {
   return calls;
 }
 
-function measure(calls: ModeCallRecord[]): BatchReport['metrics'] {
-  const accepted = calls.filter((call) => callSucceeded(call)).length;
+function measure(calls: ModeCallRecord[], provider: BatchReport['provider']): BatchReport['metrics'] {
+  const accepted = calls.filter((call) => callSucceeded(call, provider)).length;
   const valid = calls.filter((call) => call.validationStatus === 'accepted' || call.validationStatus === 'rejected');
   const unsupportedKeyClaims = valid.reduce((sum, call) => sum + call.unsupportedKeyClaims, 0);
   const keyClaimsOnValidOutput = valid.reduce((sum, call) => sum + call.keyClaims, 0);
@@ -331,6 +335,7 @@ function measure(calls: ModeCallRecord[]): BatchReport['metrics'] {
 export function buildReport(input: {
   entries: ScenarioBatchEntry[];
   generatedAt: string;
+  provider?: BatchReport['provider'];
   model: string | null;
   seededFrom: string | null;
   rateLimitStop: boolean;
@@ -338,9 +343,10 @@ export function buildReport(input: {
 }): BatchReport {
   const entries = input.entries;
   const evaluable = entries.filter((entry) => entry.disposition === 'evaluable');
-  const calls = evaluable.flatMap((entry) => entry.calls);
-  const metrics = measure(calls);
-  const firstPass = measure(firstPassCalls(entries));
+  const provider = input.provider ?? 'groq';
+  const calls = evaluable.flatMap((entry) => [...latestRecordedCalls(entry).values()]);
+  const metrics = measure(calls, provider);
+  const firstPass = measure(firstPassCalls(entries), provider);
   const plannedCalls = evaluable.length * 2;
   const complete = plannedCalls > 0
     && metrics.attempted === plannedCalls
@@ -350,7 +356,7 @@ export function buildReport(input: {
     && evaluable.every((entry) => entry.captureError === null);
   const applicable = firstPassComplete;
   let reason = 'Targets use the first attempt of each direct and RAG call. The current outcome keeps later results separately.';
-  if (!firstPassComplete && input.rateLimitStop) reason = 'Groq returned HTTP 429 before every planned first attempt. Targets are not applied to a partial run.';
+  if (!firstPassComplete && input.rateLimitStop) reason = `${PROVIDER_NAMES[provider]} returned HTTP 429 before every planned first attempt. Targets are not applied to a partial run.`;
   else if (!firstPassComplete) reason = 'The first-attempt set is incomplete. Targets are not applied to a partial run.';
   else if (firstPass.keyClaimsOnValidOutput === 0) reason = 'No schema-valid first-attempt output contained a key claim.';
   const acceptedMet = applicable && firstPass.acceptanceRate !== null && firstPass.acceptanceRate >= ACCEPTED_TARGET;
@@ -358,7 +364,7 @@ export function buildReport(input: {
   return {
     schemaVersion: BATCH_SCHEMA_VERSION,
     generatedAt: input.generatedAt,
-    provider: 'groq',
+    provider,
     model: input.model,
     settings: { ...GROQ_GENERATION },
     seededFrom: input.seededFrom,
@@ -397,7 +403,7 @@ export function renderBatchMarkdown(report: BatchReport): string {
   const lines = [
     '# Explanation batch (generated)',
     '',
-    `Generated: ${report.generatedAt}. Provider: groq. Model: ${report.model ?? 'not called'}.`,
+    `Generated: ${report.generatedAt}. Provider: ${report.provider}. Model: ${report.model ?? 'not called'}.`,
     `Settings for every mode: temperature ${report.settings.temperature}, seed ${report.settings.seed}, max output tokens ${report.settings.maxOutputTokens}, reasoning effort ${report.settings.reasoningEffort}, include reasoning ${report.settings.includeReasoning}.`,
     report.seededFrom ? `Preserved calls were loaded from ${report.seededFrom}.` : 'No earlier call was seeded.',
     '',
@@ -406,7 +412,7 @@ export function renderBatchMarkdown(report: BatchReport): string {
     `${report.coverage.scenarios} scenarios were inspected. ${report.coverage.evaluable} have their own conflict evidence and are sent to the model. ${report.coverage.deterministicControls} are deterministic control tests. ${report.coverage.duplicateEvidence} repeat a conflict that is already in the explanation set.`,
     `Planned model calls: ${report.coverage.plannedCalls}. Attempted: ${report.coverage.attemptedCalls}. Complete: ${report.coverage.complete ? 'yes' : 'no'}.`,
     `Scheduling: retries ${report.retryEnabled ? 'enabled' : 'disabled'}. Unattempted calls: ${report.scheduling.unattemptedCalls}. Failed or rejected calls left for an explicit retry: ${report.scheduling.retryEligibleCalls}.`,
-    ...(report.rateLimitStop ? ['The batch stopped after Groq HTTP 429. Saved attempts were kept. That rate-limited call is not sent again unless retries are enabled.'] : []),
+    ...(report.rateLimitStop ? [`The batch stopped after ${PROVIDER_NAMES[report.provider]} HTTP 429. Saved attempts were kept. That rate-limited call is not sent again unless retries are enabled.`] : []),
     '',
     '## Current outcome',
     '',

@@ -1,0 +1,20 @@
+{
+  "campaignId": "premium-final-submission",
+  "budgetUsd": 5,
+  "maxRequests": 6,
+  "externalCapsUsd": { "anthropic": 2, "openai": 3 },
+  "scenarios": ["S05", "S07", "S08", "S09", "S20", "S11"],
+  "modes": ["direct"],
+  "pipelines": ["structured-facts-v1"],
+  "promptVariant": "baseline",
+  "structuredPromptRevision": "structured-facts-v1-eligible-refs",
+  "providers": [{
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "actualModel": "claude-opus-5-5",
+    "maxOutputTokens": 1280,
+    "adaptiveThinking": true,
+    "effort": "low",
+    "prices": { "inputUsdPerMillion": 4, "outputUsdPerMillion": 20, "source": "https://platform.claude.com/docs/en/models/opus-5-5/overview" }
+  }]
+}

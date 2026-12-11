@@ -1,0 +1,36 @@
+{
+  "budgetUsd": 0.5,
+  "maxRequests": 12,
+  "scenarios": ["S03", "S10"],
+  "modes": ["direct"],
+  "pipelines": ["v3", "structured-facts-v1"],
+  "promptVariant": "baseline",
+  "externalCapsUsd": { "openrouter": 0.10, "anthropic": 0.20, "openai": 0.20 },
+  "providers": [
+    {
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "pin": "groq",
+      "servedBy": "Groq",
+      "maxOutputTokens": 4096,
+      "effort": "low",
+      "prices": { "inputUsdPerMillion": 0.33, "outputUsdPerMillion": 0.71, "source": "https://openrouter.ai/openai/gpt-oss-120b" }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "maxOutputTokens": 4096,
+      "adaptiveThinking": true,
+      "effort": "low",
+      "prices": { "inputUsdPerMillion": 0.5, "outputUsdPerMillion": 2.5, "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview" }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "disablePromptCaching": true,
+      "maxOutputTokens": 4096,
+      "effort": "low",
+      "prices": { "inputUsdPerMillion": 0.2, "outputUsdPerMillion": 0.75, "source": "https://developers.openai.com/api/docs/models/gpt-6-luna" }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "budgetUsd": 0.5,
+  "maxRequests": 4,
+  "scenarios": ["S05", "S07", "S09", "S20"],
+  "modes": ["direct"],
+  "pipelines": ["structured-facts-v1"],
+  "structuredPromptRevision": "structured-facts-v1-evidence-v2",
+  "providers": [{ "provider": "ollama", "model": "qwen2.5:3b", "maxOutputTokens": 1280 }]
+}
