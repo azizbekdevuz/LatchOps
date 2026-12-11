@@ -148,7 +148,7 @@ export function ReviewHome() {
             <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
               <FileJson className="w-5 h-5 text-accent-purple" /> {" "}{t("Import a CLI snapshot")}
             </h2>
-            <p className="text-sm text-text-secondary">{t('In the repository with the conflict, run')}{' '}<code className="break-all text-accent-green">latchops snapshot --output snap.json</code></p>
+            <p className="text-sm text-text-secondary">{t('In the repository with the conflict, run')}{' '}<code className="break-all text-accent-green">lops snapshot --output snap.json</code></p>
             <p className="text-sm text-text-secondary">{t('Imported snapshots can be reviewed and explained. The original repository stays read-only.')}</p>
             <label htmlFor="snapshot-json" className="block text-sm font-medium">{t('Snapshot JSON')}</label>
             <textarea

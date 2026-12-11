@@ -78,8 +78,7 @@ export default function ConflictsTab({ data }: { data: IncidentData }) {
             </div>
 
             <div className="p-3 border-t border-border-color bg-bg-tertiary text-xs text-text-muted">
-              {t('Resolve conflicts in your editor, follow the recovery plan, and send a new snapshot to verify the result.')}
-              {' '}<code className="rounded bg-bg-primary px-1.5 py-0.5">latchops send</code>
+              {t('Resolve the conflict locally, then upload a fresh snapshot in this incident’s Verify tab.')}
             </div>
           </>
         ) : (

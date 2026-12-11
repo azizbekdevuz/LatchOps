@@ -9,26 +9,26 @@ import { isReviewEnabled } from '@/lib/review/enabled';
 const CAPABILITIES = [
   {
     index: '01',
-    title: 'Repository state incidents',
-    body: 'Merge conflicts, detached HEAD, and rebase-in-progress classified from deterministic signals — porcelain status, reflog, branch topology.',
+    title: 'Local Git diagnostics',
+    body: 'Capture Git status and conflict evidence locally, then classify the incident from the snapshot.',
     signal: 'classifier',
   },
   {
     index: '02',
-    title: 'AI-generated change risk',
-    body: 'Risky commits and unmerged files surfaced before they reach a protected branch, with issue type and risk level attached.',
-    signal: 'risk engine',
+    title: 'Signed-in incident room',
+    body: 'Import a snapshot, inspect the detected conflict and its recovery options, and keep the incident in your history.',
+    signal: 'incident history',
   },
   {
     index: '03',
     title: 'Recovery tree',
-    body: 'A step-by-step rollback path grounded in reflog history. Every node is a concrete git command, not a vague suggestion.',
+    body: 'Review the plan’s prerequisites, alternatives and warnings. Upload a fresh snapshot to check the result of work performed in your repository.',
     signal: 'planner',
   },
   {
     index: '04',
-    title: 'Safe rollback path',
-    body: 'No destructive defaults. reset --hard and force-push stay gated; each step ships with its explicit undo command.',
+    title: 'Private Recovery Review',
+    body: 'Review cited evidence and optional AI explanations. An approved plan can run on a supported fixture in an isolated Git workspace.',
     signal: 'verifier',
   },
 ];
@@ -37,29 +37,28 @@ const STEPS = [
   {
     step: '1',
     title: 'Capture',
-    body: 'Run the CLI in your repository. Read-only diagnostics — status, reflog, conflicts — become a validated snapshot.',
-    code: 'latchops send --open',
+    body: 'Run the CLI from the repository you want to inspect. It reads Git state and writes a snapshot file.',
+    code: 'lops snapshot',
   },
   {
     step: '2',
     title: 'Diagnose',
-    body: 'The state engine classifies the incident and builds a recovery tree from the snapshot signals.',
-    code: 'incident: merge_conflict',
+    body: 'Sign in and upload the JSON to see the diagnosis and advisory recovery plan. A CLI token is optional for this file upload.',
+    code: 'snapshot.json',
   },
   {
     step: '3',
     title: 'Recover',
-    body: 'Execute the rollback path in the incident room. Verify progress with a fresh snapshot at any point.',
-    code: 'undo: git reflog → reset',
+    body: 'Check a fresh snapshot in the incident room after making changes locally. Use private Review to test approval and isolated recovery.',
   },
 ];
 
 const DESIGN_ROWS = [
   { layer: 'Snapshot schema', deterministic: 'Zod validation', llm: '—' },
   { layer: 'Signal extraction', deterministic: 'Rules on status, reflog, conflicts', llm: '—' },
-  { layer: 'Classification', deterministic: 'Rule-based + schema', llm: 'Optional tie-break' },
-  { layer: 'Plan structure', deterministic: 'Fixed step / undo schema', llm: 'Wording only' },
-  { layer: 'Verification', deterministic: 'Signal diff vs plan', llm: 'Progress narrative' },
+  { layer: 'Classification', deterministic: 'Rule-based + schema', llm: '—' },
+  { layer: 'Plan structure', deterministic: 'Validated recovery alternatives', llm: '—' },
+  { layer: 'Verification', deterministic: 'Signal diff vs plan', llm: '—' },
 ];
 
 export default async function LandingPage() {
@@ -83,7 +82,7 @@ export default async function LandingPage() {
               <Reveal>
                 <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent-green mb-6 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-green pulse-dot" />
-                  {t("Deterministic recovery · Explicit undo paths")}
+                  {t("Git evidence and recovery plans")}
                 </p>
               </Reveal>
 
@@ -95,8 +94,7 @@ export default async function LandingPage() {
 
               <Reveal delay={160}>
                 <p className="mt-7 text-lg text-text-secondary max-w-xl leading-relaxed">
-                  {t("LatchOps is the safety layer for teams shipping with Cursor, Claude Code, Copilot, and autonomous agents. It detects dangerous repository states and produces deterministic recovery plans — every step reversible via")}{' '}
-                  <code className="text-accent-green text-[0.95em] bg-transparent">git reflog</code>.
+                  {t("Capture a Git snapshot and inspect the conflict, recovery options and verification results. Private Recovery Review adds evidence-based explanations and an approval workflow.")}
                 </p>
               </Reveal>
 
@@ -122,8 +120,8 @@ export default async function LandingPage() {
                   </a>
                 </div>
                 <p className="mt-3 text-xs text-text-muted max-w-xl">
-                  {t(reviewEnabled ? "Review a merge needs no account and stays on this machine. Open incident room is the signed-in history."
-                    : "Open the incident room to view your signed-in Git history. Recovery Review runs in a separate private environment.")}
+                  {t(reviewEnabled ? "Use Recovery Review in this environment to examine evidence. The incident room requires a web account."
+                    : "The incident room on this site requires sign-in. Approval and isolated execution are available in private Recovery Review.")}
                 </p>
               </Reveal>
             </div>
@@ -136,27 +134,16 @@ export default async function LandingPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-accent-red/70" />
                     <span className="w-2.5 h-2.5 rounded-full bg-accent-yellow/70" />
                     <span className="w-2.5 h-2.5 rounded-full bg-accent-green/70" />
-                    <span className="ml-3 font-mono text-xs text-text-muted">latchops — zsh</span>
+                    <span className="ml-3 font-mono text-xs text-text-muted">lops</span>
                   </div>
                   <pre className="!bg-transparent !border-0 p-6 text-[13px] leading-relaxed overflow-x-auto">
-                    <code>
-                      <span className="text-text-muted">$</span>{' '}
-                      <span className="text-text-primary">latchops send --open</span>
-                      {'\n'}
-                      <span className="text-text-muted">{t("→ capturing read-only diagnostics…")}</span>
-                      {'\n\n'}
-                      <span className="text-accent-yellow">{t("incident")}</span>
-                      <span className="text-text-muted">  {" "}{t("merge_conflict · 3 files unmerged")}</span>
-                      {'\n'}
-                      <span className="text-accent-green">{t("recovery")}</span>
-                      <span className="text-text-muted">  {" "}{t("tree ready · 5 steps · all reversible")}</span>
-                      {'\n'}
-                      <span className="text-accent-blue">{t("room")}</span>
-                      <span className="text-text-muted">      http://localhost:3000/incident/…</span>
-                      {'\n\n'}
-                      <span className="text-text-muted">$</span> <span className="caret" />
-                    </code>
+                    <code>{'$ npm install -g latchops\n$ lops snapshot --output snapshot.json'}</code>
                   </pre>
+                  <div className="border-t border-border-color px-6 py-4">
+                    <a href="https://www.npmjs.com/package/latchops" className="text-sm text-accent-green hover:underline">
+                      {t('Install the CLI')}
+                    </a>
+                  </div>
                 </div>
               </Reveal>
             </div>
@@ -176,14 +163,10 @@ export default async function LandingPage() {
                   {t("Capabilities")}
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text-primary leading-tight">
-                  {t("Rollback")}
-                  <br />
-                  {t("infrastructure,")}
-                  <br />
-                  {t("not a Git GUI.")}
+                  {t("Git evidence and incident records")}
                 </h2>
                 <p className="mt-5 text-text-secondary leading-relaxed">
-                  {t("Production-branch protection for AI-assisted development. Each capability maps to a stage in the state engine.")}
+                  {t("Capture locally, then choose the signed-in incident room or the private recovery workflow.")}
                 </p>
               </Reveal>
             </div>
@@ -224,7 +207,7 @@ export default async function LandingPage() {
               {t("Workflow")}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text-primary text-center">
-              {t("Capture → Diagnose → Recover")}
+              {t("Capture, diagnose and verify")}
             </h2>
             <p className="mt-4 text-text-secondary text-center max-w-xl mx-auto">
               {t("Full traceability from terminal to incident room.")}
@@ -239,9 +222,9 @@ export default async function LandingPage() {
                     <span className="font-display text-5xl font-bold text-border-strong select-none">
                       {s.step}
                     </span>
-                    <span className="font-mono text-[11px] text-accent-green border border-accent-green/25 rounded-full px-3 py-1 bg-accent-green/5">
+                    {s.code && <code className="font-mono text-[11px] text-accent-green border border-accent-green/25 rounded-full px-3 py-1 bg-accent-green/5">
                       {s.code}
-                    </span>
+                    </code>}
                   </div>
                   <h3 className="font-display text-xl font-semibold text-text-primary">{label(s.title)}</h3>
                   <p className="text-sm text-text-secondary leading-relaxed">{label(s.body)}</p>
@@ -249,6 +232,9 @@ export default async function LandingPage() {
               </Reveal>
             ))}
           </div>
+          <p className="mt-5 text-sm text-text-secondary">
+            {t('CLI uploads to this site require a token issued through the API. You can upload snapshot JSON in the signed-in dashboard without a CLI token.')}
+          </p>
         </div>
       </section>
 
@@ -265,7 +251,7 @@ export default async function LandingPage() {
               {t("Deterministic first. LLM where it adds clarity.")}
             </h2>
             <p className="mt-4 text-text-secondary max-w-2xl leading-relaxed">
-              {t("Git diagnostics and risk classification run before any model call. Plans are structured, schema-validated, and auditable in the incident room.")}
+              {t("Git rules classify incidents, generate plans and verify repository state. With consent, private Review can add an explanation that cites the captured evidence.")}
             </p>
           </Reveal>
 
@@ -303,22 +289,22 @@ export default async function LandingPage() {
         <div className="relative max-w-3xl mx-auto px-6 py-28 text-center">
           <Reveal>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-text-primary leading-tight">
-              {t('Review development changes before merging them into a protected branch.')}
+              {t('Try the private Review workflow locally')}
             </h2>
           </Reveal>
           <Reveal delay={120}>
             <p className="mt-6 text-text-secondary max-w-xl mx-auto leading-relaxed">
-              {t("Deterministic diagnostics first. Structured recovery always. Run it locally from the monorepo today.")}
+              {t("The source download includes a local Review guide and sample conflicts for testing the approval and recovery workflow.")}
             </p>
           </Reveal>
           <Reveal delay={220}>
             <div className="mt-9">
-              <Link
-                href="/auth/signup"
+              <a
+                href="https://github.com/azizbekdevuz/LatchOps/releases/latest"
                 className="btn btn-primary px-8 py-3.5 text-base no-underline hover:no-underline"
               >
-                {t("Get started")}
-              </Link>
+                {t("Download source and local setup guide")}
+              </a>
             </div>
           </Reveal>
         </div>
@@ -331,9 +317,6 @@ export default async function LandingPage() {
             <BrandLogo className="h-7 w-auto" />
             <p className="font-mono text-xs text-text-muted">{t("Evidence-backed Git recovery")}</p>
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted">
-            {t("reversible by design")}
-          </p>
         </div>
       </footer>
     </main>

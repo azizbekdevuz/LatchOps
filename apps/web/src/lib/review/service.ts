@@ -170,11 +170,11 @@ export async function createScenarioReview(actorIn: ReviewActor | null, scenario
   }
 }
 
-/** Accepts `latchops snapshot --json` output. Read-only: no repository access. */
+/** Accepts `lops snapshot --output snapshot.json` output. Read-only: no repository access. */
 export async function importCliSnapshot(actorIn: ReviewActor | null, raw: unknown, title?: string): Promise<string> {
   const actor = requireActor(actorIn, ['requester', 'approver']);
   const parsed = SnapshotV1Schema.safeParse(raw);
-  if (!parsed.success) throw new ReviewError('Not a valid LatchOps SnapshotV1 (run `latchops snapshot --json`)', 400);
+  if (!parsed.success) throw new ReviewError('Invalid LatchOps snapshot. Run `lops snapshot --output snapshot.json` and import the file.', 400);
   const snapshot = parsed.data;
   const signals = computeRepoSignals(snapshot);
   assertInScope(signals);

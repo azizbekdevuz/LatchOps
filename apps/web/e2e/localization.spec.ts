@@ -41,8 +41,12 @@ test('Korean is server-rendered by default and English persists across routes an
   expect(await response.text()).toMatch(/<html[^>]*lang="ko"/);
   await page.goto('/');
   await expect(page.getByRole('link', { name: '병합 충돌 검토' })).toBeVisible();
+  await expect(page.getByText('lops snapshot --output snapshot.json', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'CLI 설치' })).toHaveAttribute('href', 'https://www.npmjs.com/package/latchops');
+  await expect(page.getByRole('link', { name: '소스 ZIP과 로컬 실행 안내' })).toHaveAttribute('href', 'https://github.com/azizbekdevuz/LatchOps/releases/latest');
   await page.getByRole('combobox', { name: '언어' }).selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByText('CLI uploads to this site require a token issued through the API.', { exact: false })).toBeVisible();
   await page.getByRole('link', { name: 'Review a merge' }).click();
   await expect(page.getByRole('heading', { name: 'Review the evidence before anyone touches the merge.' })).toBeVisible();
   await page.reload();
@@ -119,6 +123,7 @@ test('Korean mobile dashboard, conflicts and history work with a signed-in snaps
   await page.getByLabel('비밀번호').fill('latchops-auth-origin-test');
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText('lops snapshot --output snapshot.json', { exact: true })).toBeVisible();
   await page.getByLabel('JSON 파일 선택').setInputFiles({
     name: 'viewport-test-snapshot.json',
     mimeType: 'application/json',

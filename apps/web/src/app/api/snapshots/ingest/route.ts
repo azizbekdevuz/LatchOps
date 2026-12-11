@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            'Anonymous ingest is disabled. Set LATCHOPS_API_TOKEN and use latchops send, or enable LATCHOPS_ALLOW_ANONYMOUS_INGEST in local dev.',
+            'Anonymous ingest is disabled. Sign in and upload snapshot JSON, or set LATCHOPS_API_TOKEN and use lops send with the server URL.',
         },
         { status: process.env.NODE_ENV === 'production' ? 410 : 401 },
       );

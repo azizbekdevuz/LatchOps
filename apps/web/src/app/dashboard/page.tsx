@@ -24,6 +24,8 @@ import {
 
 type AnalysisStage = 'idle' | 'uploading' | 'parsing' | 'analyzing' | 'generating' | 'complete' | 'error';
 
+const SNAPSHOT_COMMAND = 'lops snapshot --output snapshot.json';
+
 interface AnalysisResult {
   sessionId: string;
   issueType: string;
@@ -113,7 +115,7 @@ export default function DashboardPage() {
   const copyCommand = async () => {
     setCopyError(null);
     try {
-      await navigator.clipboard.writeText('latchops snapshot --pretty > snapshot.json');
+      await navigator.clipboard.writeText(SNAPSHOT_COMMAND);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -216,14 +218,13 @@ export default function DashboardPage() {
         <div className="mb-12">
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent-green mb-4 flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent-green pulse-dot" />
-            {t("Import / air-gapped analysis")}
+            {t("Snapshot import")}
           </p>
           <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-text-primary">
             {t("Import a snapshot for analysis")}
           </h1>
           <p className="mt-3 text-text-secondary text-lg max-w-2xl">
-            {t('Use the CLI to send a snapshot from your repository. Choose a JSON file here when direct transfer is unavailable.')}{' '}
-            <code className="px-1.5 py-0.5 bg-bg-tertiary rounded font-mono text-sm">latchops send</code>
+            {t('Capture a JSON snapshot from your repository and upload it here for analysis. Your web sign-in is enough for this upload.')}
           </p>
         </div>
 
@@ -243,7 +244,7 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-3 bg-bg-primary border border-border-color rounded-lg p-4 font-mono text-sm">
                     <span className="text-text-muted select-none">$</span>
                     <code className="text-text-primary flex-1 !bg-transparent">
-                      latchops snapshot --pretty &gt; snapshot.json
+                      {SNAPSHOT_COMMAND}
                     </code>
                     <button
                       type="button"
@@ -403,25 +404,25 @@ export default function DashboardPage() {
               <SideItem
                 icon={GitMerge}
                 title={t("Merge conflicts")}
-                description={t("Conflict blocks with per-hunk explanations and resolution choices")}
+                description={t("Inspect captured conflict excerpts and review the available recovery alternatives.")}
                 tone="text-accent-yellow"
               />
               <SideItem
                 icon={GitBranch}
                 title={t("Detached HEAD")}
-                description={t("Navigate commit history and recover branch position safely")}
+                description={t("Identify a detached HEAD and inspect the suggested branch recovery steps.")}
                 tone="text-accent-blue"
               />
               <SideItem
                 icon={RotateCcw}
                 title={t("Stuck rebases")}
-                description={t("Step-by-step recovery with full undo support at every stage")}
+                description={t("Identify an in-progress rebase and review the plan’s prerequisites and cautions.")}
                 tone="text-accent-purple"
               />
               <SideItem
                 icon={Shield}
-                title={t("Reversible by design")}
-                description={t("Every action includes explicit undo paths using git reflog")}
+                title={t("Snapshot verification")}
+                description={t("Compare a fresh snapshot against the original after you make changes locally.")}
                 tone="text-accent-green"
               />
             </div>
@@ -429,11 +430,10 @@ export default function DashboardPage() {
         </div>
 
         {/* Guarantees strip */}
-        <div className="mt-14 grid grid-cols-2 md:grid-cols-4 divide-x divide-border-color rounded-xl border border-border-color overflow-hidden">
-          <StatCell value="100%" label={t("reversible actions")} />
+        <div className="mt-14 grid grid-cols-1 sm:grid-cols-3 divide-x divide-border-color rounded-xl border border-border-color overflow-hidden">
           <StatCell value="read-only" label={t("snapshot capture")} />
           <StatCell value="schema" label={t("validated plans")} />
-          <StatCell value="reflog" label={t("safety fallback")} />
+          <StatCell value="JSON" label={t("Snapshot verification")} />
         </div>
       </div>
     </main>

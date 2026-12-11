@@ -54,7 +54,7 @@ export default function VerifyTab({ data }: { data: IncidentData }) {
         <h2 className="text-lg font-semibold mb-2">{t("Verify Your Progress")}</h2>
         <p className="text-text-secondary">
           {t('After following the plan, capture a new snapshot and upload its JSON to compare the repository before and after recovery.')}
-          {' '}<code className="rounded bg-bg-tertiary px-2 py-1">latchops snapshot</code>
+          {' '}<code className="rounded bg-bg-tertiary px-2 py-1">lops snapshot --output after.json</code>
         </p>
       </div>
 
