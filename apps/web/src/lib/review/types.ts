@@ -116,6 +116,8 @@ export interface ValidationReport {
   unsupportedClaims: number;
   warnings: string[];
   rejectionReasons: string[];
+  decisionUsefulness?: { status: 'pass' | 'fail'; reasons: string[] };
+  groundingStatus?: 'accepted' | 'rejected';
   /** String-encoded scalars ("true", "null") converted before schema check; content is never rewritten. */
   normalizations?: string[];
 }

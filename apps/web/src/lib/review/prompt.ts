@@ -46,6 +46,52 @@ export const SYSTEM_PROMPT_V3 = [
   '12. A branch name or path must appear in the evidence cited for that statement. Do not say which side modified or deleted a file unless the cited evidence states that direction.',
 ].join('\n');
 
+/** Format examples only. They are not evidence for the incident under review. */
+export const V3_FEW_SHOT_EXAMPLES = [
+  {
+    schemaVersion: 1,
+    recommendedAlternativeId: null,
+    humanDecisionNeeded: 'A person must choose which cited value to keep.',
+    summary: 'One captured key differs. The example does not decide the side.',
+    uncertainties: ['The example does not show which side should be kept.'],
+    claims: [{
+      id: 'C1',
+      text: 'The example hunk shows PORT=8443 on ours.',
+      type: 'state',
+      key: true,
+      citations: ['E1'],
+      confidence: 'high',
+      basis: 'fact',
+    }],
+  },
+  {
+    schemaVersion: 1,
+    recommendedAlternativeId: null,
+    humanDecisionNeeded: 'A person must decide because the base value is unknown.',
+    summary: 'The example hunk does not contain the pre-merge value.',
+    uncertainties: ['The pre-merge base value is not in the example hunk.'],
+    claims: [{
+      id: 'C1',
+      text: 'The pre-merge value of the example key is unknown.',
+      type: 'state',
+      key: true,
+      citations: ['E1'],
+      confidence: 'low',
+      basis: 'unknown',
+    }],
+  },
+] as const;
+
+/** Few-shot v3. SYSTEM_PROMPT_V3 itself stays the zero-shot baseline. */
+export const SYSTEM_PROMPT_V3_FEW_SHOT = [
+  SYSTEM_PROMPT_V3,
+  'Format examples follow. Do not copy their facts, ids, or recommendation into the incident answer.',
+  `Example 1:\n${JSON.stringify(V3_FEW_SHOT_EXAMPLES[0])}`,
+  `Example 2:\n${JSON.stringify(V3_FEW_SHOT_EXAMPLES[1])}`,
+].join('\n');
+
+export type PromptVariant = 'baseline' | 'few-shot';
+
 /** JSON schema passed to the model runtime for constrained decoding. */
 export const OUTPUT_JSON_SCHEMA = {
   type: 'object',
@@ -112,8 +158,12 @@ function render(items: EvidenceItem[], knowledge: KnowledgeChunk[]): string {
  * direct: every evidence item and the whole runbook are injected.
  * rag:    pinned core facts + BM25-selected evidence + top runbook chunks.
  */
-export function buildPrompt(items: EvidenceItem[], mode: ExplanationMode, options?: { pipeline?: 1 | 2 | 3 }): BuiltPrompt {
+export function buildPrompt(items: EvidenceItem[], mode: ExplanationMode, options?: { pipeline?: 1 | 2 | 3; promptVariant?: PromptVariant }): BuiltPrompt {
   const pipeline = options?.pipeline ?? 1;
+  const promptVariant = options?.promptVariant ?? 'baseline';
+  if (promptVariant === 'few-shot' && pipeline !== 3) {
+    throw new Error('The few-shot prompt is only defined for pipeline v3. The v3 baseline prompt is unchanged.');
+  }
   let evidence = items;
   let knowledge = KNOWLEDGE_BASE;
   let retrievalQuery: string | null = null;
@@ -133,7 +183,7 @@ export function buildPrompt(items: EvidenceItem[], mode: ExplanationMode, option
   ].join('\n\n');
   return {
     mode,
-    system: pipeline === 3 ? SYSTEM_PROMPT_V3 : pipeline === 2 ? SYSTEM_PROMPT_V2 : SYSTEM_PROMPT,
+    system: pipeline === 3 ? (promptVariant === 'few-shot' ? SYSTEM_PROMPT_V3_FEW_SHOT : SYSTEM_PROMPT_V3) : pipeline === 2 ? SYSTEM_PROMPT_V2 : SYSTEM_PROMPT,
     user,
     evidenceIds: evidence.map((item) => item.id),
     knowledgeIds: knowledge.map((chunk) => chunk.id),

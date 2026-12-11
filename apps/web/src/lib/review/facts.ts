@@ -49,6 +49,18 @@ export function parseAssignments(block: string): Map<string, string> {
   return values;
 }
 
+// A complete numeric TypeScript constant declaration is directly observable.
+// Do not evaluate expressions, infer values, or accept a clipped declaration.
+export function parseAssignmentsV3(block: string, path: string): Map<string, string> {
+  const values = parseAssignments(block);
+  if (!path.endsWith('.ts')) return values;
+  for (const line of block.split('\n')) {
+    const match = /^\s*export\s+const\s+([A-Z][A-Z0-9_]*)\s*=\s*(\d+)\s*;\s*$/.exec(line);
+    if (match) values.set(match[1], match[2]);
+  }
+  return values;
+}
+
 function parseConflict(text: string): { path: string | null; lines: string | null; ours: string; theirs: string } {
   const path = text.match(/^path=([^;\n]+)/m)?.[1]?.trim() ?? null;
   const lines = text.match(/\blines=(\d+-\d+)/)?.[1] ?? null;
@@ -146,7 +158,7 @@ export function extractFacts(items: EvidenceItem[]): FactSheet {
   };
 }
 
-const TRUNCATION_MARK = /…\[(\d+) chars truncated\]/;
+const TRUNCATION_MARK = /…\[(\d+) chars truncated\]|(?:^|\n)\.\.\. \[truncated\]\s*$/;
 const METADATA_LINE = /^truncation_metadata ours=(truncated|complete) omitted_chars=\d+; theirs=(truncated|complete) omitted_chars=\d+\s*$/m;
 
 export function conflictTruncation(text: string): { ours: boolean; theirs: boolean } {
@@ -176,8 +188,8 @@ export function extractFactsV3(items: EvidenceItem[]): FactSheet {
     const truncation = conflictTruncation(item.text);
     if (truncation.ours || truncation.theirs) sawTruncation = true;
     const parsed = parseConflict(item.text.replace(METADATA_LINE, ''));
-    const ours = parseAssignments(parsed.ours);
-    const theirs = parseAssignments(parsed.theirs);
+    const ours = parseAssignmentsV3(parsed.ours, conflict.path);
+    const theirs = parseAssignmentsV3(parsed.theirs, conflict.path);
     const keys = [...new Set([...ours.keys(), ...theirs.keys()])].sort();
     const changes: AssignmentChange[] = [];
     for (const key of keys) {
@@ -245,7 +257,7 @@ export interface ConflictSides {
 }
 
 /** Every KEY=VALUE on each side, including keys whose values match. */
-export function conflictSides(items: EvidenceItem[]): ConflictSides[] {
+export function conflictSides(items: EvidenceItem[], pipeline?: 3): ConflictSides[] {
   const sides: ConflictSides[] = [];
   for (const item of items.filter((entry) => entry.kind === 'conflict')) {
     const parsed = parseConflict(item.text);
@@ -254,8 +266,8 @@ export function conflictSides(items: EvidenceItem[]): ConflictSides[] {
       evidenceId: item.id,
       source: item.source,
       path: parsed.path,
-      ours: parseAssignments(parsed.ours),
-      theirs: parseAssignments(parsed.theirs),
+      ours: pipeline === 3 ? parseAssignmentsV3(parsed.ours, parsed.path) : parseAssignments(parsed.ours),
+      theirs: pipeline === 3 ? parseAssignmentsV3(parsed.theirs, parsed.path) : parseAssignments(parsed.theirs),
     });
   }
   return sides;

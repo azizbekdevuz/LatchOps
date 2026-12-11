@@ -7,6 +7,24 @@ export interface LlmResult {
   promptTokens: number | null;
   outputTokens: number | null;
   latencyMs: number;
+  /** Model id returned by the API. Null when the response does not name one. */
+  actualModel?: string | null;
+  /** Upstream host named by the API. Null when the response does not name one. */
+  servedBy?: string | null;
+  /** Known quantizer tag or local runtime field. Null when neither is available. */
+  quantization?: string | null;
+  /** Reported USD cost. Null when the API does not report a price. */
+  costUsd?: number | null;
+  reasoningTokens?: number | null;
+  stopReason?: string | null;
+  /** Subset of input tokens, except Anthropic cache writes which are separately priced. */
+  cacheWriteTokens?: number | null;
+  cacheReadTokens?: number | null;
+  uncachedInputTokens?: number | null;
+  requestId?: string | null;
+  inferenceGeo?: string | null;
+  speed?: string | null;
+  serviceTier?: string | null;
 }
 
 export interface LlmProvider {
@@ -23,20 +41,76 @@ export const MAX_OUTPUT_TOKENS = 1200;
 /** Identical settings for every explanation call. The fixture provider does not sample; a live provider must. */
 export const EXPLANATION_SAMPLING = { temperature: 0, seed: 7, maxOutputTokens: MAX_OUTPUT_TOKENS } as const;
 
-export function ollamaProvider(opts: { baseUrl?: string; model?: string; timeoutMs?: number } = {}): LlmProvider {
+const KNOWN_QUANTIZATION = ['q4_K_M', 'q5_K_M', 'q3_K_L', 'q3_K_M', 'q3_K_S', 'q4_K_S', 'q5_K_S', 'q6_K', 'q8_0', 'q5_1', 'q5_0', 'q4_1', 'q4_0', 'q2_K', 'fp16', 'bf16', 'f16'];
+
+/** Quantization named by the model id. A bare name such as `qwen2.5:3b` returns null. */
+export function quantizationFromModelId(model: string): string | null {
+  const haystack = model.toLowerCase();
+  return KNOWN_QUANTIZATION.find((tag) => haystack.includes(tag.toLowerCase())) ?? null;
+}
+
+export function ollamaProvider(opts: {
+  baseUrl?: string;
+  model?: string;
+  timeoutMs?: number;
+  /** Defaults to the v1 schema. A benchmark passes the pipeline schema. */
+  schema?: unknown;
+  fetchImpl?: typeof fetch;
+  /** Explicit tag from the caller. This is not inferred. */
+  quantization?: string | null;
+  /** Benchmark runs set this. The live provider does not pull a missing model. */
+  requireInstalled?: boolean;
+  maxOutputTokens?: number;
+  contextWindow?: number;
+} = {}): LlmProvider {
   const baseUrl = (opts.baseUrl ?? process.env.REVIEW_OLLAMA_URL ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
   const model = opts.model ?? process.env.REVIEW_OLLAMA_MODEL ?? 'qwen2.5:3b';
   const timeoutMs = opts.timeoutMs ?? (Number(process.env.REVIEW_OLLAMA_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS);
   const host = new URL(baseUrl).hostname;
+  const fetchImpl = opts.fetchImpl ?? fetch;
   return {
     id: 'ollama',
     model,
     local: host === '127.0.0.1' || host === 'localhost' || host === '::1',
     async complete(prompt) {
-      const result = await ollamaChat({ baseUrl, model, timeoutMs, system: prompt.system, user: prompt.user, format: OUTPUT_JSON_SCHEMA });
-      return { provider: 'ollama', model, ...result };
+      const installed = opts.requireInstalled ? await readInstalledOllamaModel(baseUrl, model, fetchImpl, timeoutMs) : null;
+      const quantization = opts.quantization ?? installed?.quantization ?? quantizationFromModelId(model);
+      const result = await ollamaChat({
+        baseUrl,
+        model,
+        timeoutMs,
+        system: prompt.system,
+        user: prompt.user,
+        format: opts.schema ?? OUTPUT_JSON_SCHEMA,
+        fetchImpl,
+        maxOutputTokens: opts.maxOutputTokens,
+        contextWindow: opts.contextWindow,
+      });
+      return { provider: 'ollama', model, quantization, actualModel: model, servedBy: null, costUsd: null, ...result };
     },
   };
+}
+
+async function readInstalledOllamaModel(baseUrl: string, model: string, fetchImpl: typeof fetch, timeoutMs: number): Promise<{ quantization: string | null }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(`${baseUrl}/api/show`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({ name: model }),
+    });
+    if (response.status === 404) {
+      throw new Error(`Ollama model ${model} is not installed. This run does not download models.`);
+    }
+    if (!response.ok) throw new Error(`Ollama HTTP ${response.status}: ${(await response.text()).slice(0, 200)}`);
+    const body = await response.json() as { details?: { quantization_level?: unknown } };
+    const level = body.details?.quantization_level;
+    return { quantization: typeof level === 'string' && level.trim() ? level.trim() : null };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** One deterministic (temperature 0, seed 7) chat call against a local Ollama runtime. */
@@ -47,13 +121,17 @@ export async function ollamaChat(input: {
   user: string;
   format: unknown;
   timeoutMs?: number;
-}): Promise<Pick<LlmResult, 'raw' | 'promptTokens' | 'outputTokens' | 'latencyMs'>> {
+  fetchImpl?: typeof fetch;
+  maxOutputTokens?: number;
+  contextWindow?: number;
+}): Promise<Pick<LlmResult, 'raw' | 'promptTokens' | 'outputTokens' | 'latencyMs' | 'stopReason'>> {
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), input.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   try {
-    const response = await fetch(`${input.baseUrl}/api/chat`, {
+    const response = await (input.fetchImpl ?? fetch)(`${input.baseUrl}/api/chat`, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
       body: JSON.stringify({
@@ -64,8 +142,8 @@ export async function ollamaChat(input: {
         options: {
           temperature: EXPLANATION_SAMPLING.temperature,
           seed: EXPLANATION_SAMPLING.seed,
-          num_ctx: 8192,
-          num_predict: EXPLANATION_SAMPLING.maxOutputTokens,
+          num_ctx: input.contextWindow ?? 8192,
+          num_predict: input.maxOutputTokens ?? EXPLANATION_SAMPLING.maxOutputTokens,
         },
         messages: [
           { role: 'system', content: input.system },
@@ -82,6 +160,7 @@ export async function ollamaChat(input: {
       promptTokens: final?.prompt_eval_count ?? null,
       outputTokens: final?.eval_count ?? null,
       latencyMs: Date.now() - started,
+      stopReason: final?.done_reason ?? (final ? null : 'incomplete'),
     };
   } finally {
     clearTimeout(timer);
@@ -94,6 +173,7 @@ interface OllamaChunk {
   error?: string;
   prompt_eval_count?: number;
   eval_count?: number;
+  done_reason?: string;
 }
 
 async function readOllamaStream(response: Response): Promise<{ content: string; final: OllamaChunk | null }> {

@@ -17,6 +17,7 @@ export interface ValidationContext {
   knowledge: KnowledgeChunk[];
   plan: RecoveryPlanV1;
   signals: RepoSignalsV1;
+  pipeline?: 3;
 }
 
 const NUMBER_WORDS: Record<string, number> = {
@@ -122,21 +123,43 @@ function nearestSide(before: string, aliases: { ours: string[]; theirs: string[]
   return best?.side ?? null;
 }
 
+/** Bind a side qualifier immediately after a value, e.g. "5000 on the current side". */
+function followingSide(after: string, aliases: ReturnType<typeof sideAliases>) {
+  const options = (['ours', 'theirs'] as const).flatMap((side) =>
+    aliases[side].map((alias) => ({ side, alias }))).sort((a, b) => b.alias.length - a.alias.length);
+  for (const { side, alias } of options) {
+    const literal = alias.replace(/[.*+?^$(){}|\[\]\\]/g, '\\$&');
+    const match = new RegExp('^\\s+(?:on|in)\\s+(?:the\\s+)?' + literal + '(?![a-z0-9_/])(?:\\s+(?:side|branch)\\b)?', 'i').exec(after);
+    if (match) return { side, length: match[0].length };
+  }
+  return null;
+}
+
 /** Side, path, and value must match a cited conflict hunk, not a source string that merely contains the same tokens. */
 function structuredAssignmentProblems(claim: ExplanationClaim, ctx: ValidationContext, validCitations: string[]): string[] {
-  if (conflictSides(ctx.items).length === 0) return [];
-  const cited = conflictSides(ctx.items.filter((item) => validCitations.includes(item.id)));
+  if (conflictSides(ctx.items, ctx.pipeline).length === 0) return [];
+  const cited = conflictSides(ctx.items.filter((item) => validCitations.includes(item.id)), ctx.pipeline);
   const aliases = sideAliases(extractFacts(ctx.items));
   const problems: string[] = [];
   for (const sentence of claim.text.split(/(?<=[.!?])\s+/)) {
     const paths = extractEntities(sentence).filter((entity) => /\.[a-z0-9]+$/i.test(entity));
+    let consumedQualifier = 0;
     for (const match of sentence.matchAll(new RegExp(ASSIGN_RE.source, 'g'))) {
       const normalized = normalizeAssign(match[0]);
       const eq = normalized.indexOf('=');
       const key = normalized.slice(0, eq);
       const value = normalized.slice(eq + 1);
-      const before = sentence.slice(Math.max(0, (match.index ?? 0) - 80), match.index ?? 0);
-      const side = nearestSide(before, aliases);
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      const before = sentence.slice(Math.max(consumedQualifier, start - 80), start);
+      const prefixSide = nearestSide(before, aliases);
+      const suffix = ctx.pipeline === 3 ? followingSide(sentence.slice(end), aliases) : null;
+      if (suffix) consumedQualifier = end + suffix.length;
+      if (suffix && prefixSide && suffix.side !== prefixSide) {
+        problems.push('side reversal: conflicting side qualifiers for ' + key + '=' + value);
+        continue;
+      }
+      const side = suffix?.side ?? prefixSide;
       const rows = cited.filter((row) => lookupSide(row.ours, key) !== null || lookupSide(row.theirs, key) !== null);
       const holds = (row: (typeof rows)[number], which: 'ours' | 'theirs' | null) => {
         const actual = which ? lookupSide(row[which], key) : null;
@@ -181,7 +204,16 @@ function checkClaim(claim: ExplanationClaim, ctx: ValidationContext): ClaimCheck
   }
 
   const corpus = corpusOf(validCitations, ctx);
-  const missingEntities = extractEntities(claim.text).filter((entity) => !corpus.includes(entity.toLowerCase()));
+  // This phrase is a label for a checked sequence, not a path. Authorize
+  // it only if a cited hunk has every exact, correctly attributed pair.
+  const split = /\bthe same on\/off split appears through FLAG_(\d+)\.?$/i.exec(claim.text);
+  const end = split ? Number(split[1]) : 0;
+  const verifiedSplit = ctx.pipeline === 3 && end >= 1 && end <= 1000 && [...claim.text.matchAll(/\bon\/off\b/gi)].length === 1
+    && conflictSides(ctx.items.filter((item) => validCitations.includes(item.id)), 3)
+      .some((row) => claim.text.includes(row.path) && Array.from({ length: end }, (_, index) => index + 1)
+        .every((n) => row.ours.get('FLAG_' + n) === 'on_' + n && row.theirs.get('FLAG_' + n) === 'off_' + n));
+  const missingEntities = extractEntities(claim.text).filter((entity) =>
+    !(entity.toLowerCase() === 'on/off' && verifiedSplit) && !corpus.includes(entity.toLowerCase()));
   if (missingEntities.length > 0) reasons.push(`not found in cited items: ${missingEntities.join(', ')}`);
 
   if (claim.basis === 'unknown' && claim.confidence === 'high') {

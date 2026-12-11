@@ -1,6 +1,5 @@
 import { conflictSides } from './facts';
-import type { BuiltPrompt } from './prompt';
-import type { EvidenceItem, ExplanationOutput, ValidationReport } from './types';
+import type { ExplanationOutput, ValidationReport } from './types';
 import { emptyReport, extractJsonObject, validateExplanation, type ValidationContext } from './validate';
 
 const ASSIGN_RE = /\b[A-Z][A-Z0-9_]{2,}\s*=\s*[^\s,;)'"`]+/g;
@@ -35,11 +34,11 @@ function assignmentKeys(text: string): string[] {
  */
 export function resolveAssignmentSpans(
   claim: { id?: string; text: string; citations: string[] },
-  ctx: { prompt: Pick<BuiltPrompt, 'contextIds'>; items: EvidenceItem[] },
+  ctx: Pick<ValidationContext, 'prompt' | 'items' | 'pipeline'>,
 ): SpanResolution {
   const allowed = new Set(ctx.prompt.contextIds);
   const cited = claim.citations.filter((id) => allowed.has(id) && id.startsWith('E'));
-  const sides = conflictSides(ctx.items.filter((item) => cited.includes(item.id)));
+  const sides = conflictSides(ctx.items.filter((item) => cited.includes(item.id)), ctx.pipeline);
   const keys = assignmentKeys(claim.text);
   if (keys.length === 0) return { claimId: claim.id ?? '', spans: [], unresolved: [] };
   const unresolved: string[] = [];
@@ -118,7 +117,7 @@ export function rawV2SchemaErrors(value: unknown): string[] {
 
 export function adaptV2ModelOutput(
   parsed: unknown,
-  ctx: { prompt: Pick<BuiltPrompt, 'contextIds'>; items: EvidenceItem[] },
+  ctx: Pick<ValidationContext, 'prompt' | 'items' | 'pipeline'>,
 ): { value: unknown; resolutions: SpanResolution[] } | null {
   if (rawV2SchemaErrors(parsed).length > 0) return null;
   const root = structuredClone(parsed) as Record<string, unknown>;

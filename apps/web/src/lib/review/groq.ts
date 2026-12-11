@@ -44,11 +44,13 @@ export interface GroqProviderOptions {
   schema?: unknown;
   /** v2 evaluation sets this so a 429 stays visible and is paced by the runner. */
   surfaceRateLimits?: boolean;
+  maxOutputTokens?: number;
 }
 
 interface GroqCompletion {
-  choices?: Array<{ message?: { content?: string | null } }>;
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
+  model?: string;
+  choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
   error?: { message?: string };
 }
 
@@ -258,7 +260,8 @@ export async function groqChat(input: {
   baseUrl?: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
-}): Promise<Pick<LlmResult, 'raw' | 'promptTokens' | 'outputTokens' | 'latencyMs'>> {
+  maxOutputTokens?: number;
+}): Promise<Pick<LlmResult, 'raw' | 'promptTokens' | 'outputTokens' | 'latencyMs' | 'actualModel' | 'servedBy' | 'costUsd' | 'reasoningTokens' | 'stopReason'>> {
   const fetchImpl = input.fetchImpl ?? fetch;
   const sleep = input.sleep ?? defaultSleep;
   const started = Date.now();
@@ -273,7 +276,7 @@ export async function groqChat(input: {
     ],
     temperature: GROQ_GENERATION.temperature,
     seed: GROQ_GENERATION.seed,
-    max_completion_tokens: GROQ_GENERATION.maxOutputTokens,
+    max_completion_tokens: input.maxOutputTokens ?? GROQ_GENERATION.maxOutputTokens,
     reasoning_effort: GROQ_GENERATION.reasoningEffort,
     include_reasoning: GROQ_GENERATION.includeReasoning,
     response_format: groqResponseFormat(schema),
@@ -283,6 +286,7 @@ export async function groqChat(input: {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), input.timeoutMs);
     let response: Response;
+    let bodyText: string;
     try {
       response = await fetchImpl(url, {
         method: 'POST',
@@ -290,6 +294,7 @@ export async function groqChat(input: {
         body,
         signal: controller.signal,
       });
+      bodyText = await response.text();
     } catch (error) {
       const name = error instanceof Error ? error.name : '';
       if (name === 'AbortError') throw new Error(`Groq request timed out after ${input.timeoutMs}ms`);
@@ -305,7 +310,6 @@ export async function groqChat(input: {
         continue;
       }
     }
-    const bodyText = await response.text();
     if (!response.ok) {
       throw new Error(formatGroqHttpError(response.status, bodyText, input.apiKey, response.headers, schema));
     }
@@ -322,6 +326,11 @@ export async function groqChat(input: {
       promptTokens: parsed.usage?.prompt_tokens ?? null,
       outputTokens: parsed.usage?.completion_tokens ?? null,
       latencyMs: Date.now() - started,
+      actualModel: typeof parsed.model === 'string' ? parsed.model : null,
+      servedBy: null,
+      costUsd: null,
+      reasoningTokens: parsed.usage?.completion_tokens_details?.reasoning_tokens ?? null,
+      stopReason: parsed.choices?.[0]?.finish_reason ?? null,
     };
   }
 }
@@ -353,6 +362,7 @@ export function groqProvider(opts: GroqProviderOptions = {}): LlmProvider {
         baseUrl: opts.baseUrl,
         fetchImpl: opts.fetchImpl,
         sleep: opts.sleep,
+        maxOutputTokens: opts.maxOutputTokens,
       });
       return { provider: 'groq', model, ...result };
     },
