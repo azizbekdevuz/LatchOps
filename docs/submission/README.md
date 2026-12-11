@@ -12,15 +12,27 @@ Git 병합 충돌 사고 한 종류를 대상으로 **증거 → 근거 있는 A
 | [EVALUATION_KO.md](./EVALUATION_KO.md) | 평가 방법, 시나리오 목록, 측정 결과, 재현 명령 |
 | [DEMO_SCRIPT_KO.md](./DEMO_SCRIPT_KO.md) | 시연 녹화 대본 (녹화 파일은 포함되어 있지 않음) |
 | [SUBMISSION_CHECKLIST_KO.md](./SUBMISSION_CHECKLIST_KO.md) | 제출 체크리스트 |
+| [SUBMISSION_AUDIT_2026-12-07.md](./SUBMISSION_AUDIT_2026-12-07.md) | 최종 검증 및 프리미엄 평가의 남은 조건 |
+| [FINAL_EVIDENCE_2026-12-07.md](./FINAL_EVIDENCE_2026-12-07.md) | 프리미엄 결과 재검토, 요구사항별 근거, 최종 검증 상태 |
+| [HELD_OUT_PROTOCOL_2026-12-07.md](./HELD_OUT_PROTOCOL_2026-12-07.md) | 별도 평가 시나리오, 채점 기준, 고정 입력, 호출 비용 상한 |
+| [HELD_OUT_EVALUATION_2026-12-07.md](./HELD_OUT_EVALUATION_2026-12-07.md) | 고정 평가 원본 결과, 실제 1/5 통과, 비용 및 근거 검토 |
+| [STRUCTURED_EVIDENCE_REVISION_2026-12-07.md](./STRUCTURED_EVIDENCE_REVISION_2026-12-07.md) | 구조화 증거 개선과 별도 오프라인 재검증 |
+| [RECOVERY_ORACLE_EVALUATION.md](./RECOVERY_ORACLE_EVALUATION.md) | 격리 Git 복구 과제 및 독립 판정 설계 |
+| [LOCAL_DEMO.md](./LOCAL_DEMO.md) | 로컬 실행, 브라우저 데모, CLI 가져오기 및 오프라인 모델 픽스처 |
+| [LOCAL_SUBMISSION_VERIFICATION.md](./LOCAL_SUBMISSION_VERIFICATION.md) | 실제 로컬 UI 검증, 원본 평가 결과와 제출 범위 |
+| [FINAL_AI_RELIABILITY_2026-12-08.md](./FINAL_AI_RELIABILITY_2026-12-08.md) | 운영 설명 경로 검증, 5개 오프라인 사례, 실시간 평가 비용 차단 근거 |
+| [FINAL_AI_RELIABILITY_STAGE_A_2026-12-08.md](./FINAL_AI_RELIABILITY_STAGE_A_2026-12-08.md) | Claude 실호출 두 건, 독립 근거 검토, 비용, 후속 렌더링 수정 |
+| [DECISION_QUALITY_2026-12-08.md](./DECISION_QUALITY_2026-12-08.md) | 21개 시나리오 의사결정 검사, 새 품질 기준, 오프라인 재생 및 비용 정산 |
+| [FINAL_RELIABILITY_LIVE_2026-12-10.md](./FINAL_RELIABILITY_LIVE_2026-12-10.md) | Stage B 3/3, 새 Git 평가 17/20, 실패 원인과 실제 토큰 비용 |
 | [REFERENCES_KO.md](./REFERENCES_KO.md) | 참고문헌 (국내 법령·지침·연구 포함, 링크 확인) |
-| [results/](./results/) | 평가 하네스가 자동 생성한 원본 결과(JSON/Markdown). 손으로 고친 수치 없음. LLM 집계 파일은 없음 |
+| [results/](./results/) | 결정론적 평가, 모델 벤치마크 원본, 별도로 표시한 오프라인 재생 결과(JSON/Markdown) |
 
 ## 빠른 실행
 
 ```powershell
-pnpm install
+pnpm install --frozen-lockfile
 pnpm review:setup        # 엔진 빌드 + review Prisma 클라이언트 생성
 pnpm review:dev          # http://127.0.0.1:3000/review
 ```
 
-로컬 모델 설명을 쓰려면 [Ollama](https://ollama.com)를 설치하고 `ollama pull qwen2.5:3b`를 실행합니다. 모델이 없어도 증거·승인·격리 실행은 모두 동작합니다.
+로컬 모델 설명은 설치된 Ollama 모델을 선택하거나 별도로 표시된 오프라인 픽스처를 사용할 수 있습니다. 모델이 없어도 증거·검사 안내·승인·격리 실행은 동작합니다. 프로덕션 모드 로컬 실행은 `pnpm build:vercel` 이후 `pnpm review:start`를 사용합니다. [데모 절차](./LOCAL_DEMO.md)

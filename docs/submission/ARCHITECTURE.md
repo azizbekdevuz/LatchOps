@@ -1,13 +1,15 @@
 # LatchOps Recovery Review — 아키텍처
 
-> 범위: 사고 유형 1개(`merge_conflict`), 로컬 전용(localhost + 로컬 Ollama + 로컬 SQLite), Next.js/TypeScript/Prisma.
-> 표기: **[기존]** = 이번 학기 이전부터 저장소에 있던 모듈(재사용, 수정 없음), **[신규]** = 이번 최종 제출을 위해 새로 구현한 모듈.
+> 사고 유형은 `merge_conflict`입니다. Review API와 복구 실행은 루프백으로 제한하며 검토 레코드는 로컬 SQLite에 저장합니다. 아래 흐름도는 기본 Ollama 경로를 보여 줍니다.
+> 표기: **[기존]**은 재사용한 모듈, **[신규]**는 Recovery Review에 추가한 모듈입니다. 상태 캡처와 계획의 안전 보강은 아래 기능표에 기록했습니다.
 
 ## 1. 전체 구성
 
+선택적으로 Claude Opus 5.5를 사용할 수 있습니다. 사용자가 현재 근거 스냅샷과 모델에 대해 전송에 동의하고 생성 버튼을 누르면, 서버가 비용을 먼저 예약한 후 허용된 근거만 Anthropic으로 전송합니다. 구조화된 응답은 Ollama와 동일한 로컬 검증을 거칩니다. 요청이 차단되거나 응답이 검증을 통과하지 못하면 사용자는 로컬 근거와 확인 절차를 계속 볼 수 있습니다. 복구 승인과 실행은 이 설명 경로와 독립적입니다. [Claude 설정과 비용 제한](../../README.md#optional-hosted-claude-for-local-review)
+
 ```mermaid
 flowchart LR
-  subgraph Existing["기존 LatchOps (재사용, 수정 없음)"]
+  subgraph Existing["기존 LatchOps 엔진"]
     CLI["apps/cli<br/>snapshot / diagnose / plan<br/>(읽기 전용)"]
     SE["packages/state-engine<br/>captureSnapshot → computeRepoSignals"]
     RE["packages/recovery-engine<br/>generateRecoveryPlan / verifyRecovery"]
@@ -20,9 +22,10 @@ flowchart LR
     API["/api/review/*<br/>localhost 전용 Route Handlers"]
     SVC["lib/review/service.ts<br/>유스케이스 오케스트레이션"]
     EV["evidence.ts + redact.ts<br/>번호 매긴 증거 · 비밀값 마스킹 · 해시"]
-    RAG["retrieval.ts + knowledge.ts + prompt.ts<br/>BM25 RAG / 직접 주입"]
-    LLM["llm.ts<br/>로컬 Ollama (JSON schema 강제)"]
-    VAL["validate.ts<br/>fail-closed 근거 검증"]
+    RAG["runtime-explanation.ts + retrieval.ts<br/>Direct / BM25 · 허용된 증거"]
+    FACT["structured-facts.ts<br/>정형 사실, 출처 범위, 검열·미상 상태"]
+    LLM["llm.ts<br/>동의 뒤 루프백 Ollama · JSON 계약"]
+    VAL["structured-pipeline.ts<br/>인용 검증 · 결정적 표시 · 검사 안내"]
     AUTH["authorize.ts<br/>결정적 실행 인가"]
     ISO["isolated.ts<br/>임시 저장소 재현·실행"]
     AUD["audit.ts<br/>해시 체인 감사 로그"]
@@ -33,7 +36,8 @@ flowchart LR
   UI --> API --> SVC
   SVC --> EV
   EV --> SE & RE
-  SVC --> RAG --> LLM --> VAL
+  SVC --> RAG --> FACT --> LLM --> VAL
+  FACT --> VAL
   SVC --> AUTH --> ISO
   ISO --> HS
   ISO --> RE
@@ -45,7 +49,7 @@ flowchart LR
 핵심 원칙은 세 가지입니다.
 
 1. **증거가 먼저**: 모든 판단의 입력은 기존 결정적 엔진이 만든 스냅샷·신호·계획입니다. LLM은 이 증거에 대한 *설명*만 합니다.
-2. **설명은 근거가 있을 때만 표시**: 모든 주장(claim)은 증거 ID(E#)나 런북 ID(K#)를 인용해야 하고, 검증기를 통과하지 못하면 화면에 "보류(withheld)"로만 표시됩니다.
+2. **설명은 근거가 있을 때만 표시**: evidence-v2 응답의 분류별 사실 ID를 서버에서 검증합니다. 원문 값과 발췌는 서버가 증거에서 표시합니다. 모델이 없거나 거절되어도 정형 증거와 검사 단계는 사용할 수 있습니다. 런북은 별도의 UI 참고 자료입니다.
 3. **실행은 사람의 명시적 승인과 결정적 인가 뒤에만**: 실행 명령은 결정적 계획에서만 나오며, 모델 출력은 인가 함수의 입력이 아닙니다.
 
 ## 2. 요청 흐름 (증거 → 설명 → 승인 → 격리 실행)
@@ -58,7 +62,7 @@ sequenceDiagram
   participant S as service.ts
   participant E as state/recovery engine [기존]
   participant M as 로컬 Ollama
-  participant V as validate.ts
+  participant V as structured-pipeline.ts
   participant Z as authorize.ts
   participant I as 임시 Git 저장소
 
@@ -69,10 +73,10 @@ sequenceDiagram
   R->>S: 동의(consent) — evidenceHash + provider에 바인딩
   R->>S: 설명 요청 (mode = rag | direct)
   S->>S: 프롬프트 비밀값 재검사 (발견 시 422, 호출 안 함)
-  S->>M: system + 증거/런북 컨텍스트 (temperature 0, seed 7)
+  S->>M: system + 허용 정형 사실 (temperature 0, seed 7)
   M-->>S: JSON
-  S->>V: 스키마 · 인용 존재 · 엔티티 근거 · 금지 내용 · 핵심 주장 규칙
-  V-->>S: accepted | rejected (rejected면 내용 숨김)
+  S->>V: 로컬 스키마 · 현재 증거의 분류별 인용 검사
+  V-->>S: 수락 또는 보류 + 결정적 증거 화면
   A->>S: 승인/거절 (대안 1개 + 사유, 4-eyes, TTL 30분)
   R->>S: 격리 실행 요청
   S->>I: 같은 시나리오를 새 임시 저장소에 재현 → 상태 재캡처 → 해시 재계산

@@ -6,7 +6,7 @@
 
 **Classify a dangerous Git state, explain it from evidence, and recover only after a person approves.**
 
-LatchOps is a local safety layer for repository recovery. Deterministic engines classify the snapshot and write the plan. A local model may explain that evidence, but only with consent, and only claims that cite the evidence are shown. A second person approves one plan alternative. Execution happens in a throwaway repository, never in yours, and never pushes.
+LatchOps is a local safety layer for repository recovery. Deterministic engines classify the snapshot and write the plan. With consent, a model can explain the evidence. Review shows validated explanations with authorized references. A second person approves one plan alternative. Execution happens in a throwaway repository, never in yours, and never pushes.
 
 The current incident type is `merge_conflict`.
 
@@ -17,16 +17,15 @@ The current incident type is `merge_conflict`.
 Open **http://127.0.0.1:3000/review** after:
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm review:setup          # build the engines and generate the review Prisma client
-ollama pull qwen2.5:3b     # optional; evidence, approval, and execution work without it
 pnpm review:dev            # Next.js bound to 127.0.0.1
 ```
 
 Flow: **evidence → grounded explanation → explicit approval → isolated run**.
 
 1. **Evidence.** `@latchops/state-engine` and `@latchops/recovery-engine` capture the snapshot and plan. Recovery Review numbers the facts (`E1`…), redacts secrets, re-scans the result, and hashes it.
-2. **Explanation.** Optional. Consent is bound to that evidence hash and the model provider. Every claim must cite `E#` or runbook `K#`. If a key claim is unsupported, or the text contains a command or a verdict, the explanation is withheld.
+2. **Explanation.** Optional. Ollama is the default. The selected model receives authorized structured facts only after consent. The app validates category-specific references and renders the source-backed values itself. Evidence and inspection remain available when the model is offline or its answer is rejected.
 3. **Approval.** An approver who is not the requester picks one engine alternative and writes a reason. The approval expires in 30 minutes and can be used once.
 4. **Isolated run.** The server rebuilds the incident in a temporary repository, re-hashes it, and runs `authorizeExecution`. Only commands from the approved plan alternative can run. `verifyRecovery` decides `VERIFIED` or `FAILED`. A denied run is `BLOCKED`.
 
@@ -37,7 +36,17 @@ pnpm review:eval           # baseline vs Recovery Review -> docs/submission/resu
 
 `REVIEW_EVAL_LLM=1 pnpm review:eval` also calls the local model (direct context vs retrieval). On CPU that takes a long time.
 
-Import a snapshot from your own repository with `pnpm cli snapshot --output snap.json`. Imported reviews are read-only: nothing is executed against that repository.
+To review your own repository, run `pnpm build:cli` from this checkout. From the repository under review, run `node <LatchOps>/apps/cli/dist/index.js snapshot --output snap.json`. Import the file at `/review`. CLI imports are read-only. Keep raw snapshot files private because redaction occurs during import.
+
+For production-mode local Review, run `pnpm build:vercel` then `pnpm review:start`. Use Git, Node 24 and the pnpm version pinned in this repository. Review uses local SQLite; the account and organization pages require PostgreSQL and the configuration in [the environment example](./apps/web/.env.example). Review is disabled on Vercel. The [repeatable local demo](./docs/submission/LOCAL_DEMO.md) includes an offline browser fixture and a walkthrough of approval, denial, and recovery.
+
+### Optional hosted Claude for local Review
+
+1. Set up a dedicated Anthropic workspace with an enforced cap of at most **$10** and a dedicated key. Verify available allowance in the Console. Use custom `REVIEW_ACTORS` with private tokens.
+2. Set `REVIEW_MODEL_PROVIDER=anthropic`, `REVIEW_ANTHROPIC_API_KEY`, and `REVIEW_ANTHROPIC_VERIFIED_ALLOWANCE_USD` in the server's private environment. Enter up to $10 of verified allowance for the lifetime of this ledger. Use one persistent Review SQLite database per workspace and keep it backed up. Use the same ledger on restarts. [Anthropic workspace limits](https://support.claude.com/en/articles/9796807-create-and-manage-workspaces-in-the-claude-console)
+3. In Review, check the model and evidence fingerprint. Grant consent, then select **Generate explanation**. That action sends authorized, redacted facts to Claude Opus 5.5. Consent belongs to the signing actor and this model and snapshot. Revocation blocks subsequent reservations. It cannot retract a request already reserved for dispatch or data already sent.
+
+The application reserves each request at standard global prices, including the full 1,280-token output allowance. It uses at most 80% of the configured allowance, so a $10 configuration admits at most $8 in settled charges plus outstanding reservations. The local balance uses recorded usage and pricing estimates. It cannot query account-wide spend or enforce Anthropic billing. Use the workspace cap as a separate enforcement layer and account for provider reporting delays. Provider failures or ambiguous usage keep their reservation and stop further Claude requests on that ledger. Review continues to show local evidence and inspection steps. The service sends no automatic retries or fallback model calls. [Opus 5.5 pricing](https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5)
 
 Korean submission notes: [`docs/submission/`](./docs/submission/README.md).
 
@@ -75,6 +84,8 @@ pnpm cli snapshot --output snap.json
 
 `snapshot`, `diagnose`, `plan`, and `verify` do not modify the repository they inspect.
 
+Install the packed CLI and its three engine dependencies locally to run `lops` outside the workspace. See the [CLI installation instructions](./apps/cli/README.md#local-install-from-tarballs).
+
 ---
 
 ## Hackathon archive
@@ -87,7 +98,7 @@ The Daytona / Nosana HackSprint proof (`/hacksprint`, `/proof`, sponsor keys) is
 
 - Plans and verdicts come from the engines. The model does not write commands and does not decide `VERIFIED` or `FAILED`.
 - Review scenarios rebuild a fictional checkout-service conflict. They are not a customer repository.
-- A local model call is reported only after it returns. The checked-in deterministic run is 21 scenarios (`docs/submission/results/EVAL_DETERMINISTIC.md`, generated 2026-11-22T12:43:48Z): baseline 13/21, Recovery Review 21/21. The only checked-in model sample is S01 and S10, direct and retrieval, on `qwen2.5:3b`: 0 of 4 explanations accepted. S10 direct is `fetch failed` and was not retried. The sample file's average row still counts that failure as zero tokens. The harness now leaves `error` calls out of token, latency, and cost averages, and that sample was not regenerated. There is no full 11-scenario model comparison. See `docs/submission/EVALUATION_KO.md`.
+- The [archived deterministic evaluation](./docs/submission/results/EVAL_DETERMINISTIC.md) recorded 13/21 for the legacy baseline and 21/21 for Recovery Review. The separate [historical premium model evaluation](./docs/submission/HELD_OUT_EVALUATION_2026-12-07.md) recorded 5/8 in the matched experiment, 6/6 in the selected follow-up, and 1/5 (20%) on the primary held-out cases. The S11-derived challenge passed separately. The revised evidence contract has deterministic and replay coverage. Its live acceptance rate remains unknown.
 - Demo actor tokens on `/review` are local identities, not accounts.
 
 ## Brand assets

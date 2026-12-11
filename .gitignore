@@ -11,11 +11,19 @@ out/
 *.db
 *.sqlite
 .review-data/
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
 
 # Environment
 .env
 .env.local
 .env.*.local
+ops/vps/*-images.env
+ops/vps/db.env
+ops/vps/web.env
+ops/vps/review.env
 
 # IDE
 .vscode/
@@ -25,6 +33,11 @@ out/
 .cursor/review-runs/
 .cursor/milestones/active.json
 .cursor/milestones/*/
+.codex/agents/
+
+# Private handoff notes and externally distributed submission binaries
+docs/internal/
+docs/submission/final/
 
 # OS
 .DS_Store
