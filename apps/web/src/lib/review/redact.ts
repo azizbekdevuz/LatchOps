@@ -42,7 +42,7 @@ const RULES: Rule[] = [
   {
     type: 'secret_assignment',
     pattern:
-      /\b((?:[A-Za-z0-9_]*?)(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|credential)s?[A-Za-z0-9_]*\s*[=:]\s*["']?)(?!\[REDACTED)[^\s"',;]{4,}/gi,
+      /\b((?:[A-Za-z0-9_]*?)(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|credential)s?[A-Za-z0-9_]*\s*[=:]\s*["']?)(?!\[REDACTED)[^\s"',;]+/gi,
     replace: '$1[REDACTED:secret]',
   },
   { type: 'email', pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replace: '[email]' },

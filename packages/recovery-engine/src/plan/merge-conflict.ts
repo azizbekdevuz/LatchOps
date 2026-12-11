@@ -31,11 +31,11 @@ export function planMergeConflict(input: PlanInput): PlanBody {
   const oid = snapshot.branch.oid ?? '';
   const backupBranch = rescueBranchName(oid || 'merge');
 
-  // Concrete `git add <path>` commands for the real unmerged paths, when known.
-  const addResolved =
-    conflictedPaths.length > 0
-      ? git(['add', '--', ...conflictedPaths])
-      : git(['add', '-A']);
+  // -- ends option parsing but does not disable Git pathspec matching.
+  const addResolved = conflictedPaths.length > 0
+    ? git(['add', '--', ...conflictedPaths.map((path) => /[:*?[\\]/.test(path) ? ':(literal)' + path : path)])
+    : null;
+  const incomplete = !addResolved || (snapshot.omittedUnmergedPaths ?? 0) > 0 || (snapshot.omittedConflictBlocks ?? 0) > 0;
 
   // Common inspection steps.
   const steps = orderSteps([
@@ -47,7 +47,7 @@ export function planMergeConflict(input: PlanInput): PlanBody {
         git(['status', '--short', '--branch'], { readOnly: true }),
         git(['diff', '--name-only', '--diff-filter=U'], { readOnly: true }),
       ],
-      expectedOutcome: 'You can see every path that still has conflict markers.',
+      expectedOutcome: 'You can see the unmerged paths, including conflicts without markers.',
       undoStrategy: undoNoop(),
       verification: expectation('Unmerged paths listed.', [], [
         git(['diff', '--name-only', '--diff-filter=U'], { readOnly: true }),
@@ -68,13 +68,14 @@ export function planMergeConflict(input: PlanInput): PlanBody {
     },
   ]);
 
-  const alternatives: RecoveryAlternativeV1[] = [
+  const alternatives: RecoveryAlternativeV1[] = addResolved ? [
     completeMergeAlternative(addResolved),
     abortMergeAlternative(backupBranch, oid),
-  ];
+  ] : [];
 
   const warnings = [
     'Do not assume aborting is correct. Completing the merge preserves the integration work already done.',
+    ...(incomplete ? ['Capture is incomplete. Inspect the entire conflict and review the plan before making changes.'] : []),
   ];
 
   return {
@@ -85,8 +86,8 @@ export function planMergeConflict(input: PlanInput): PlanBody {
     steps,
     alternatives,
     warnings,
-    manualReviewRequired: false,
-    incomplete: false,
+    manualReviewRequired: incomplete,
+    incomplete,
   };
 }
 
@@ -102,9 +103,9 @@ function completeMergeAlternative(addResolved: ReturnType<typeof git>): Recovery
     steps: orderSteps([
       {
         id: 'resolve-conflicts',
-        title: 'Resolve conflict markers',
+        title: 'Resolve unmerged paths',
         description:
-          'Edit each unmerged file to remove <<<<<<< / ======= / >>>>>>> markers and keep the intended content. This is a manual edit; no command performs it.',
+          'Deliberately resolve each unmerged path. For modify/delete conflicts inspect the index stages and decide whether to keep the file or delete it. No command chooses the resolution.',
         commands: [git(['diff', '--diff-filter=U'], { readOnly: true })],
         expectedOutcome: 'Conflict markers are removed and each file contains the intended result.',
         prerequisites: ['You have reviewed both sides of every conflict.'],

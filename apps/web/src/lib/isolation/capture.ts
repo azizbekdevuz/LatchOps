@@ -27,7 +27,7 @@ async function revParse(ws: GitWorkspace, ref: string): Promise<string | null> {
 
 export async function captureSnapshotFromWorkspace(ws: GitWorkspace): Promise<SnapshotV1> {
   const statusRaw = (
-    await ws.execGit(['status', '--porcelain=v2', '--branch', '-z'], { allowFail: true })
+    await ws.execGit(['status', '--porcelain=v2', '--branch', '-z'], { machineOutput: true })
   ).stdout;
   const status = parseStatus(normalizeStatus(statusRaw));
 
@@ -61,7 +61,9 @@ export async function captureSnapshotFromWorkspace(ws: GitWorkspace): Promise<Sn
   }
 
   const unmergedPaths = status.unmergedPaths.slice(0, MAX_UNMERGED_FILES);
-  const extracted = extractConflicts({ repoRoot: ws.repoRoot, unmergedPaths });
+  const extracted = extractConflicts({
+    repoRoot: ws.repoRoot, unmergedPaths, indexStages: statusRaw.includes('\0') ? status.unmergedIndexStages : undefined,
+  });
 
   const platform = toPlatform();
   const gitDir = `${ws.repoRoot.replace(/\\/g, '/')}/.git`;

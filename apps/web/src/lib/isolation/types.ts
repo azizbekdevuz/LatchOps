@@ -17,6 +17,10 @@ export interface ExecOptions {
   timeoutMs?: number;
   /** Cancels the running Git process. The runner sends SIGTERM and then SIGKILL. */
   signal?: AbortSignal;
+  /** Redact command output before truncating a persisted execution trace. */
+  redactOutput?: boolean;
+  /** Machine capture must retain complete NUL-delimited output within the Git runner's own byte limit. */
+  machineOutput?: boolean;
 }
 
 /** Local throwaway repository. Remote sandboxes are not part of this product. */

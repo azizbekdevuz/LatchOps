@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { parseStatus } from './status-parser';
 
+it('proves index stage absence only from a complete, consistent unmerged record', () => {
+  const oid = 'a'.repeat(40);
+  const zero = '0'.repeat(40);
+  const row = 'u UD N... 100644 100644 000000 100644 ' + oid + ' ' + oid + ' ' + zero + ' legacy routes.json';
+  expect(parseStatus(row + '\0').unmergedIndexStages.get('legacy routes.json')).toEqual({
+    base: { presence: 'observed', mode: '100644' }, ours: { presence: 'observed', mode: '100644' }, theirs: { presence: 'absent' },
+  });
+  expect(parseStatus(row).unmergedIndexStages.size).toBe(0);
+  const inconsistent = row.replace(' ' + zero + ' ', ' ' + oid + ' ');
+  expect(parseStatus(inconsistent + '\0').unmergedIndexStages.get('legacy routes.json')?.theirs).toEqual({ presence: 'unknown' });
+});
+
 /** Join porcelain-v2 `-z` records (NUL-terminated) into a single payload. */
 function z(...records: string[]): string {
   return records.map((r) => `${r}\0`).join('');

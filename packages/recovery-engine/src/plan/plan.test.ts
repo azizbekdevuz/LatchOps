@@ -120,6 +120,14 @@ describe('merge conflict plan', () => {
     expect(markResolved.commands[0].args).toEqual(['add', '--', ...conflictedPaths]);
   });
 
+  it('offers no staging or completion commands without a known conflict path', () => {
+    const plan = generateRecoveryPlan({
+      ...input, signals: { ...input.signals, worktree: { ...input.signals.worktree, conflictedPaths: [] } },
+    }, NOW);
+    expect(plan).toMatchObject({ incomplete: true, manualReviewRequired: true, alternatives: [] });
+    expect(plan.steps.every((step) => step.commands.every((command) => command.readOnly))).toBe(true);
+  });
+
   it('marks merge --abort destructive with a backup step and non-guaranteed undo', () => {
     const plan = generateRecoveryPlan(input, NOW);
     const abort = plan.alternatives.find((a) => a.id === 'abort_merge')!;

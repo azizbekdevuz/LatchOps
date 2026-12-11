@@ -70,7 +70,9 @@ export function resolveFromCwd(cwd: string, p: string): string {
  */
 function canonical(p: string): string {
   try {
-    return realpathSync(p);
+    // Native realpath resolves on-disk casing for both spellings on Windows.
+    // The JS implementation can preserve the caller's casing for ancestors.
+    return realpathSync.native(p);
   } catch {
     return resolve(p);
   }

@@ -215,8 +215,8 @@ export const PlanArtifactV1Schema = z.object({
   /** Optional alternative the user intends to follow. */
   selectedAlternativeId: z.string().nullable().default(null),
   plan: RecoveryPlanV1Schema,
-  /** Import lazily to avoid a hard cycle; validated as the RepoSignalsV1 shape. */
-  beforeSignals: z.unknown(),
+  /** Older artifacts can omit this field. The CLI validates the signals separately. */
+  beforeSignals: z.unknown().optional(),
 });
 export type PlanArtifactV1 = z.infer<typeof PlanArtifactV1Schema>;
 
@@ -235,8 +235,9 @@ export type VerificationStatusV1 = z.infer<typeof VerificationStatusV1Schema>;
 
 export const ChangedSignalV1Schema = z.object({
   field: z.string(),
-  before: z.unknown(),
-  after: z.unknown(),
+  // A missing signal is omitted when an undefined value is serialized as JSON.
+  before: z.unknown().optional(),
+  after: z.unknown().optional(),
 });
 export type ChangedSignalV1 = z.infer<typeof ChangedSignalV1Schema>;
 

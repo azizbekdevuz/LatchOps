@@ -15,12 +15,21 @@ export type ConflictBlock = z.infer<typeof ConflictBlockSchema>;
 export const MAX_UNMERGED_FILES = 20;
 export const MAX_CONFLICT_BLOCKS = 8;
 
+const IndexStageSchema = z.discriminatedUnion('presence', [
+  z.object({ presence: z.literal('observed'), mode: z.string().regex(/^[0-7]{6}$/) }),
+  z.object({ presence: z.literal('absent') }),
+  z.object({ presence: z.literal('unknown') }),
+]);
+const ConflictIndexStagesSchema = z.object({ base: IndexStageSchema, ours: IndexStageSchema, theirs: IndexStageSchema });
+export type ConflictIndexStages = z.infer<typeof ConflictIndexStagesSchema>;
+
 // Unmerged file with conflict details
 export const UnmergedFileSchema = z.object({
   path: z.string(),
   stageOurs: z.string().optional(), // mode info
   stageTheirs: z.string().optional(),
   stageBase: z.string().optional(),
+  indexStages: ConflictIndexStagesSchema.optional(),
   conflictBlocks: z.array(ConflictBlockSchema).max(MAX_CONFLICT_BLOCKS),
 });
 

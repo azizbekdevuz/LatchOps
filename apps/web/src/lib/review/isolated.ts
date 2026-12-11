@@ -11,6 +11,7 @@ import { isolatedGitEnv, toEvidence } from '@/lib/isolation/workspace';
 import type { AuthorizationResult } from './authorize';
 import type { RepoSpec } from './scenarios';
 import type { ExecutionVerdict } from './types';
+import { redactText } from './redact';
 
 const FIXED_DATE = '2026-01-05T09:00:00+0900';
 
@@ -36,16 +37,21 @@ export function createReviewWorkspace(): GitWorkspace {
         env,
         timeoutMs: opts.timeoutMs ?? 20_000,
         signal: opts.signal,
+        normalizeNewlines: !opts.machineOutput,
       });
       const evidence = toEvidence(
         'git',
         args,
-        { exitCode: result.exitCode ?? 1, stdout: result.stdout, stderr: result.stderr, durationMs: Date.now() - started },
+        { exitCode: result.exitCode ?? 1,
+          stdout: opts.redactOutput ? redactText(result.stdout).text : result.stdout,
+          stderr: opts.redactOutput ? redactText(result.stderr).text : result.stderr,
+          durationMs: Date.now() - started },
         opts.source ?? 'inspect',
       );
       if (!opts.allowFail && !result.ok) {
         throw new Error(`git ${args.join(' ')} failed (${evidence.exitCode}): ${evidence.stderr || evidence.stdout}`);
       }
+      if (opts.machineOutput) return { ...evidence, stdout: result.stdout };
       return evidence;
     },
     async writeFile(relPath, content) {
@@ -215,6 +221,13 @@ export async function executeAuthorized(input: {
 
   for (const step of [...plan.steps, ...alternative.steps]) {
     if (step.id === 'resolve-conflicts') {
+      if (input.markerGuard !== false) {
+        const paths = input.before.worktree.conflictedPaths;
+        if (paths.some((path) => !Object.hasOwn(input.resolution, path))
+            || Object.keys(input.resolution).some((path) => !paths.includes(path))) {
+          return fail('explicit isolated resolution content is required for exactly the unmerged paths');
+        }
+      }
       for (const [path, content] of Object.entries(input.resolution)) {
         await ws.writeFile(path, content);
         execution.push({
@@ -232,7 +245,8 @@ export async function executeAuthorized(input: {
     if (step.id === 'mark-resolved' && input.markerGuard !== false) {
       for (const path of input.before.worktree.conflictedPaths) {
         guard.checked.push(path);
-        if ((await ws.exists(path)) && MARKER_RE.test(await ws.readFile(path))) guard.blocked.push(path);
+        if (!(await ws.exists(path))) return fail('resolved path is missing; refusing to stage an implicit deletion: ' + path);
+        if (MARKER_RE.test(await ws.readFile(path))) guard.blocked.push(path);
       }
       if (guard.blocked.length > 0) {
         return fail(`conflict markers remain in ${guard.blocked.join(', ')}; refusing to mark resolved`);
@@ -247,7 +261,7 @@ export async function executeAuthorized(input: {
       }
       input.beforeEachCommand?.(cmd.display);
       const inspect = cmd.readOnly;
-      const row = await ws.execGit(cmd.args, { allowFail: true, source: inspect ? 'inspect' : 'plan' });
+      const row = await ws.execGit(cmd.args, { allowFail: true, source: inspect ? 'inspect' : 'plan', redactOutput: true });
       execution.push(row);
       if (!inspect && row.exitCode !== 0) return fail(`${cmd.display} exited ${row.exitCode}`);
     }

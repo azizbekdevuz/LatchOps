@@ -1,6 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { MAX_CONFLICT_BLOCKS, type ConflictBlock, type UnmergedFile } from '@latchops/schema';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { MAX_CONFLICT_BLOCKS, type ConflictBlock, type ConflictIndexStages, type UnmergedFile } from '@latchops/schema';
 
 const MAX_BLOCKS_PER_FILE = MAX_CONFLICT_BLOCKS;
 /** Scan past the stored cap so omitted blocks can be counted. A hit here means "at least one more". */
@@ -13,6 +13,7 @@ export interface ExtractConflictsOptions {
   repoRoot: string;
   /** Repo-relative unmerged file paths (already truncated to a safe count by the caller). */
   unmergedPaths: string[];
+  indexStages?: ReadonlyMap<string, ConflictIndexStages>;
 }
 
 /**
@@ -31,22 +32,29 @@ export function extractConflicts(options: ExtractConflictsOptions): ConflictExtr
   let omittedConflictBlocks = 0;
 
   for (const filePath of options.unmergedPaths) {
-    const fullPath = resolve(options.repoRoot, filePath);
-
-    if (!existsSync(fullPath)) {
-      files.push({ path: filePath, conflictBlocks: [] });
-      continue;
-    }
-
+    const indexStages = options.indexStages?.get(filePath);
+    const markerless = { path: filePath, conflictBlocks: [], ...(indexStages ? { indexStages } : {}) };
     try {
-      const content = readFileSync(fullPath, 'utf8').replace(/\r\n?/g, '\n');
+      const root = realpathSync(options.repoRoot);
+      const fullPath = realpathSync(resolve(root, filePath));
+      const rel = relative(root, fullPath);
+      if (!rel || rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel) || !statSync(fullPath).isFile()) {
+        files.push(markerless);
+        continue;
+      }
+      const bytes = readFileSync(fullPath);
+      if (bytes.includes(0)) {
+        files.push(markerless);
+        continue;
+      }
+      const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n?/g, '\n');
       const found = extractConflictBlocks(content);
       const kept = found.slice(0, MAX_BLOCKS_PER_FILE);
       omittedConflictBlocks += found.length - kept.length;
       if (found.length >= MAX_BLOCKS_SCAN) omittedConflictBlocks += 1;
-      files.push({ path: filePath, conflictBlocks: kept });
+      files.push(kept.length ? { path: filePath, conflictBlocks: kept } : markerless);
     } catch {
-      files.push({ path: filePath, conflictBlocks: [] });
+      files.push(markerless);
     }
   }
 
@@ -99,5 +107,8 @@ export function extractConflictBlocks(content: string): ConflictBlock[] {
 }
 
 function truncate(text: string): string {
-  return text.length <= MAX_BLOCK_SIZE ? text : `${text.slice(0, MAX_BLOCK_SIZE)}\n... [truncated]`;
+  if (text.length <= MAX_BLOCK_SIZE) return text;
+  // Drop the cut line so downstream redaction never sees a partial credential.
+  const prefix = text.slice(0, MAX_BLOCK_SIZE);
+  return prefix.slice(0, prefix.lastIndexOf('\n') + 1) + '... [truncated]';
 }

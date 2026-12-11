@@ -88,6 +88,7 @@ async function buildSnapshot(
   const extracted = extractConflicts({
     repoRoot: context.repoRoot,
     unmergedPaths,
+    indexStages: status.unmergedIndexStages,
   });
   const unmergedFiles = extracted.files;
 

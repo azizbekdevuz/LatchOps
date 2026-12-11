@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PlanArtifactV1Schema } from '@latchops/schema';
+import { ChangedSignalV1Schema, PlanArtifactV1Schema } from '@latchops/schema';
 import { captureRepoState } from '@latchops/state-engine';
 import { generateRecoveryPlan } from './plan/index.js';
 import { verifyRecovery } from './verify/index.js';
@@ -69,6 +69,31 @@ describe('integration: merge conflict (unicode path, arg boundaries)', () => {
     // Argument boundaries preserved: the unicode path is a single raw arg.
     expect(markResolved.commands[0].args).toEqual(['add', '--', path]);
   });
+
+  it('uses a literal pathspec and leaves an unrelated glob match unstaged', async () => {
+    const repo = await newRepo();
+    const path = '[a].txt';
+    repo.writeFile(path, 'base\n');
+    repo.writeFile('a.txt', 'unrelated\n');
+    await repo.git(['add', '--', ':(literal)' + path, 'a.txt']);
+    await repo.git(['commit', '-m', 'base']);
+    await repo.git(['switch', '-c', 'feature']);
+    repo.writeFile(path, 'incoming\n');
+    await repo.git(['commit', '-am', 'incoming']);
+    await repo.git(['switch', 'main']);
+    repo.writeFile(path, 'current\n');
+    await repo.git(['commit', '-am', 'current']);
+    expect((await repo.gitAllowFail(['merge', 'feature'])).ok).toBe(false);
+    const before = await captureRepoState({ cwd: repo.dir });
+    const plan = generateRecoveryPlan(before, NOW);
+    const step = plan.alternatives.find((alt) => alt.id === 'complete_merge')!.steps.find((item) => item.id === 'mark-resolved')!;
+    repo.writeFile(path, 'approved resolution\n');
+    repo.writeFile('a.txt', 'unrelated, unstaged change\n');
+    await repo.git(step.commands[0].args);
+    expect((await repo.git(['diff', '--cached', '--name-only'])).trim()).toBe(path);
+    expect((await repo.git(['diff', '--name-only'])).trim()).toBe('a.txt');
+    expect(await repo.git(['ls-files', '-u'])).toBe('');
+  }, 30_000);
 });
 
 describe('integration: detached HEAD rescue + verification round-trip', () => {
@@ -208,6 +233,11 @@ describe('integration: plan artifact JSON round-trip', () => {
 
     const roundTripped = PlanArtifactV1Schema.parse(JSON.parse(JSON.stringify(artifact)));
     expect(roundTripped.plan.incidentType).toBe('dirty_worktree');
+    const legacyArtifact = { ...artifact };
+    delete legacyArtifact.beforeSignals;
+    expect(PlanArtifactV1Schema.parse(legacyArtifact)).not.toHaveProperty('beforeSignals');
+    expect(ChangedSignalV1Schema.parse({ field: 'branch.upstream', after: 'origin/main' }))
+      .toEqual({ field: 'branch.upstream', after: 'origin/main' });
 
     // Preserve the work; the tree becomes clean.
     await repo.git(['stash', 'push', '--include-untracked', '-m', 'latchops-checkpoint']);

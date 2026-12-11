@@ -60,10 +60,10 @@ export function buildEvidence(input: {
   plan: RecoveryPlanV1;
 }): BuiltEvidence {
   const { snapshot, signals, plan } = input;
-  const raw: Array<Omit<EvidenceItem, 'id'>> = [];
+  const raw: Array<Omit<EvidenceItem, 'id'> & { earlyRedactions?: Record<string, number>[] }> = [];
   const truncationNotes: string[] = [];
-  const add = (kind: EvidenceKind, label: string, text: string, source: string, untrusted = false) => {
-    raw.push({ kind, label, text, source, untrusted });
+  const add = (kind: EvidenceKind, label: string, text: string, source: string, untrusted = false, earlyRedactions?: Record<string, number>[]) => {
+    raw.push({ kind, label, text, source, untrusted, earlyRedactions });
   };
 
   add(
@@ -130,20 +130,28 @@ export function buildEvidence(input: {
 
   for (const file of snapshot.unmergedFiles) {
     if (file.conflictBlocks.length === 0) {
+      const stages = file.indexStages;
+      const merge = signals.operations.merge && !signals.operations.rebase && !signals.operations.cherryPick && !signals.operations.revert;
+      const stageText = stages && merge
+        ? '\nindex stages (porcelain v2): ' + (['base', 'ours', 'theirs'] as const)
+          .map((side) => stages[side].presence).join(', ')
+        : '';
       add(
         'conflict',
         `Conflict in ${file.path}`,
-        `path=${file.path}; no conflict-marker blocks found (likely a modify/delete or binary conflict)`,
+        `path=${file.path}; no conflict-marker blocks found${stageText}`,
         `snapshot.unmergedFiles[${file.path}]`,
         true,
       );
       continue;
     }
     file.conflictBlocks.forEach((block, index) => {
-      const ours = clipEvidenceSide(block.oursContent);
-      const theirs = clipEvidenceSide(block.theirsContent);
-      if (ours.clipped || theirs.clipped) {
-        truncationNotes.push(`Conflict block ${index + 1} in ${file.path} was truncated to ${CONFLICT_SIDE_CHAR_LIMIT} chars per side.`);
+      const oursRedacted = redactText(block.oursContent);
+      const theirsRedacted = redactText(block.theirsContent);
+      const ours = clipEvidenceSide(oursRedacted.text);
+      const theirs = clipEvidenceSide(theirsRedacted.text);
+      if (ours.clipped || theirs.clipped || [block.oursContent, block.theirsContent].some((side) => side.endsWith('... [truncated]'))) {
+        truncationNotes.push(`Conflict block ${index + 1} in ${file.path} was truncated during capture or evidence rendering.`);
       }
       const body = [
         `path=${file.path}; block=${index + 1}; lines=${block.startLine}-${block.endLine}`,
@@ -159,6 +167,7 @@ export function buildEvidence(input: {
         body.join('\n'),
         `snapshot.unmergedFiles[${file.path}].conflictBlocks[${index}]`,
         true,
+        [oursRedacted.counts, theirsRedacted.counts],
       );
     });
   }
@@ -205,12 +214,14 @@ export function buildEvidence(input: {
   }
 
   const findings: RedactionReport['findings'] = [];
-  const items: EvidenceItem[] = raw.map((item, index) => {
+  const items: EvidenceItem[] = raw.map(({ earlyRedactions = [], ...item }, index) => {
     const id = `E${index + 1}`;
     const label = redactText(item.label);
     const text = redactText(item.text);
     const counts: Record<string, number> = { ...label.counts };
-    for (const [type, n] of Object.entries(text.counts)) counts[type] = (counts[type] ?? 0) + n;
+    for (const found of [...earlyRedactions, text.counts]) {
+      for (const [type, n] of Object.entries(found)) counts[type] = (counts[type] ?? 0) + n;
+    }
     for (const [type, count] of Object.entries(counts)) findings.push({ itemId: id, type, count });
     return { ...item, id, label: label.text, text: text.text };
   });

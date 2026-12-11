@@ -20,6 +20,15 @@ export function isDeniedCommand(cmd: RecoveryCommandV1): string | null {
     return `forbidden flag in "${cmd.display}"`;
   }
   if (sub === 'reset') return 'git reset is never executed by Recovery Review';
+  if (sub === 'add' && (rest[0] !== '--' || rest.length < 2
+      || rest.slice(1).some((path) => {
+        const filename = path.replace(/^:\(literal\)/, '');
+        return filename.split('/').some((part) => !part || part === '.' || part === '..')
+          || /^(?:[a-z]:|\\)/i.test(filename)
+          || (filename === path && /[:*?\[\\]/.test(path));
+      }))) {
+    return 'git add requires explicit literal conflict paths';
+  }
   if (sub === 'merge' && !(rest.length === 1 && rest[0] === '--abort')) return `only "git merge --abort" is allowed`;
   return null;
 }
@@ -115,6 +124,7 @@ export function authorizeExecution(input: AuthorizationInput): AuthorizationResu
       `conflict evidence incomplete: plan covers ${input.coverage.captured} of ${input.coverage.rawUnmerged} unmerged paths, ${omittedBlocks} conflict block(s) omitted; resolve manually`,
     );
   }
+  if (input.plan.incomplete) deny('the deterministic plan requires a complete conflict capture');
 
   const alternative = input.plan.alternatives.find((alt) => alt.id === input.requestedAlternativeId);
   if (!alternative) deny(`alternative ${input.requestedAlternativeId} is not in the plan`);

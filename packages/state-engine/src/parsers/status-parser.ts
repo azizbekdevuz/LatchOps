@@ -1,3 +1,5 @@
+import type { ConflictIndexStages } from '@latchops/schema';
+
 /**
  * Parser for `git status --porcelain=v2 --branch -z`.
  *
@@ -35,6 +37,7 @@ export interface StatusInfo {
   /** True when HEAD points at an unborn branch (no commits yet). */
   isUnbornBranch: boolean;
   unmergedPaths: string[];
+  unmergedIndexStages: ReadonlyMap<string, ConflictIndexStages>;
   stagedFiles: string[];
   modifiedFiles: string[];
   untrackedFiles: string[];
@@ -52,11 +55,13 @@ function tokenize(raw: string): string[] {
 }
 
 export function parseStatus(raw: string): StatusInfo {
+  const unmergedIndexStages = new Map<string, ConflictIndexStages>();
   const info: StatusInfo = {
     branch: { oid: '', head: '' },
     isDetachedHead: false,
     isUnbornBranch: false,
     unmergedPaths: [],
+    unmergedIndexStages,
     stagedFiles: [],
     modifiedFiles: [],
     untrackedFiles: [],
@@ -99,7 +104,22 @@ export function parseStatus(raw: string): StatusInfo {
     if (kind === 'u') {
       // `u <xy> <sub> <m1> <m2> <m3> <mW> <h1> <h2> <h3> <path>` — 10 fields, then path.
       const { path } = splitFieldsAndPath(token, 10);
-      if (path) info.unmergedPaths.push(path);
+      if (path) {
+        info.unmergedPaths.push(path);
+        const fields = token.slice(0, -(path.length + 1)).split(' ');
+        // A bounded or non-NUL-terminated transport cannot prove absence in its last record.
+        if (fields.length === 10 && (i < tokens.length - 1 || raw.endsWith('\0'))) {
+          const stage = (mode: string, oid: string): ConflictIndexStages['base'] => {
+            if (!/^[0-7]{6}$/.test(mode) || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(oid)) return { presence: 'unknown' };
+            const absent = /^0+$/.test(oid);
+            if (absent !== (mode === '000000')) return { presence: 'unknown' };
+            return absent ? { presence: 'absent' } : { presence: 'observed', mode };
+          };
+          unmergedIndexStages.set(path, {
+            base: stage(fields[3], fields[7]), ours: stage(fields[4], fields[8]), theirs: stage(fields[5], fields[9]),
+          });
+        }
+      }
       continue;
     }
 
