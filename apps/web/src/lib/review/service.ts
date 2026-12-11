@@ -15,6 +15,7 @@ import { APPROVAL_TTL_MS, authorizeExecution, canApprove, type DecisionLike } fr
 import { canonicalJson } from './canonical';
 import { reviewDb } from './db';
 import { buildEvidence } from './evidence';
+import { completeHostedReview, HOSTED_REVIEW_MODEL, HostedReviewError, hostedReviewConfigured } from './hosted-review';
 import { captureState, createReviewWorkspace, executeAuthorized, materializeRepo, type IsolatedRunResult } from './isolated';
 import { KNOWLEDGE_BASE } from './knowledge';
 import { defaultProvider, type LlmProvider } from './llm';
@@ -30,6 +31,8 @@ import {
   type ValidationReport,
 } from './types';
 import { emptyReport, validateExplanation } from './validate';
+import { evaluateRuntimeExplanation, MAX_REVIEW_OUTPUT_CHARS, prepareRuntimeExplanation, runtimeReviewProvider } from './runtime-explanation';
+import { renderStructuredExplanation } from './structured-pipeline';
 
 export class ReviewError extends Error {
   constructor(
@@ -42,6 +45,9 @@ export class ReviewError extends Error {
 
 export interface ServiceDeps {
   provider?: LlmProvider;
+  hostedSelection?: HostedConsentSelection;
+  /** The runtime uses this contract; legacy evaluation fixtures keep their original contract. */
+  structured?: boolean;
   now?: () => Date;
   /** Test seam. Runs after the single-use reservation and before isolated Git work. */
   beforeIsolate?: () => Promise<void>;
@@ -69,7 +75,6 @@ function requireActor(actor: ReviewActor | null, roles: ReviewActor['role'][]): 
   return actor;
 }
 
-const MAX_RAW_OUTPUT_CHARS = 20_000;
 
 const newId = (prefix: string) => `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
 
@@ -188,14 +193,26 @@ export async function importCliSnapshot(actorIn: ReviewActor | null, raw: unknow
 
 async function latestSnapshot(incidentId: string) {
   const db = await reviewDb();
-  const snapshot = await db.evidenceSnapshotRecord.findFirst({ where: { incidentId }, orderBy: { createdAt: 'desc' } });
+  const snapshot = await db.evidenceSnapshotRecord.findFirst({ where: { incidentId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
   if (!snapshot) throw new ReviewError('Incident not found', 404);
   return snapshot;
 }
 
-export async function grantConsent(actorIn: ReviewActor | null, incidentId: string, provider: string): Promise<void> {
+type HostedConsentSelection = { provider: unknown; model: unknown; evidenceHash: unknown; snapshotId: unknown };
+
+function matchesHostedSelection(selection: HostedConsentSelection | undefined, snapshot: { id: string; evidenceHash: string }) {
+  return selection?.provider === 'anthropic' && selection.model === HOSTED_REVIEW_MODEL
+    && selection.evidenceHash === snapshot.evidenceHash && selection.snapshotId === snapshot.id;
+}
+
+export async function grantConsent(actorIn: ReviewActor | null, incidentId: string, provider: string,
+  hosted?: HostedConsentSelection): Promise<void> {
   const actor = requireActor(actorIn, ['requester', 'approver']);
   const snapshot = await latestSnapshot(incidentId);
+  if (hosted && (!hostedReviewConfigured() || provider !== 'anthropic' || !matchesHostedSelection(hosted, snapshot))) {
+    throw new ReviewError('Claude consent no longer matches this review. Refresh and try again.', 409);
+  }
+  const model = hosted ? HOSTED_REVIEW_MODEL : null;
   const db = await reviewDb();
   await db.$transaction(async (tx) => {
     await tx.consentRecord.create({
@@ -206,6 +223,7 @@ export async function grantConsent(actorIn: ReviewActor | null, incidentId: stri
         evidenceHash: snapshot.evidenceHash,
         actorId: actor.id,
         provider,
+        model,
         scope: 'redacted_evidence_only',
       },
     });
@@ -213,7 +231,7 @@ export async function grantConsent(actorIn: ReviewActor | null, incidentId: stri
       incidentId,
       actorId: actor.id,
       action: 'consent.granted',
-      payload: { provider, evidenceHash: snapshot.evidenceHash, scope: 'redacted_evidence_only' },
+      payload: { provider, ...(model ? { model, snapshotId: snapshot.id } : {}), evidenceHash: snapshot.evidenceHash, scope: 'redacted_evidence_only' },
     });
   });
 }
@@ -232,7 +250,7 @@ export async function revokeConsent(actorIn: ReviewActor | null, incidentId: str
 
 export interface ExplanationOutcome {
   id: string;
-  status: 'accepted' | 'rejected' | 'error';
+  status: 'accepted' | 'rejected' | 'error' | 'inspection';
   report: ValidationReport;
 }
 
@@ -243,12 +261,18 @@ export async function generateExplanation(
   deps: ServiceDeps = {},
 ): Promise<ExplanationOutcome> {
   const actor = requireActor(actorIn, ['requester', 'approver']);
-  const provider = deps.provider ?? defaultProvider();
+  const runtime = !deps.provider && deps.structured ? runtimeReviewProvider() : null;
+  const hosted = runtime?.id === 'anthropic';
+  const provider = deps.provider ?? runtime ?? defaultProvider();
   const snapshot = await latestSnapshot(incidentId);
   const db = await reviewDb();
+  if (hosted && !matchesHostedSelection(deps.hostedSelection, snapshot)) {
+    throw new ReviewError('Claude consent no longer matches this review. Refresh and try again.', 409);
+  }
 
   const consent = await db.consentRecord.findFirst({
-    where: { incidentId, evidenceHash: snapshot.evidenceHash, provider: provider.id, revokedAt: null },
+    where: { incidentId, evidenceHash: snapshot.evidenceHash, provider: provider.id, revokedAt: null,
+      ...(hosted ? { actorId: actor.id, snapshotId: snapshot.id, model: provider.model, scope: 'redacted_evidence_only' } : {}) },
   });
   if (!consent) {
     await db.$transaction((tx) =>
@@ -259,13 +283,15 @@ export async function generateExplanation(
         payload: { reason: 'no active consent for this evidence and provider', provider: provider.id },
       }),
     );
-    throw new ReviewError(`No active consent to send redacted evidence to "${provider.id}"`, 409);
+    throw new ReviewError(hosted ? 'Grant Claude consent for this evidence before generating.' :
+      `No active consent to send redacted evidence to "${provider.id}"`, 409);
   }
 
   const evidence = JSON.parse(snapshot.evidenceJson) as EvidenceSnapshot;
   const plan = JSON.parse(snapshot.planJson) as RecoveryPlanV1;
   const signals = JSON.parse(snapshot.signalsJson) as RepoSignalsV1;
-  const prompt = buildPrompt(evidence.items, mode);
+  const structured = deps.structured ? prepareRuntimeExplanation(incidentId + ':' + snapshot.evidenceHash, evidence, mode) : null;
+  const prompt = structured?.prompt ?? buildPrompt(evidence.items, mode);
 
   const residual = detectSecrets(prompt.user);
   if (residual.length > 0) {
@@ -284,18 +310,43 @@ export async function generateExplanation(
   let latencyMs: number | null = null;
   let errorMessage: string | null = null;
   try {
-    const result = await provider.complete(prompt);
-    promptTokens = result.promptTokens;
-    outputTokens = result.outputTokens;
-    latencyMs = result.latencyMs;
-    rawOutput = redactText(result.raw.slice(0, MAX_RAW_OUTPUT_CHARS)).text;
-    const validated = validateExplanation(result.raw, { prompt, items: evidence.items, knowledge: KNOWLEDGE_BASE, plan, signals });
-    report = validated.report;
-    status = report.status;
-    outputJson = validated.output ? canonicalJson(validated.output) : null;
+    if (structured && !structured.context.canGenerate) {
+      status = 'inspection';
+      report = emptyReport('No authorized conflict fact supports all required sections. Local inspection is required.');
+    } else {
+      const result = provider.complete ? await provider.complete(prompt)
+        : await completeHostedReview(prompt, {
+          incidentId, snapshotId: snapshot.id, evidenceHash: snapshot.evidenceHash, consentId: consent.id, actorId: actor.id,
+        });
+      promptTokens = result.promptTokens;
+      outputTokens = result.outputTokens;
+      latencyMs = result.latencyMs;
+      // Hosted responses may echo private material. Keep only the validated rendering.
+      if (!hosted) rawOutput = redactText(result.raw).text.slice(0, MAX_REVIEW_OUTPUT_CHARS);
+      if (structured) {
+        if (/^(stop|end_turn|completed)$/.test(result.stopReason ?? '')) {
+          const { validation, groundingStatus, decisionUsefulness, renderedExplanation } = evaluateRuntimeExplanation(result.raw, structured.context);
+          report = { ...emptyReport(''), status: validation.status, schemaValid: validation.schemaValid,
+            schemaErrors: validation.schemaValid ? [] : validation.reasons, rejectionReasons: validation.reasons, groundingStatus,
+            ...(decisionUsefulness ? { decisionUsefulness } : {}) };
+          status = validation.status;
+          if (status === 'accepted') outputJson = canonicalJson({ kind: 'structured-review', text: renderedExplanation });
+        } else {
+          status = 'rejected';
+          report = emptyReport('The model response was incomplete, too large, or contained sensitive material.');
+        }
+      } else {
+        const validated = validateExplanation(result.raw, { prompt, items: evidence.items, knowledge: KNOWLEDGE_BASE, plan, signals });
+        report = validated.report;
+        status = report.status;
+        outputJson = validated.output ? canonicalJson(validated.output) : null;
+      }
+    }
   } catch (error) {
-    errorMessage = error instanceof Error ? error.message.slice(0, 300) : 'model call failed';
-    report = emptyReport(`model call failed: ${errorMessage}`);
+    errorMessage = hosted ? error instanceof HostedReviewError ? error.message : 'Claude is unavailable. Review the evidence locally.'
+      : deps.structured ? 'Local model request failed. Check Ollama and the configured model.'
+      : error instanceof Error ? redactText(error.message).text.slice(0, 300) : 'model call failed';
+    report = emptyReport(hosted ? errorMessage : `model call failed: ${errorMessage}`);
   }
 
   const id = newId('expl');
@@ -695,7 +746,7 @@ export async function getReview(incidentId: string) {
   const incident = await db.reviewIncident.findUnique({
     where: { id: incidentId },
     include: {
-      snapshots: { orderBy: { createdAt: 'desc' } },
+      snapshots: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
       consents: { orderBy: { grantedAt: 'desc' } },
       explanations: { orderBy: { createdAt: 'desc' } },
       decisions: { orderBy: { createdAt: 'desc' } },
@@ -707,7 +758,16 @@ export async function getReview(incidentId: string) {
   if (!incident) throw new ReviewError('Incident not found', 404);
   const snapshot = incident.snapshots[0];
   const chain = await verifyAuditChain(db, incidentId);
+  const evidence = JSON.parse(snapshot.evidenceJson) as EvidenceSnapshot;
+  let evidenceInspection: string;
+  try {
+    const { context } = prepareRuntimeExplanation(incidentId + ':' + snapshot.evidenceHash, evidence, 'direct');
+    evidenceInspection = renderStructuredExplanation(context, { status: 'rejected', schemaValid: false, reasons: [] });
+  } catch {
+    evidenceInspection = 'A safe structured view could not be prepared. Recapture locally before relying on this evidence.';
+  }
   return {
+    evidenceInspection,
     incident: {
       id: incident.id,
       title: incident.title,
@@ -722,7 +782,7 @@ export async function getReview(incidentId: string) {
       id: snapshot.id,
       evidenceHash: snapshot.evidenceHash,
       planHash: snapshot.planHash,
-      evidence: JSON.parse(snapshot.evidenceJson) as EvidenceSnapshot,
+      evidence,
       plan: JSON.parse(snapshot.planJson) as RecoveryPlanV1,
       signals: JSON.parse(snapshot.signalsJson) as RepoSignalsV1,
       redaction: JSON.parse(snapshot.redactionJson) as RedactionReport,
@@ -730,6 +790,8 @@ export async function getReview(incidentId: string) {
     consents: incident.consents.map((c) => ({
       id: c.id,
       provider: c.provider,
+      model: c.model,
+      snapshotId: c.snapshotId,
       actorId: c.actorId,
       evidenceHash: c.evidenceHash,
       grantedAt: c.grantedAt.toISOString(),

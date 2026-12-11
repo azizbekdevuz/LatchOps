@@ -13,7 +13,7 @@ const globalForReview = globalThis as unknown as {
   reviewDbReady?: Promise<void>;
 };
 
-const MIGRATIONS = ['0001_init', '0002_execution_attempt', '0003_attempt_lease'] as const;
+const MIGRATIONS = ['0001_init', '0002_execution_attempt', '0003_attempt_lease', '0004_hosted_review'] as const;
 
 function migrationStatements(id: string): string[] {
   const path = join(process.cwd(), 'prisma', 'review-migrations', `${id}.sql`);

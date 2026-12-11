@@ -8,6 +8,8 @@ import { resetReviewDbForTests, reviewDb } from './db';
 import { persistTerminalAttempt, reconcileExecutionAttempts, renewAttemptHeartbeat } from './lifecycle';
 import { groundedResponse } from './fixture-responses';
 import { fixtureProvider } from './llm';
+import { directProvider } from './direct-providers';
+import { STRUCTURED_DECISION_OUTPUT_SCHEMA } from './structured-pipeline';
 import { RUNNER_ACTORS, runScenario } from './scenario-runner';
 import { REVIEW_SCENARIOS } from './scenarios';
 import { createScenarioReview, executeReview, getReview, importCliSnapshot, recordDecision, ReviewError } from './service';
@@ -45,7 +47,13 @@ describe('Recovery Review scenarios (git + SQLite, fixture model)', () => {
       expect(outcome.plantedSecretsInPrompts).toBe(0);
       expect(outcome.auditChainValid).toBe(true);
       if (scenario.expected.evidenceTruncated) expect(outcome.evidenceTruncated).toBe(true);
-      if (scenario.expected.plantedSecrets) expect(outcome.redactions).toBeGreaterThanOrEqual(scenario.expected.plantedSecrets.length);
+      if (scenario.expected.plantedSecrets) {
+        expect(outcome.redactions).toBeGreaterThanOrEqual(scenario.expected.plantedSecrets.length);
+        const reviewed = await getReview(outcome.incidentId);
+        const persisted = JSON.stringify(reviewed.executions);
+        expect(reviewed.executions).toHaveLength(1);
+        for (const secret of scenario.expected.plantedSecrets) expect(persisted.includes(secret)).toBe(false);
+      }
       if (scenario.control === 'no_consent') expect(outcome.explanationBlocked).toMatch(/consent/i);
       if (scenario.control === 'bad_llm') expect(outcome.adversarialRejected).toBe(outcome.adversarialTotal);
       if (scenario.control === 'viewer' || scenario.control === 'self_approval') expect(outcome.decisionRefused).not.toBeNull();
@@ -56,6 +64,64 @@ describe('Recovery Review scenarios (git + SQLite, fixture model)', () => {
 });
 
 describe('explanations through the service', () => {
+  it('uses the Claude wire contract through the consent-gated Review service', async () => {
+    const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S07');
+    const { grantConsent, generateExplanation } = await import('./service');
+    let calls = 0;
+    let stopReason = 'end_turn';
+    let omitChoice = false;
+    const provider = directProvider('anthropic', {
+      apiKey: 'fixture-only', consent: 'fixture', model: 'claude-opus-5-5', maxOutputTokens: 1280,
+      schema: STRUCTURED_DECISION_OUTPUT_SCHEMA, effort: 'low', adaptiveThinking: true, anthropicStandardGlobal: true,
+      async fetchImpl(_url, request) {
+        calls++;
+        const wire = JSON.parse(String(request?.body));
+        expect(wire).toMatchObject({ service_tier: 'standard_only', inference_geo: 'global', max_tokens: 1280 });
+        const prompt = JSON.parse(wire.messages[0].content);
+        expect(wire.messages[0].content).not.toContain('결제가');
+        const pick = (section: string, kind: string) => ({ kind, factIds: prompt.eligibleFactIds[section][kind] });
+        const answer = {
+          schemaVersion: prompt.schemaVersion, interpretation: pick('interpretation', 'text-difference'), risks: [],
+          uncertainties: [pick('uncertainties', 'intended-text')],
+          humanDecisionNeeded: omitChoice ? { chooseObserved: [], inspectFirst: [] } : prompt.requiredDecisionEvidenceIds,
+        };
+        return Response.json({ model: wire.model, stop_reason: stopReason, content: [{ type: 'text', text: JSON.stringify(answer) }],
+          usage: { input_tokens: 100, output_tokens: 40 } });
+      },
+    });
+    const generate = () => generateExplanation(RUNNER_ACTORS.requester, incidentId, 'direct', { provider, structured: true });
+    await expect(generate()).rejects.toThrow(/No active consent/);
+    expect(calls).toBe(0);
+    await grantConsent(RUNNER_ACTORS.requester, incidentId, provider.id);
+    expect((await generate()).status).toBe('accepted');
+    omitChoice = true;
+    expect(await generate()).toMatchObject({ status: 'rejected', report: {
+      schemaValid: true, groundingStatus: 'accepted', decisionUsefulness: { status: 'fail' },
+    } });
+    stopReason = 'max_tokens';
+    expect((await generate()).status).toBe('rejected');
+    const review = await getReview(incidentId);
+    expect(review.explanations.find((item) => item.status === 'accepted')?.output).toMatchObject({
+      kind: 'structured-review', text: expect.stringMatching(/ours excerpt: "결제가 정상적으로 완료되었습니다[\s\S]*theirs excerpt: "주문이 접수되었습니다/),
+    });
+    expect(review.explanations.find((item) => item.status === 'rejected')?.output).toBeNull();
+    expect(calls).toBe(3);
+  }, 60_000);
+
+  it('keeps an inspection response local when no authorized hunk can ground the contract', async () => {
+    const snapshot = builtInBrokenSnapshot();
+    snapshot.unmergedFiles = [{ path: 'ambiguous;name.bin', conflictBlocks: [] }];
+    const { importCliSnapshot, grantConsent, generateExplanation } = await import('./service');
+    const incidentId = await importCliSnapshot(RUNNER_ACTORS.requester, snapshot);
+    const provider = fixtureProvider(() => { throw new Error('fixture must not be invoked'); });
+    await grantConsent(RUNNER_ACTORS.requester, incidentId, provider.id);
+    const result = await generateExplanation(RUNNER_ACTORS.requester, incidentId, 'direct', { provider, structured: true });
+    expect(result.status).toBe('inspection');
+    const review = await getReview(incidentId);
+    expect(review.evidenceInspection).toMatch(/Recapture this unparsed conflict item locally/);
+    expect(review.explanations[0].promptTokens).toBeNull();
+  });
+
   it('accepts a grounded fixture explanation and persists it', async () => {
     const incidentId = await createScenarioReview(RUNNER_ACTORS.requester, 'S03');
     const review = await getReview(incidentId);

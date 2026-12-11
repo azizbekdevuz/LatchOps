@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { BodyTooLargeError, InvalidJsonBodyError, parseBoundedJson, readBoundedBody } from '@/lib/http/bounded-body';
 import { actorFromToken } from './actors';
+import { isReviewEnabled } from './enabled';
 import { ReviewError } from './service';
 import type { ReviewActor } from './types';
 
@@ -9,14 +10,19 @@ const MAX_BODY = 2 * 1024 * 1024;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 /**
- * Extra check for a forged Host header. It is not the security boundary:
- * `next dev` and `next start` bind 127.0.0.1 (`-H`), so a remote client cannot
- * open the socket. REVIEW_ALLOW_REMOTE skips only this header check.
+ * The supported launchers bind loopback. A production deployment must opt in
+ * explicitly and must not expose the Review routes through a public proxy.
  */
 export function assertLocal(request: Request): void {
-  if (process.env.REVIEW_ALLOW_REMOTE === 'true') return;
+  if (!isReviewEnabled()) {
+    throw new ReviewError('Recovery Review is disabled. Use the local Review launcher.', 404);
+  }
   const host = (request.headers.get('host') ?? '').replace(/:\d+$/, '').toLowerCase();
-  if (!LOCAL_HOSTS.has(host)) throw new ReviewError('Recovery Review accepts only local requests. Public support is comming soon...', 403);
+  if (!LOCAL_HOSTS.has(host)) throw new ReviewError('Recovery Review accepts only loopback requests.', 403);
+  const origin = request.headers.get('origin');
+  if (origin && origin !== 'http://' + request.headers.get('host') && origin !== 'https://' + request.headers.get('host')) {
+    throw new ReviewError('Cross-origin Review requests are disabled.', 403);
+  }
 }
 
 export function actorOf(request: Request): ReviewActor | null {

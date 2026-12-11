@@ -58,6 +58,7 @@ model ConsentRecord {
   evidenceHash String
   actorId      String
   provider     String
+  model        String?
   scope        String // redacted_evidence_only
   grantedAt    DateTime  @default(now())
   revokedAt    DateTime?
@@ -65,6 +66,21 @@ model ConsentRecord {
   incident ReviewIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
 
   @@index([incidentId])
+}
+
+// Independent of incident deletion. An interrupted request retains its reservation.
+model HostedReviewCharge {
+  id              String   @id
+  incidentId      String
+  consentId       String
+  model           String
+  reservedNanoUsd BigInt
+  chargedNanoUsd  BigInt
+  state           String
+  createdAt       DateTime @default(now())
+  settledAt       DateTime?
+
+  @@index([state])
 }
 
 model ExplanationRecord {

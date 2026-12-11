@@ -10,6 +10,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { id } = await params;
     const body = await readJson(request);
     if (body.mode !== 'direct' && body.mode !== 'rag') throw new ReviewError('mode must be direct or rag', 400);
-    return generateExplanation(actorOf(request), id, body.mode);
+    return generateExplanation(actorOf(request), id, body.mode, {
+      structured: true, hostedSelection: { provider: body.provider, model: body.model, evidenceHash: body.evidenceHash, snapshotId: body.snapshotId },
+    });
   });
 }
