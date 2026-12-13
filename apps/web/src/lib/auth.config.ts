@@ -40,7 +40,7 @@ if (process.env.KAKAO_CLIENT_ID && process.env.KAKAO_CLIENT_SECRET) {
 }
 
 // Public routes that don't require authentication
-const publicRoutes = ['/', '/auth/signin', '/auth/signup', '/auth/error'];
+const publicRoutes = new Set(['/', '/privacy', '/terms', '/auth/signin', '/auth/signup', '/auth/error']);
 
 export const authConfig: NextAuthConfig = {
   providers,
@@ -57,7 +57,8 @@ export const authConfig: NextAuthConfig = {
       // Allow public routes
       // /review is the local-only Recovery Review; its API enforces localhost + actor tokens.
       const isPublicRoute =
-        publicRoutes.some((route) => pathname === route || pathname.startsWith('/api/auth')) ||
+        publicRoutes.has(pathname) ||
+        pathname.startsWith('/api/auth') ||
         pathname === '/review' ||
         pathname.startsWith('/review/');
 

@@ -1,4 +1,10 @@
 export const ko = {
+  'Privacy policy': '개인정보 처리방침',
+  'Terms of use': '이용약관',
+  'Site policies': '사이트 정책',
+  'On this page': '이 페이지의 내용',
+  'Project contact': '프로젝트 문의',
+  'Back to homepage': '홈으로 돌아가기',
   "Install the CLI": "CLI 설치",
   "Download source and local setup guide": "소스 ZIP과 로컬 실행 안내",
   "Git evidence and incident records": "Git 근거와 사고 기록",

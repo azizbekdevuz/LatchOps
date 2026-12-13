@@ -1,9 +1,9 @@
 import { localizeLabel, translator } from '@/lib/i18n/locale';
 import { getUiLocale } from '@/lib/i18n/server';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/BrandLogo';
 import { Header } from '@/components/Header';
 import { Reveal } from '@/components/Reveal';
+import { SiteFooter } from '@/components/SiteFooter';
 import { isReviewEnabled } from '@/lib/review/enabled';
 
 const CAPABILITIES = [
@@ -310,15 +310,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* ============ Footer ============ */}
-      <footer className="border-t border-border-color">
-        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col items-center sm:items-start gap-2">
-            <BrandLogo className="h-7 w-auto" />
-            <p className="font-mono text-xs text-text-muted">{t("Evidence-backed Git recovery")}</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter t={t} />
     </main>
   );
 }
