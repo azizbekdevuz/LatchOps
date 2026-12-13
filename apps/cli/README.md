@@ -41,7 +41,7 @@ pnpm cli doctor
 
 확인하려는 저장소에서 `lops snapshot --output snapshot.json`을 실행하세요. 호스팅된 대시보드에 로그인한 뒤 JSON 파일을 업로드하세요. 인시던트 룸에서는 진단 결과와 복구 계획을 볼 수 있으며, 후속 스냅샷을 올리면 검증 결과도 확인할 수 있습니다. [대시보드 열기](https://latchops.dev/dashboard)
 
-근거에 기반한 AI 설명과 승인 기능을 사용하고, 지원되는 테스트 데이터에 대해 격리된 환경에서 복구를 수행하려면 비공개 Recovery Review를 사용하세요. 가져온 저장소는 읽기 전용으로 유지됩니다. [소스 ZIP과 로컬 설정 가이드 다운로드](https://github.com/azizbekdevuz/LatchOps/releases/latest)
+근거에 기반한 AI 설명과 승인 기능을 사용하고, 지원되는 테스트 데이터에 대해 격리된 환경에서 복구를 수행하려면 비공개 Recovery Review를 사용하세요. 가져온 저장소는 읽기 전용으로 유지됩니다. [소스 ZIP과 로컬 설정 가이드 다운로드](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-submission-22013143.zip)
 
 ### 토큰으로 인증하는 CLI 업로드
 

@@ -29,6 +29,8 @@ A local-only review tool for one type of Git incident, merge conflicts. It enfor
 | [REFERENCES_KO.en.md](./REFERENCES_KO.en.md) | References (including Korean laws, guidelines, and research; links checked) |
 | [results/](./results/) | Deterministic evaluation, raw model benchmarks, and separately labeled offline replay results (JSON/Markdown) |
 
+The narration and subtitles in `media/` are historical demo materials. They mention CLI 1.0.2 and end at 6:04, so do not use them as subtitles for the entire current 8:30 video. Follow the local reproduction guide for current installation instructions.
+
 ## Reproduction Guide for Instructors
 
-Download and extract the source ZIP, then follow the included [local reproduction guide for Recovery Review](./PROFESSOR_LOCAL_SETUP_KO.en.md). The public website provides accounts and incident records. Test Recovery Review at a local address on the instructor's PC. [Download the deliverables](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-source-22013143.zip)
+Download and extract the source ZIP, then follow the included [local reproduction guide for Recovery Review](./PROFESSOR_LOCAL_SETUP_KO.en.md). The public website provides accounts and incident records. Test Recovery Review at a local address on the instructor's PC. [Download the source ZIP](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-submission-22013143.zip)

@@ -29,6 +29,8 @@ Git 병합 충돌 사고 한 종류를 대상으로 **증거 → 근거 있는 A
 | [REFERENCES_KO.md](./REFERENCES_KO.md) | 참고문헌 (국내 법령·지침·연구 포함, 링크 확인) |
 | [results/](./results/) | 결정론적 평가, 모델 벤치마크 원본, 별도로 표시한 오프라인 재생 결과(JSON/Markdown) |
 
+`media/`의 내레이션과 자막은 이전 데모 자료입니다. CLI 1.0.2를 언급하고 6분 4초에 끝나므로 현재 8분 30초 영상 전체의 자막으로 사용하지 마세요. 현재 설치 방법은 로컬 재현 안내를 따르세요.
+
 ## 교수자용 재현 안내
 
-소스 ZIP을 한 번 내려받아 압축을 풀고, 안에 포함된 [복구 검토 로컬 재현 안내](./PROFESSOR_LOCAL_SETUP_KO.md)를 따릅니다. 공개 사이트는 계정과 사고 기록을 제공하며, 복구 검토는 교수자 PC의 로컬 주소에서 시험합니다. [산출물 다운로드](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-source-22013143.zip)
+소스 ZIP을 한 번 내려받아 압축을 풀고, 안에 포함된 [복구 검토 로컬 재현 안내](./PROFESSOR_LOCAL_SETUP_KO.md)를 따릅니다. 공개 사이트는 계정과 사고 기록을 제공하며, 복구 검토는 교수자 PC의 로컬 주소에서 시험합니다. [소스 ZIP 다운로드](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-submission-22013143.zip)

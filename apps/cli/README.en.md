@@ -39,7 +39,7 @@ pnpm cli doctor
 
 From a repository you want to inspect, run `lops snapshot --output snapshot.json`. Sign in to the hosted dashboard and upload the JSON file. The incident room displays the diagnosis, recovery plan, and verification from a follow-up snapshot. [Open the dashboard](https://latchops.dev/dashboard)
 
-For evidence-grounded AI explanations, approval, and isolated recovery on supported fixtures, use private Recovery Review. Imported repositories remain read-only. [Download the source ZIP and local setup guide](https://github.com/azizbekdevuz/LatchOps/releases/latest)
+For evidence-grounded AI explanations, approval, and isolated recovery on supported fixtures, use private Recovery Review. Imported repositories remain read-only. [Download the source ZIP and local setup guide](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-submission-22013143.zip)
 
 ### Token-authenticated CLI upload
 
