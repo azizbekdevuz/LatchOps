@@ -37,7 +37,7 @@ git status --short
 lops snapshot --output "$env:TEMP\latchops-snapshot.json"
 ```
 
-PowerShell이 npm의 스크립트 실행을 막으면 `lops.cmd`를 사용합니다. 현재 충돌 저장소가 없다면 패키지에 들어 있는 `node demos/campus-checkout/create-conflict.mjs`로 임시 사례를 만들거나, 두 파일짜리 내장 S03을 이용하세요. 최신 수업 ZIP에 포함된 `demos/campus-checkout/create-payments-conflict.mjs`는 영상의 두 파일 사례를 재현합니다. 스냅샷은 민감한 저장소 내용을 포함할 수 있으므로 외부에 공개하지 않습니다.
+PowerShell이 npm의 스크립트 실행을 막으면 `lops.cmd`를 사용합니다. 충돌 저장소가 없다면 프로젝트 루트에서 `node demos/campus-checkout/create-payments-conflict.mjs`를 실행하세요. 이 명령은 영상의 두 파일 충돌을 임시 저장소에 만들고 해당 경로를 출력합니다. 별도 준비 없이 Review의 내장 S03을 열어도 됩니다. 스냅샷에는 민감한 정보가 포함될 수 있으므로 외부에 공개하지 않습니다.
 
 ## 3. 설명 선택 사항
 

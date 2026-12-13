@@ -4,13 +4,12 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 /**
- * Deterministic-core lint configuration (Phases 1–2).
+ * Lint the CLI and shared TypeScript packages.
  *
  * Scope is intentionally limited to the deterministic TypeScript packages
  * (`packages/schema`, `packages/state-engine`, `packages/recovery-engine`, and
- * `apps/cli`). The Next.js app (`apps/web`) carries its own ESLint stack
- * (eslint-config-next); a unified repo-wide lint story is deferred to a later
- * phase.
+ * `apps/cli`). The Next.js app is checked separately by its typecheck, build
+ * and browser tests.
  */
 export default tseslint.config(
   {

@@ -62,7 +62,7 @@ Korean submission notes: [`docs/submission/`](./docs/submission/README.md).
 | `packages/recovery-engine` | `generateRecoveryPlan`, `verifyRecovery` |
 | `apps/cli` | Read-only `snapshot`, `diagnose`, `plan`, `verify`, `send` |
 | `apps/web/src/lib/isolation` | Local Git workspace, plan-command allowlist, verdict |
-| `apps/web/src/lib/review` | Evidence, consent, retrieval, validation, approval, audit |
+| `apps/web/src/lib/review` | Evidence, consent, retrieval, validation, approval and audit. `service.ts` handles changes and `review-queries.ts` assembles the read model. |
 | `apps/web` | Incident room and `/review` |
 
 ```text

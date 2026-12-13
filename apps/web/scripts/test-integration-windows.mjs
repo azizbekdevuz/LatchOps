@@ -65,6 +65,6 @@ try {
   if (dirname(resolved) !== tempRoot || !basename(resolved).startsWith('latchops-integration-pg-')) {
     throw new Error('Unexpected disposable cluster path: ' + resolved);
   }
-  rmSync(resolved, { recursive: true });
+  rmSync(resolved, { recursive: true, maxRetries: 6, retryDelay: 250 });
   console.log('Disposable PostgreSQL stopped and temporary cluster removed.');
 }
