@@ -29,6 +29,6 @@ An in-flight protected-page prefetch or session read could renew the Auth.js coo
 
 ## Package and academic status
 
-The source ZIP contains setup, architecture, feature matrix, test fixtures, evaluation archives, and the demo walkthrough. It excludes local configuration secrets, databases, dependencies, and build or browser traces. Recreate it from the checkout with `pwsh -File docs/submission/package-local.ps1`. [Instructions and verification commands](./LOCAL_DEMO.en.md) · [Feature matrix](./FEATURE_MATRIX_KO.en.md) · [Submission checklist](./SUBMISSION_CHECKLIST_KO.en.md)
+The source ZIP contains setup, architecture, the feature matrix, test fixtures, evaluation archives, and the demo walkthrough. It excludes local configuration secrets, databases, dependencies, and build or browser traces. See the [submission index](./README.en.md) for the current ZIP and separate LMS files.
 
 The repository and supplied attachment do not contain the original six-page proposal, official grading rubric, or required submission instructions and file format. Academic compliance cannot be verified. The walkthrough is reproducible. A demo video was not recorded in this run.
