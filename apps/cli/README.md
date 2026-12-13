@@ -130,6 +130,6 @@ From the workspace root, build and pack the standalone CLI. The internal package
 ```powershell
 pnpm build:cli
 pnpm --dir apps/cli pack
-npm install -g ./apps/cli/latchops-1.0.1.tgz
+npm install -g ./apps/cli/latchops-1.0.3.tgz
 lops --version
 ```

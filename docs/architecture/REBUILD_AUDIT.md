@@ -18,8 +18,8 @@
 > `AGENT_URL` reflect the pre-rebuild state and are retained only as an audit record.
 > See `TARGET_ARCHITECTURE.md` for the current design.
 
-This document is the honest source of truth for the current state of the codebase. Where the
-original product brief and the code disagree, the code wins and is described here.
+The findings below describe the original prototype at the time of the audit.
+For the current application and CLI, see the [project README](../../README.md).
 
 ---
 

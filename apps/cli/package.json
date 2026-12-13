@@ -1,6 +1,6 @@
 {
   "name": "latchops",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "type": "module",
   "files": ["dist/index.js"],
   "description": "Capture and diagnose Git conflicts and send evidence to LatchOps.",

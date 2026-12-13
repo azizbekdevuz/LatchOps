@@ -31,7 +31,7 @@ pnpm review:dev
 - **실제 병합 충돌 검토.** npm CLI 설치 후 두 번째 PowerShell에서 현재 병합 충돌이 있는 저장소로 이동합니다. 아래 명령으로 스냅샷을 만든 뒤 `/review`의 **CLI 스냅샷 가져오기**에서 요청자나 승인자로 **JSON 파일 선택**을 누르고 **스냅샷 가져오기**를 누릅니다. 파일을 선택하면 입력란에 JSON이 채워지고 가져오기 버튼을 눌러야 검토가 열립니다. 원본 저장소는 읽기 전용입니다. 실제 저장소의 충돌은 개발자가 직접 해결합니다.
 
 ```powershell
-npm install -g latchops@1.0.2
+npm install -g latchops@1.0.3
 lops --version
 git status --short
 lops snapshot --output "$env:TEMP\latchops-snapshot.json"
