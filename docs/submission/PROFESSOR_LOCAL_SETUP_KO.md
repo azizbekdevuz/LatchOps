@@ -1,6 +1,6 @@
 # LatchOps 로컬 설치와 검증
 
-과제 제출용 [소스 ZIP](https://github.com/azizbekdevuz/LatchOps/releases/download/v1.0.3/latchops-submission-22013143.zip)을 풀거나 아래 명령으로 [GitHub main](https://github.com/azizbekdevuz/LatchOps/tree/main)을 내려받습니다. PowerShell을 열고 `pnpm-workspace.yaml`이 있는 폴더로 이동합니다. Git, Node.js 24, pnpm 9.15.0 및 의존성을 설치할 인터넷 연결이 필요합니다.
+과제 제출용 [소스 ZIP](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-submission-22013143.zip)을 풀거나 아래 명령으로 [GitHub main](https://github.com/azizbekdevuz/LatchOps/tree/main)을 내려받습니다. PowerShell을 열고 `pnpm-workspace.yaml`이 있는 폴더로 이동합니다. Git, Node.js 24, pnpm 9.15.0 및 의존성을 설치할 인터넷 연결이 필요합니다.
 
 ```powershell
 git clone https://github.com/azizbekdevuz/LatchOps.git

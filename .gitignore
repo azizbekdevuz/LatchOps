@@ -20,7 +20,6 @@ out/
 .env
 .env.local
 .env.*.local
-!.env.example
 ops/vps/*-images.env
 ops/vps/db.env
 ops/vps/web.env
@@ -77,3 +76,4 @@ __pycache__/
 *.pyzwz
 .vercel
 .env*
+!.env.example
