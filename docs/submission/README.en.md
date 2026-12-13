@@ -4,16 +4,26 @@
 
 A local-only review tool for one type of Git incident, merge conflicts. It enforces this sequence: **evidence → grounded AI explanation → explicit human approval → isolated execution**.
 
+## Start here
+
+The LMS submission has three separate files. Use the Form 3 Word report for grading, the video for the walkthrough, and this source ZIP for local reproduction.
+
+- **Form 3 report:** `프로젝트최종보고서_22013143ArzikulovAzizbek.docx`
+- **Demonstration video:** `프로젝트시연영상_22013143ArzikulovAzizbek.mp4`
+- **Source archive:** `프로젝트소스코드_22013143ArzikulovAzizbek.zip`. Follow the [instructor’s local setup guide](./PROFESSOR_LOCAL_SETUP_KO.en.md).
+
+For the final evaluation, see the [December 10 Claude evaluation](./FINAL_RELIABILITY_LIVE_2026-12-10.en.md). The Markdown report and checklist below are historical records.
+
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [FINAL_REPORT_KO.en.md](./FINAL_REPORT_KO.en.md) | Final report (problem, design, rationale for RAG, security, evaluation, acceptance criteria results, limitations) |
+| [FINAL_REPORT_KO.en.md](./FINAL_REPORT_KO.en.md) | Historical November draft |
 | [FEATURE_MATRIX_KO.en.md](./FEATURE_MATRIX_KO.en.md) | Matrix distinguishing existing modules from new modules |
 | [ARCHITECTURE.en.md](./ARCHITECTURE.en.md) | Architecture, sequence, data model, and trust boundary diagrams (Mermaid), plus execution policy |
 | [EVALUATION_KO.en.md](./EVALUATION_KO.en.md) | Evaluation methods, scenario catalog, measurements, and reproduction commands |
-| [DEMO_SCRIPT_KO.en.md](./DEMO_SCRIPT_KO.en.md) | Demo recording script (recording not included) |
-| [SUBMISSION_CHECKLIST_KO.en.md](./SUBMISSION_CHECKLIST_KO.en.md) | Submission checklist |
+| [DEMO_SCRIPT_KO.en.md](./DEMO_SCRIPT_KO.en.md) | Historical recording script |
+| [SUBMISSION_CHECKLIST_KO.en.md](./SUBMISSION_CHECKLIST_KO.en.md) | Historical checklist |
 | [SUBMISSION_AUDIT_2026-12-07.en.md](./SUBMISSION_AUDIT_2026-12-07.en.md) | Final verification and remaining conditions for the premium evaluation |
 | [FINAL_EVIDENCE_2026-12-07.en.md](./FINAL_EVIDENCE_2026-12-07.en.md) | Review of premium results, evidence by requirement, and final verification status |
 | [HELD_OUT_PROTOCOL_2026-12-07.en.md](./HELD_OUT_PROTOCOL_2026-12-07.en.md) | Separate evaluation scenarios, scoring criteria, fixed inputs, and call cost cap |
@@ -29,7 +39,7 @@ A local-only review tool for one type of Git incident, merge conflicts. It enfor
 | [REFERENCES_KO.en.md](./REFERENCES_KO.en.md) | References (including Korean laws, guidelines, and research; links checked) |
 | [results/](./results/) | Deterministic evaluation, raw model benchmarks, and separately labeled offline replay results (JSON/Markdown) |
 
-The narration and subtitles in `media/` are historical demo materials. They mention CLI 1.0.2 and end at 6:04, so do not use them as subtitles for the entire current 8:30 video. Follow the local reproduction guide for current installation instructions.
+The narration and subtitles in 'media/' are archived demo assets. Use the separately submitted video for the final walkthrough.
 
 ## Reproduction Guide for Instructors
 

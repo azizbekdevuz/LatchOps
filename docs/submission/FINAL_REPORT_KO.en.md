@@ -1,4 +1,6 @@
-# LatchOps Recovery Review Final Report
+# Historical recovery review report draft
+
+> Historical record. For current submission files and the final evaluation, start with the [submission index](./README.en.md).
 
 [한국어](./FINAL_REPORT_KO.md)
 

@@ -1,4 +1,6 @@
-# LatchOps Recovery Review 최종 보고서
+# 이전 복구 검토 보고서 초안
+
+> 당시 기록입니다. 최종 제출 파일과 최신 평가 결과는 [제출 안내](./README.md)부터 확인하세요.
 
 [English](./FINAL_REPORT_KO.en.md)
 

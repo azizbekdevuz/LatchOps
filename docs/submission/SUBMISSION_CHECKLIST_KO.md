@@ -1,4 +1,6 @@
-# 제출 체크리스트
+# 당시 제출 준비 체크리스트
+
+> 당시 기록입니다. 최종 제출 파일과 최신 평가 결과는 [제출 안내](./README.md)부터 확인하세요.
 
 [English](./SUBMISSION_CHECKLIST_KO.en.md)
 
