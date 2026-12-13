@@ -21,14 +21,15 @@ export async function snapshotCommand(options: SnapshotOptions): Promise<void> {
   try {
     console.error(`[CLI:SNAPSHOT:${requestId}] 📥 Capturing repository state via state-engine...`);
     const snapshot = await captureSnapshot();
+    const compactJson = JSON.stringify(snapshot);
     console.error(`[CLI:SNAPSHOT:${requestId}] ✅ Snapshot captured and validated`);
     console.error(
-      `[CLI:SNAPSHOT:${requestId}]    Snapshot size: ${JSON.stringify(snapshot).length} bytes`,
+      `[CLI:SNAPSHOT:${requestId}]    Snapshot size: ${compactJson.length} bytes`,
     );
 
     const jsonOutput = options.pretty
       ? JSON.stringify(snapshot, null, 2)
-      : JSON.stringify(snapshot);
+      : compactJson;
 
     if (options.output) {
       writeFileSync(options.output, jsonOutput, 'utf-8');

@@ -4,11 +4,10 @@ import path from 'node:path';
 import {
   getLatchOpsStateDir,
   pendingPayloadPath,
-  pendingPayloadsDir,
   pendingSendsFilePath,
-  pendingSendsLockPath,
 } from './paths.js';
 import { hashRawBytes } from './request-hash.js';
+import { withStoreLock, writePrivateFileAtomic } from './pending-send-file-store.js';
 
 /** Age after which a pending submission is marked stale (never auto-deleted). */
 export const STALE_PENDING_MS = 7 * 24 * 60 * 60 * 1000;
@@ -93,10 +92,6 @@ function legacyEntryKey(apiOrigin: string, repoRoot: string): string {
   return `${apiOrigin}\0${repoRoot}`;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function summarizeRecord(record: PendingSendRecord): PendingSubmissionSummary {
   return {
     apiOrigin: record.apiOrigin,
@@ -106,42 +101,6 @@ function summarizeRecord(record: PendingSendRecord): PendingSubmissionSummary {
     createdAt: record.createdAt,
     stale: record.stale === true,
   };
-}
-
-async function ensureStateDir(stateDir: string): Promise<void> {
-  await fs.mkdir(pendingPayloadsDir(stateDir), { recursive: true, mode: 0o700 });
-  await fs.mkdir(stateDir, { recursive: true, mode: 0o700 });
-  try {
-    await fs.chmod(stateDir, 0o700);
-    await fs.chmod(pendingPayloadsDir(stateDir), 0o700);
-  } catch {
-    // Windows may not support chmod semantics
-  }
-}
-
-async function withStoreLock<T>(stateDir: string, fn: () => Promise<T>): Promise<T> {
-  const lockPath = pendingSendsLockPath(stateDir);
-  await ensureStateDir(stateDir);
-  for (let attempt = 0; attempt < 30; attempt++) {
-    let fd: Awaited<ReturnType<typeof fs.open>>;
-    try {
-      fd = await fs.open(lockPath, 'wx');
-    } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
-      // Windows can report EPERM while a previous owner is deleting the lock.
-      const windowsPendingDelete = process.platform === 'win32' && code === 'EPERM';
-      if (code !== 'EEXIST' && (!windowsPendingDelete || attempt === 29)) throw error;
-      await sleep(25 + Math.floor(Math.random() * 25));
-      continue;
-    }
-    try {
-      await fd.close();
-      return await fn();
-    } finally {
-      await fs.unlink(lockPath).catch(() => {});
-    }
-  }
-  throw new Error('Timed out acquiring pending-send state lock');
 }
 
 function applyStaleMarkers(store: PendingSendStore, now = Date.now()): PendingSendStore {
@@ -204,30 +163,11 @@ async function readStore(stateDir: string): Promise<PendingSendStore> {
 
 async function writeStoreAtomic(stateDir: string, store: PendingSendStore): Promise<void> {
   const normalized = applyStaleMarkers({ version: 3, entries: store.entries });
-  const filePath = pendingSendsFilePath(stateDir);
-  const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(tmp, `${JSON.stringify(normalized, null, 2)}\n`, {
-    encoding: 'utf8',
-    mode: 0o600,
-  });
-  await fs.rename(tmp, filePath);
-  try {
-    await fs.chmod(filePath, 0o600);
-  } catch {
-    // best effort
-  }
+  await writePrivateFileAtomic(pendingSendsFilePath(stateDir), `${JSON.stringify(normalized, null, 2)}\n`);
 }
 
 async function writePayloadAtomic(stateDir: string, payloadFile: string, bodyBytes: string): Promise<void> {
-  const fullPath = pendingPayloadPath(stateDir, payloadFile);
-  const tmp = `${fullPath}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(tmp, bodyBytes, { encoding: 'utf8', mode: 0o600 });
-  await fs.rename(tmp, fullPath);
-  try {
-    await fs.chmod(fullPath, 0o600);
-  } catch {
-    // best effort
-  }
+  await writePrivateFileAtomic(pendingPayloadPath(stateDir, payloadFile), bodyBytes);
 }
 
 async function deletePayloadFile(stateDir: string, payloadFile: string): Promise<void> {
