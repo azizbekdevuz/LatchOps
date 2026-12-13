@@ -1,160 +1,161 @@
-# LatchOps — Migration Plan
+# LatchOps — 마이그레이션 계획
 
-> Companion to `REBUILD_AUDIT.md` and `TARGET_ARCHITECTURE.md`.
-> Work proceeds in the numbered phases from the product brief. Each phase ends with a full report and a
-> hard stop for explicit approval. This plan records the migration strategy, ordering, and the
-> "identify consumers → migrate → update imports → add tests → delete after replacement works" rule.
+[English](./MIGRATION_PLAN.en.md)
 
-Legend: 🟢 preserve/evolve · 🟡 rewrite/replace · 🔴 remove.
+> `REBUILD_AUDIT.md` 및 `TARGET_ARCHITECTURE.md`와 함께 참고하는 문서다.
+> 작업은 제품 기획서에 명시된 단계 순서대로 진행한다. 각 단계가 끝나면 전체 보고서를 제출하고,
+> 명시적인 승인을 받을 때까지 작업을 중단한다. 이 계획에는 마이그레이션 전략과 순서,
+> 그리고 “사용처 파악 → 마이그레이션 → import 수정 → 테스트 추가 → 대체 코드의 동작 확인 후 삭제” 원칙을 기록한다.
 
----
-
-## Guiding migration rules
-
-1. Never delete working code before its replacement is proven and its consumers are migrated.
-2. Every extraction ships with tests (state-engine gets the highest coverage).
-3. Keep the build green at each phase boundary (typecheck + tests + lint).
-4. Change the deterministic core and the destructive-command policy **before** touching UI polish or billing.
+범례: 🟢 유지·개선 · 🟡 재작성·교체 · 🔴 제거.
 
 ---
 
-## Phase-by-phase migration
+## 마이그레이션 원칙
 
-### Phase 1 — State engine extraction & hardening 🟡🟢
-- **Create** `packages/state-engine`. Move the **good primitives** out of `apps/cli`:
-  collectors (`git-info`, `rebase-detector`, `conflict-extractor`) and parsers
-  (`status`, `branch`, `log`, `reflog`, `diffstat`).
-- **Rewrite** the git runner: replace `execSync`+string (finding S-1) with an `execFile`/`spawn`
-  argument-array runner featuring timeouts, output-size limits, CRLF/LF normalization, explicit
-  working directory / `-C`, git-version detection, worktree/git-dir resolution, and structured errors.
-- **Harden parsing:** NUL-delimited (`-z`) status where possible; correct space/Unicode/rename handling;
-  fix `rebase-detector` cwd assumption.
-- **Normalize** to `RepoSignalsV1` + an initial deterministic classifier
-  (`clean, dirty_worktree, merge_conflict, detached_head, rebase_in_progress, unknown`).
-- **Consumers to migrate:** `apps/cli` imports the engine instead of local modules; keep CLI behavior identical.
-- **Tests:** exhaustive unit tests for every parser/classifier + temp-repo integration tests
-  (spaces, detached HEAD, conflicts, rebase, Windows execution).
-- **Do NOT** touch GitHub or LLM. Old CLI modules deleted only after the engine passes and CLI is repointed.
+1. 대체 코드의 동작이 검증되고 기존 사용처가 모두 이전되기 전에는 작동 중인 코드를 삭제하지 않는다.
+2. 코드를 분리할 때마다 테스트를 추가한다(state-engine의 커버리지를 가장 높게 유지한다).
+3. 각 단계가 끝날 때 빌드가 정상이어야 한다(타입 검사 + 테스트 + 린트).
+4. UI 개선이나 과금 작업에 **앞서** 결정론적 핵심 로직과 파괴적 명령 정책을 수정한다.
 
-### Phase 2 — Deterministic recovery planner & verifier 🟡
-- Define `RecoveryPlanV1`/`RecoveryStepV1`/`VerificationResultV1` in `packages/schema` (unified).
-- **Rewrite planning as deterministic templates** for merge_conflict, detached_head, rebase_in_progress,
-  dirty_worktree, clean, unknown. Every step carries the full safety envelope; destructive steps are
-  advisory + flagged + require confirmation. Add preflight backup steps (safety branch / patch / stash /
-  reflog ref / tag).
-- Deterministic verification via signal diff.
-- CLI: add `diagnose`, `plan`, `verify`, `doctor`; **preserve** `snapshot`, `send`; add JSON + human
-  output modes and CI-friendly exit codes. Fixtures per incident type.
-- **No LLM** in the core planner. This phase directly retires the "LLM authors the plan" violation for local use.
+---
 
-### Phase 3 — Remove prototype agent architecture 🔴 ✅ DONE
-- Confirm no unique value (already decided: none — see TARGET §6 D1–D3).
-- **Removed** `apps/agent`, `spoon-ai-sdk`, the systemd unit, `AGENT_URL`, and agent-specific docs
-  (`AGENT_SERVICE_GUIDE.md`).
-- **Removed dead code:** `apps/web/src/lib/api.ts` (Spring Boot), `apps/web/src/app/result/page.jsx`,
-  inline secrets in `ecosystem.config.js` (now env-only), the LLM agent (`apps/web/src/lib/agent/*`),
-  `lib/llm.ts`, and the legacy schemas `plan.ts`/`analysis.ts`/`signals.ts`/`api.ts`.
-- **Migrated** the ingest/plan/verify/explain routes off the Python call + `generateFallbackAnalysis`
-  onto the Phase 1–2 deterministic engines via `apps/web/src/lib/recovery/` (single analysis path).
-  Persisted canonical `RepoSignalsV1`/`RecoveryPlanV1` (Zod-validated) in additive nullable `Analysis`
-  columns; traces are deterministic pipeline stages.
-- **Mandatory correctness fix:** cherry-pick/revert/bisect conflicts route to a sequencer-operation
-  planner and never emit `git merge --abort`/`--continue` for a non-merge operation (unit + integration
-  tests added).
-- Demoted manual snapshot upload to an advanced import/air-gapped feature.
-- Updated all architecture docs. Build/tests pass (143 tests green).
-- **Deferred to later phases:** the `session/[id]` → `incident/[id]` consolidation is a redirect only
-  (full Phase 7 incident-room redesign deferred); the legacy `PlanStep`/`ConflictFile` Prisma tables are
-  retained but unused (normalized into first-class tables in Phase 4); the natural-language explanation
-  layer (Anthropic) is Phase 8.
+## 단계별 마이그레이션
 
-### Phase 4 — SaaS domain model & incident lifecycle 🟡🟢
-- Redesign Prisma schema (keep Prisma+Postgres — D6): add `User` (exists), `Organization`, `Membership`,
+### 1단계 — 상태 엔진 분리 및 안정성 강화 🟡🟢
+- `packages/state-engine`을 **만든다**. `apps/cli`에서 **잘 작동하는 기본 구성 요소**인
+  수집기(`git-info`, `rebase-detector`, `conflict-extractor`)와 파서
+  (`status`, `branch`, `log`, `reflog`, `diffstat`)를 옮긴다.
+- **Git 실행기를 재작성한다.** `execSync`와 문자열을 조합하는 방식(지적 사항 S-1)을
+  `execFile`/`spawn`에 인수 배열을 전달하는 방식으로 교체한다. 시간 제한, 출력 크기 제한,
+  CRLF/LF 정규화, 작업 디렉터리 또는 `-C` 명시, Git 버전 감지, 작업 트리 및 Git 디렉터리 경로 확인,
+  구조화된 오류를 지원한다.
+- **파싱을 보강한다.** 가능하면 `status`에서 NUL 구분자(`-z`)를 사용하고, 공백·유니코드·이름 변경을 올바르게 처리한다.
+  `rebase-detector`가 현재 작업 디렉터리를 기준으로 삼는 문제를 수정한다.
+- `RepoSignalsV1`으로 **정규화**하고 초기 결정론적 분류기
+  (`clean, dirty_worktree, merge_conflict, detached_head, rebase_in_progress, unknown`)를 추가한다.
+- **마이그레이션할 사용처:** `apps/cli`가 자체 모듈 대신 엔진을 가져오도록 변경하되 CLI 동작은 그대로 유지한다.
+- **테스트:** 모든 파서와 분류기에 대한 포괄적인 단위 테스트와 임시 저장소 통합 테스트를 추가한다
+  (공백, detached HEAD, 충돌, 리베이스, Windows 실행).
+- GitHub과 LLM은 **건드리지 않는다**. 엔진이 테스트를 통과하고 CLI가 새 엔진을 사용하게 된 뒤에만 기존 CLI 모듈을 삭제한다.
+
+### 2단계 — 결정론적 복구 계획 생성 및 검증 🟡
+- 통합된 `packages/schema`에 `RecoveryPlanV1`/`RecoveryStepV1`/`VerificationResultV1`을 정의한다.
+- merge_conflict, detached_head, rebase_in_progress, dirty_worktree, clean, unknown에 대해
+  **결정론적 템플릿으로 계획을 생성하도록 재작성한다**. 모든 단계에 안전 관련 정보를 빠짐없이 담는다.
+  파괴적 단계는 권고 사항으로만 제시하고 별도로 표시하며 확인을 요구한다.
+  작업 전 백업 단계(안전용 브랜치 / 패치 / 스태시 / reflog 참조 / 태그)를 추가한다.
+- 신호의 전후 차이로 결정론적 검증을 수행한다.
+- CLI: `diagnose`, `plan`, `verify`, `doctor`를 추가하고 `snapshot`, `send`는 **유지**한다.
+  JSON 출력과 사람이 읽기 쉬운 출력 모드, CI용 종료 코드를 추가한다. 인시던트 유형별 테스트 픽스처를 준비한다.
+- 핵심 계획 생성기에는 **LLM을 쓰지 않는다**. 이 단계에서 로컬 사용 시 “LLM이 계획을 작성”하는 원칙 위반을 없앤다.
+
+### 3단계 — 프로토타입 에이전트 아키텍처 제거 🔴 ✅ 완료
+- 고유한 가치가 없는지 확인한다(이미 없다고 판단함 — TARGET §6 D1–D3 참고).
+- `apps/agent`, `spoon-ai-sdk`, systemd 유닛, `AGENT_URL`, 에이전트 전용 문서
+  (`AGENT_SERVICE_GUIDE.md`)를 **제거했다**.
+- **미사용 코드를 제거했다.** `apps/web/src/lib/api.ts`(Spring Boot), `apps/web/src/app/result/page.jsx`,
+  `ecosystem.config.js`에 직접 넣은 비밀값(이제 환경 변수만 사용), LLM 에이전트(`apps/web/src/lib/agent/*`),
+  `lib/llm.ts`, 기존 스키마 `plan.ts`/`analysis.ts`/`signals.ts`/`api.ts`.
+- ingest/plan/verify/explain 라우트에서 Python 호출과 `generateFallbackAnalysis`를 제거하고
+  `apps/web/src/lib/recovery/`를 통해 1~2단계의 결정론적 엔진을 사용하도록 **이전했다**(단일 분석 경로).
+  Zod로 검증한 표준 `RepoSignalsV1`/`RecoveryPlanV1`은 `Analysis`에 새로 추가한 nullable 열에 저장한다.
+  추적 기록에는 결정론적 파이프라인 단계가 남는다.
+- **필수 정확성 수정:** 체리픽·리버트·바이섹트 충돌은 시퀀서 작업 전용 계획 생성기로 보내며,
+  병합이 아닌 작업에 `git merge --abort`/`--continue`를 절대 제시하지 않는다(단위 및 통합 테스트 추가).
+- 수동 스냅샷 업로드는 고급 가져오기/망 분리 환경용 기능으로 전환했다.
+- 모든 아키텍처 문서를 갱신했다. 빌드와 테스트가 통과했다(테스트 143개 통과).
+- **이후 단계로 연기:** `session/[id]` → `incident/[id]` 통합은 리디렉션만 적용했다
+  (인시던트 룸 전면 재설계는 7단계로 연기). 기존 Prisma 테이블 `PlanStep`/`ConflictFile`은 유지하지만 사용하지 않는다
+  (4단계에서 독립 테이블로 정규화). 자연어 설명 계층(Anthropic)은 8단계에서 다룬다.
+
+### 4단계 — SaaS 도메인 모델 및 인시던트 수명 주기 🟡🟢
+- Prisma 스키마를 재설계한다(Prisma+Postgres 유지 — D6). `User`(기존), `Organization`, `Membership`,
   `Repository`, `GitHubInstallation`, `PullRequest`, `WorkflowRun`, `Incident`, `IncidentSignal`,
-  `RecoveryPlan`, `RecoveryStep`, `VerificationRun`, `Policy`, `PolicyEvaluation`, `AuditEvent`.
-- Migrate existing `GitSession/Snapshot/Analysis/...` data model into the incident model with a
-  migration path (keep read compatibility during transition).
-- Add org-scoped authorization and repository ownership checks; **fix the IDOR (S-2)** on all
-  incident/session routes. Add incident status state machine
-  (`detected → triaged → plan_ready → recovery_in_progress → verification_pending → resolved/dismissed`).
-- Introduce a repository/service layer; remove route-level duplicated DB logic. Seed a local demo org.
-  Add integration tests, request validation, consistent IDs/timestamps, soft-delete/archival. No billing yet.
+  `RecoveryPlan`, `RecoveryStep`, `VerificationRun`, `Policy`, `PolicyEvaluation`, `AuditEvent`를 포함한다.
+- 기존 `GitSession/Snapshot/Analysis/...` 데이터 모델을 인시던트 모델로 옮길 마이그레이션 경로를 마련한다
+  (전환 중에는 기존 데이터 읽기 호환성을 유지한다).
+- 조직 단위 권한 부여와 저장소 소유권 검사를 추가하고, 모든 인시던트/세션 라우트의 **IDOR(S-2)를 수정한다**.
+  인시던트 상태 머신
+  (`detected → triaged → plan_ready → recovery_in_progress → verification_pending → resolved/dismissed`)을 추가한다.
+- 데이터 저장소 접근 계층과 서비스 계층을 도입하고 라우트에 중복된 DB 로직을 제거한다. 로컬 데모 조직의 초기 데이터를 넣는다.
+  통합 테스트, 요청 검증, 일관된 ID/타임스탬프, 소프트 삭제 및 보관을 추가한다. 과금은 아직 다루지 않는다.
 
-### Phase 5 — GitHub App foundation 🟡
-- `packages/github-app`: App config docs, signed+replay-protected webhook endpoint, installation storage,
-  handlers for installation(_repositories), pull_request, push, workflow_run, check_suite, check_run.
-- Idempotency + event persistence + repo/PR/workflow sync + a job abstraction with retries and
-  failure persistence (dead-letter). **Introduce `apps/worker` only if processing cannot stay
-  request-bound (D7); start with a persisted job/event table, no external queue (D8).**
-- Signed-webhook fixture tests; local webhook dev instructions. No PR comments yet unless needed to validate.
+### 5단계 — GitHub App 기반 구축 🟡
+- `packages/github-app`: 앱 설정 문서, 서명 검증과 재전송 공격 방지를 적용한 웹훅 엔드포인트, 설치 정보 저장,
+  installation(_repositories), pull_request, push, workflow_run, check_suite, check_run 핸들러.
+- 멱등성, 이벤트 영속 저장, 저장소/PR/워크플로 동기화, 그리고 재시도 및 실패 기록(dead-letter)을 지원하는 작업 추상화.
+  **요청 안에서 처리를 마칠 수 없을 때만 `apps/worker`를 도입한다(D7). 외부 큐 없이 DB에 저장하는 작업/이벤트 테이블로 시작한다(D8).**
+- 서명된 웹훅 픽스처 테스트와 로컬 웹훅 개발 절차를 추가한다. 검증에 필요하지 않다면 PR 댓글은 아직 달지 않는다.
 
-### Phase 6 — Pull request risk engine 🟡
-- `PullRequestSignalsV1` + explainable classification + `packages/policy-engine` with default policies
-  (large AI PR w/o tests, protected-branch high-risk, failed CI on agent PR, dependency/lockfile,
-  migration w/o rollback, force-push, stale branch, conflict risk).
-- Structured PR report; one updated GitHub comment per PR (no spam); check-run output; configurable verbosity.
-- Unit + GitHub fixture tests + example reports.
+### 6단계 — 풀 리퀘스트 위험 분석 엔진 🟡
+- `PullRequestSignalsV1`, 근거를 설명할 수 있는 분류, 기본 정책을 갖춘 `packages/policy-engine`을 추가한다
+  (테스트 없는 대규모 AI PR, 보호 브랜치의 고위험 변경, 에이전트 PR의 CI 실패, 의존성/잠금 파일,
+  롤백 없는 마이그레이션, 강제 푸시, 오래된 브랜치, 충돌 위험).
+- 구조화된 PR 보고서, PR마다 하나의 GitHub 댓글을 갱신하는 방식(스팸 방지), 체크 실행 출력,
+  출력 상세도 설정을 제공한다.
+- 단위 테스트, GitHub 픽스처 테스트, 보고서 예시를 추가한다.
 
-### Phase 7 — Incident room rebuild 🟡🟢
-- Consolidate the two incident UIs (`incident/[id]` vs `session/[id]`) into one production-grade room.
-- Dashboard, repository detail, incident room (type/risk/reasons/signals/recovery tree/undo/verification/
-  audit), policy management. Real empty/loading/error states, accessible, responsive. No fake analytics.
+### 7단계 — 인시던트 룸 재구축 🟡🟢
+- 두 인시던트 UI(`incident/[id]`와 `session/[id]`)를 실제 운영에 사용할 하나의 인시던트 룸으로 통합한다.
+- 대시보드, 저장소 상세, 인시던트 룸(유형/위험/근거/신호/복구 트리/되돌리기/검증/감사), 정책 관리를 제공한다.
+  빈 상태·로딩·오류를 실제 상태에 맞게 표시하고 접근성과 반응형 화면을 지원한다. 가짜 분석 지표는 쓰지 않는다.
 
-### Phase 8 — Claude explanation layer 🟡
-- Typed provider abstraction + Anthropic impl; structured, Zod-validated outputs; prompt versioning;
-  token accounting; timeout/retry; **redaction layer** (no secrets/full repo contents); configurable
-  model; graceful no-key fallback. LLM never alters deterministic facts or emits executable commands
-  outside validated templates. Mocked-provider tests.
+### 8단계 — Claude 설명 계층 🟡
+- 타입이 지정된 제공자 추상화 및 Anthropic 구현, Zod로 검증하는 구조화된 출력, 프롬프트 버전 관리,
+  토큰 사용량 집계, 타임아웃 및 재시도, **민감 정보 마스킹 계층**(비밀값이나 저장소 전체 내용은 전송하지 않음),
+  모델 설정, API 키가 없을 때의 정상적인 대체 동작을 추가한다. LLM은 결정론적으로 확인한 사실을 바꾸거나
+  검증된 템플릿 밖의 실행 가능한 명령을 생성하지 않는다. 목 제공자로 테스트한다.
 
-### Phase 9 — Pilot onboarding & notifications 🟢
-- Onboarding (create org → connect GitHub → select repos → enable starter policies → first report),
-  installation health, sync status, email/Slack notifications, high-risk alerts, weekly report,
-  invitations + roles (owner/admin/member/viewer), privacy/terms/data-deletion/export, privacy-safe telemetry.
+### 9단계 — 파일럿 온보딩 및 알림 🟢
+- 온보딩(조직 생성 → GitHub 연결 → 저장소 선택 → 기본 정책 활성화 → 첫 보고서), 설치 상태, 동기화 상태,
+  이메일/Slack 알림, 고위험 경보, 주간 보고서, 초대 및 역할(owner/admin/member/viewer),
+  개인정보 보호/약관/데이터 삭제/내보내기, 개인정보를 보호하는 텔레메트리.
 
-### Phase 10 — Monetization foundation 🟢
-- Plans (Free/Team/Startup), entitlements, usage tracking, Stripe **test-mode** checkout + portal +
-  subscription webhooks, plan enforcement, trials, manual pilot override, billing audit logs, pricing
-  page. No fake savings claims. Entitlement-boundary tests.
+### 10단계 — 수익화 기반 구축 🟢
+- 요금제(Free/Team/Startup), 기능 이용 권한, 사용량 추적, Stripe **테스트 모드** 결제·포털·구독 웹훅,
+  요금제 제한 적용, 체험 기간, 파일럿 수동 예외 적용, 과금 감사 로그, 가격 페이지.
+  근거 없는 비용 절감 주장은 하지 않는다. 이용 권한의 경계 조건을 테스트한다.
 
-### Phase 11 — Production hardening 🟢
-- Security review, threat model, webhook-abuse review, authz audit, secret handling, snapshot redaction,
-  rate limiting, log redaction, job durability, observability/error monitoring, health endpoints, backups,
-  migration strategy, retention controls, dependency audit, CI, preview deploys, deployment/DR docs,
-  release/versioning, CLI publish readiness, marketplace readiness, ADRs.
+### 11단계 — 운영 안정성 및 보안 강화 🟢
+- 보안 검토, 위협 모델, 웹훅 악용 검토, 권한 부여 감사, 비밀값 처리, 스냅샷 마스킹, 요청 빈도 제한,
+  로그 마스킹, 작업 유실 방지, 관측 가능성 및 오류 모니터링, 상태 확인 엔드포인트, 백업,
+  마이그레이션 전략, 보존 기간 제어, 의존성 감사, CI, 미리보기 배포, 배포 및 재해 복구 문서,
+  릴리스 및 버전 관리, CLI 배포 준비, 마켓플레이스 등록 준비, 아키텍처 결정 기록(ADR).
 
-### Phase 12 — Market launch readiness 🟢
-- Marketing homepage, product/CLI/security/pricing/docs/pilot pages, one real end-to-end demo, founder
-  onboarding material, Claude/AWS Activate application content, outreach templates, screenshots, launch
-  article, OSS CLI release plan, success criteria + product metrics.
+### 12단계 — 시장 출시 준비 🟢
+- 마케팅 홈페이지, 제품/CLI/보안/가격/문서/파일럿 페이지, 실제 엔드투엔드 데모 1개, 창업자용 온보딩 자료,
+  Claude/AWS Activate 지원서 콘텐츠, 초기 고객 접촉 템플릿, 스크린샷, 출시 글,
+  오픈소스 CLI 릴리스 계획, 성공 기준과 제품 지표.
 
 ---
 
-## Immediate security remediations (fold into the earliest relevant phase)
+## 즉시 필요한 보안 수정 (해당하는 가장 이른 단계에 반영)
 
-| ID | Fix | Phase |
+| ID | 수정 사항 | 단계 |
 |---|---|---|
-| S-1 | Argument-array git runner with timeouts + structured errors | 1 |
-| S-2 | Org-scoped authorization on all incident/session/API routes (fix IDOR) | 4 (interim guard acceptable sooner) |
-| S-3 | Remove inline secrets from `ecosystem.config.js`; avoid shell-string URL open in `send.ts` | 3 |
-| S-4 | LLM redaction layer | 8 |
-| S-5 | Snapshot retention/redaction | 4 / 11 |
-| S-6 | Ingest auth + rate limiting | 5 / 11 |
-| S-7 | Production CORS | 3 (removed with Python) / 11 |
-| S-9 | Reconcile `.npmrc` scope vs package names | 11 |
+| S-1 | 인수 배열을 사용하고 시간 제한과 구조화된 오류를 지원하는 Git 실행기 | 1 |
+| S-2 | 모든 인시던트/세션/API 라우트에 조직 단위 권한 부여 적용(IDOR 수정) | 4 (그 전에 임시 보호 조치 적용 가능) |
+| S-3 | `ecosystem.config.js`의 인라인 비밀값을 제거하고, `send.ts`에서 셸 문자열로 URL을 열지 않도록 수정 | 3 |
+| S-4 | LLM 입력의 민감 정보 마스킹 계층 | 8 |
+| S-5 | 스냅샷 보존 정책 및 민감 정보 마스킹 | 4 / 11 |
+| S-6 | 수집 엔드포인트 인증 및 요청 빈도 제한 | 5 / 11 |
+| S-7 | 운영 환경 CORS | 3 (Python과 함께 제거) / 11 |
+| S-9 | `.npmrc`의 스코프와 패키지 이름을 일치시킴 | 11 |
 
 ---
 
-## Cross-phase test build-out
+## 단계별 테스트 확장
 
-Unit → temp-git integration → webhook fixtures → DB integration → authorization → e2e → migration →
-CLI smoke → Windows compatibility. The **state-engine carries the highest coverage**. Prioritize
-correctness over a coverage percentage.
+단위 → 임시 Git 저장소 통합 → 웹훅 픽스처 → DB 통합 → 권한 부여 → 엔드투엔드 → 마이그레이션 →
+CLI 스모크 → Windows 호환성 순으로 확장한다. **state-engine의 커버리지를 가장 높게 유지한다**.
+커버리지 수치보다 정확성을 우선한다.
 
 ---
 
-## Definition of done per phase
+## 단계별 완료 기준
 
-Build green (typecheck+lint+tests), consumers migrated, dead code removed **only after** replacement
-works, docs updated, and a complete phase report delivered (inspected/changed/added/modified/removed,
-decisions, tests, commands, results, known failures, risks, migration concerns, next-phase recommendation).
-Then **stop** and await approval.
+빌드 정상(타입 검사+린트+테스트), 사용처 이전, 대체 코드가 동작하는 것을 **확인한 뒤에만** 미사용 코드 제거,
+문서 갱신, 단계 전체 보고서 제출(검토/변경/추가/수정/제거한 항목, 결정 사항, 테스트, 명령, 결과,
+알려진 실패, 위험, 마이그레이션 유의점, 다음 단계 권고 사항).
+그다음 작업을 **중단하고** 승인을 기다린다.

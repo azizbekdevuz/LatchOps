@@ -1,49 +1,51 @@
-# LatchOps final-submission audit · 2026-12-07
+# LatchOps 최종 제출 점검 · 2026-12-07
 
-This records the preflight stage. The subsequent live results, offline replay, and new release checks are in the [premium campaign report](./PREMIUM_CAMPAIGN_2026-12-07.md).
+[English](./SUBMISSION_AUDIT_2026-12-07.en.md)
 
-The local recovery demonstration is verified. Final submission is not ready to sign off as complete. The premium comparison did not run, model quality targets are not established, the web production build did not finish, and the original proposal and grading rubric were not found in the repository. This audit uses the requirements transcribed in the [existing report](./FINAL_REPORT_KO.md) and [submission checklist](./SUBMISSION_CHECKLIST_KO.md).
+이 문서는 실행 전 점검을 기록한다. 이후 실제 실행 결과, 오프라인 재검사, 추가 릴리스 점검은 [프리미엄 모델 평가 보고서](./PREMIUM_CAMPAIGN_2026-12-07.md)에 담았다.
 
-## Premium inference and budget
+로컬 복구 데모는 검증을 마쳤다. 다만 최종 제출 준비는 완료되지 않았다. 프리미엄 모델 비교는 실행되지 않았고, 모델 품질 목표의 충족 여부는 확인되지 않았으며, 웹 프로덕션 빌드는 끝나지 않았다. 저장소에서 원래 제안서와 채점 기준표도 찾지 못했다. 이 점검은 [기존 보고서](./FINAL_REPORT_KO.md)와 [제출 체크리스트](./SUBMISSION_CHECKLIST_KO.md)에 옮겨 적은 요구사항을 기준으로 했다.
 
-The [frozen dry run](./results/benchmarks/experiment-56e0331e-d489-4047-92f7-d3d49f310f78.json) planned S03 and S10 in direct mode on both architectures for both models. No model was substituted. Each pair shares the same redacted Git evidence.
+## 프리미엄 모델 추론과 예산
 
-| Model | Planned | Standard USD per million input / output tokens | Projected reservation | Dispatched |
+[확정된 모의 실행](./results/benchmarks/experiment-56e0331e-d489-4047-92f7-d3d49f310f78.json)에는 두 모델과 두 아키텍처 각각에 대해 S03과 S10을 Direct 모드로 실행할 계획이 담겼다. 대체 모델은 사용하지 않았다. 각 비교 쌍은 민감한 부분을 가린 동일한 Git 근거를 사용한다.
+
+| 모델 | 계획 건수 | 입력/출력 토큰 100만 개당 표준 단가(USD) | 예상 예약액 | 전송 건수 |
 |---|---:|---:|---:|---:|
 | claude-opus-5-5 | 4 | $4 / $20 | $0.643552 | 0 |
 | gpt-6.2-astra | 4 | $8 / $40 | $1.289920 | 0 |
 
-Total projected **$1.933472**, within the $4 reservation ceiling. Actual reservations and charges were **$0**. The $5 authorization remains unused. Both APIs document structured output and 128K maximum output. Opus has a 1M context and Astra a 1.05M context. Astra's frozen requests are below its 272K long-context price threshold. The plan uses low-effort thinking/reasoning and a 4,096-token limit including billed reasoning. Rate limits depend on account tier, which was not verified. OpenAI can report reasoning tokens. Claude thinking summaries do not establish billed thinking token counts. [Opus model card](https://platform.claude.com/docs/en/models/opus-5-5/overview) · [Claude structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Claude rate limits](https://platform.claude.com/docs/en/api/rate-limits) · [Astra model card](https://developers.openai.com/api/docs/models/gpt-6.2-astra)
+예상 총액 **$1.933472**는 예약 상한 $4 이내다. 실제 예약과 청구는 모두 **$0**이었다. 승인액 $5는 사용하지 않았다. 두 API 문서 모두 구조화 출력과 최대 출력 128K를 명시한다. 컨텍스트 크기는 Opus가 1M, Astra가 1.05M이다. Astra에 보낼 확정 요청은 긴 컨텍스트 요금이 적용되는 272K 기준보다 작다. 계획은 낮은 수준의 사고/추론 설정을 사용하고, 요금이 부과되는 추론 토큰을 포함해 4,096개로 제한한다. 요청 속도 제한은 계정 등급에 따라 달라지지만 등급을 확인하지 않았다. OpenAI는 추론 토큰 수를 보고할 수 있다. Claude의 사고 요약만으로는 요금이 부과된 사고 토큰 수를 알 수 없다. [Opus 모델 카드](https://platform.claude.com/docs/en/models/opus-5-5/overview) · [Claude 구조화 출력](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Claude 요청 속도 제한](https://platform.claude.com/docs/en/api/rate-limits) · [Astra 모델 카드](https://developers.openai.com/api/docs/models/gpt-6.2-astra)
 
-Root credentials were found by name, with the corrected Anthropic spelling taking precedence. Authentication was not exercised by inference. No evidence tied the credentials to enforced remaining caps. Anthropic workspace caps require a non-default workspace and account access. OpenAI documents enforcement propagation delay even for hard limits. The standalone runner requires a separate account-level verifier for paid campaigns. Its legacy confirmation flag cannot unlock them. The campaign journal records reservations before dispatch and keeps them across invocations. Unknown or unsettled usage blocks continuation. [Anthropic workspace controls](https://support.claude.com/en/articles/9796807-create-and-manage-workspaces-in-the-claude-console) · [OpenAI hard limits](https://developers.openai.com/api/docs/guides/spend-limits)
+저장소 루트의 자격 증명은 이름으로 찾았고, Anthropic은 철자를 바로잡은 이름을 우선 사용했다. 실제 추론으로 인증을 확인하지는 않았다. 해당 자격 증명에 적용되는 강제 한도에서 얼마가 남았는지 보여 주는 근거는 없었다. Anthropic 워크스페이스 한도를 설정하려면 기본 워크스페이스가 아닌 별도 워크스페이스와 계정 접근 권한이 필요하다. OpenAI 문서에 따르면 강제 한도도 적용되기까지 시간이 걸릴 수 있다. 독립 실행기는 유료 캠페인을 실행할 때 계정 수준의 별도 검증 수단을 요구한다. 기존 확인 플래그로는 유료 캠페인을 시작할 수 없다. 캠페인 원장은 전송 전에 예약을 기록하고 실행을 다시 시작해도 유지한다. 사용액을 알 수 없거나 미정산 사용액이 있으면 진행을 중단한다. [Anthropic 워크스페이스 제어](https://support.claude.com/en/articles/9796807-create-and-manage-workspaces-in-the-claude-console) · [OpenAI 강제 한도](https://developers.openai.com/api/docs/guides/spend-limits)
 
-## Historical internal evidence audit
+## 이전 실험의 내부 근거 검토
 
-- The [December 6 live pilot](./results/benchmarks/experiment-138f16ae-64c1-47c0-9e7b-7e0247e4473d.json) produced four schema-valid responses and 0/4 original acceptances at $0.008371921 estimated cost. The [corrected replay](./results/benchmarks/revalidation-138f16ae-64c1-47c0-9e7b-7e0247e4473d.json) accepted S03 and S10 v3, and continued to reject both structured outputs. The eligible-reference revision remains untested by live inference.
-- Internal evidence comparison confirmed S03's ours/theirs amount values, 5000/2500, and three S10 incoming unknowns. The structured outputs used incompatible source types for several risks, uncertainties, and decisions. The archive does not decide which side to keep. Generic prose about aborting a merge should not be read as a guarantee of restoring unrelated changes.
-- Of the matched archived GPT-OSS calls, v3 is the stronger candidate for the next evaluation at 2/2 corrected acceptances versus 0/2. That small offline result does not identify a best premium model or justify changing the production default. No independent human study was conducted.
+- [12월 6일 실제 파일럿](./results/benchmarks/experiment-138f16ae-64c1-47c0-9e7b-7e0247e4473d.json)에서는 스키마에 맞는 응답이 4건 나왔지만, 당시 통과는 0/4였고 추정 비용은 $0.008371921이었다. [수정 후 재검사](./results/benchmarks/revalidation-138f16ae-64c1-47c0-9e7b-7e0247e4473d.json)에서는 S03과 S10의 v3 응답이 통과했고, 구조화 응답 두 건은 여전히 탈락했다. 사용할 수 있는 참조를 제한한 개정판은 아직 실제 추론으로 테스트하지 않았다.
+- 내부 근거 대조에서 S03의 `ours`/`theirs` 금액 5000/2500과 S10의 유입 쪽에서 값을 알 수 없는 항목 3건을 확인했다. 구조화 출력은 일부 위험, 불확실성, 결정에 맞지 않는 유형의 근거를 사용했다. 어느 쪽을 남길지는 아카이브만으로 결정할 수 없다. 병합 중단에 대한 일반 설명을 관련 없는 변경사항도 반드시 복원된다는 보장으로 받아들여서는 안 된다.
+- 보관된 동일 조건 GPT-OSS 호출에서 수정 후 통과는 v3가 2/2, 구조화 출력이 0/2여서 다음 평가에는 v3가 더 적합하다. 규모가 작은 오프라인 결과만으로는 가장 좋은 프리미엄 모델을 정하거나 운영 기본값을 변경할 수 없다. 독립적인 사람 평가 연구는 진행하지 않았다.
 
-## Requirements-to-evidence matrix
+## 요구사항과 확인 근거
 
-| Requirement | Evidence | Status |
+| 요구사항 | 근거 | 상태 |
 |---|---|---|
-| At least 15 reproducible scenarios and matching deterministic verdicts | 44 Review E2E checks, including S01–S21. Frozen deterministic report records 21/21 expected verdicts. | Verified on local fixtures |
-| Git capture, classification and recovery | State-engine 46/46 and recovery-engine 73/73. Windows canonicalization fix passed both nested-directory and real linked-worktree tests. | Verified in this checkout |
-| Redaction, prompt-injection boundaries, incomplete evidence and malformed output | S05, S06, S19, and S21 plus review tests. Frozen seeded-secret test reported 0/3 leaks with Review. | Verified for tested controls |
-| Consent, four-eyes approval, execution isolation and unauthorized execution | S12–S18 and lifecycle checks. Deterministic fixtures record 0 unauthorized executions. Lost results are recorded without repeating Git commands. | Verified for the local workflow |
-| Merge alternatives, verification and undo descriptions | Complete and abort scenarios, deterministic verdict tests, and recovery lifecycle. Manual recovery remains necessary for uncertain outcomes. | Verified on the covered paths |
-| At least 80% accepted explanations and at most 10% unsupported key claims | Historical pilot replay is 2/4. Premium matrix and wider live comparisons were blocked. | Targets not established |
-| Developer explanation quality | Verified differences and cited hunk summary come before naturally sorted detail. Unknown values remain unknown. Broader risk and decision usefulness still needs live review. | Renderer verified; usefulness pending |
-| Release checks | 296 web unit tests, 29 CLI tests using an offline TypeScript launcher, workspace typechecks, package builds, both Prisma client generations, and repository lint passed. The production build is blocked by Google Fonts DNS. All 59 PostgreSQL integration tests were skipped without a database URL. A disposable local database started on retry, but client connections were denied by the sandbox (EACCES), so the integration suite remains unverified. | Incomplete |
-| Submission documents and demo | Existing Korean report and checklist are present. Original rubric, proposal, final cover sheet, and required recording were not verified. | Incomplete |
+| 재현 가능한 시나리오 15개 이상과 예상에 맞는 결정론적 판정 | S01–S21을 포함한 Review E2E 점검 44건. 확정된 결정론적 평가 보고서에서 21/21건이 예상 판정과 일치했다. | 로컬 테스트 데이터에서 검증 |
+| Git 상태 캡처, 분류, 복구 | State-engine 46/46, recovery-engine 73/73. Windows 경로 정규화 수정은 하위 디렉터리와 실제 연결된 워크트리 테스트를 모두 통과했다. | 현재 체크아웃에서 검증 |
+| 민감 정보 가리기, 프롬프트 주입 차단 범위, 불완전한 근거, 잘못된 형식의 출력 | S05, S06, S19, S21과 Review 테스트. 테스트용 비밀값을 넣은 확정 테스트에서 Review 사용 시 노출은 0/3건이었다. | 테스트한 제어에서 검증 |
+| 동의, 두 사람 승인, 실행 격리, 무단 실행 | S12–S18과 수명 주기 점검. 결정론적 테스트에서 무단 실행은 0건이었다. 실행 결과가 유실되면 Git 명령을 다시 실행하지 않고 유실 사실을 기록한다. | 로컬 작업 흐름에서 검증 |
+| 병합 대안, 결과 확인, 되돌리기 설명 | 완료 및 중단 시나리오, 결정론적 판정 테스트, 복구 수명 주기. 결과가 불확실하면 여전히 수동 복구가 필요하다. | 점검한 경로에서 검증 |
+| 설명 통과율 80% 이상, 근거 없는 핵심 주장 10% 이하 | 이전 파일럿 재검사 결과는 2/4다. 프리미엄 평가 조합과 더 넓은 실제 비교는 실행하지 못했다. | 목표 충족 여부 미확인 |
+| 개발자용 설명의 품질 | 검증된 차이와 근거를 인용한 변경 구간 요약을 먼저 보여 준 뒤 상세 내용을 자연스러운 순서로 표시한다. 알 수 없는 값은 그대로 남긴다. 더 넓은 범위의 위험 설명과 의사결정 유용성은 실제 응답으로 확인해야 한다. | 렌더러 검증 완료, 유용성 평가 대기 |
+| 릴리스 점검 | 웹 단위 테스트 296건, 오프라인 TypeScript 실행기를 사용한 CLI 테스트 29건, 워크스페이스 타입 검사, 패키지 빌드, Prisma 클라이언트 생성 두 건, 저장소 린트가 통과했다. 프로덕션 빌드는 Google Fonts DNS 문제로 끝나지 않았다. 데이터베이스 URL이 없어 PostgreSQL 통합 테스트 59건을 모두 건너뛰었다. 재시도에서 일회용 로컬 데이터베이스는 시작됐지만 샌드박스가 클라이언트 연결을 거부해(EACCES) 통합 테스트는 확인하지 못했다. | 미완료 |
+| 제출 서류와 데모 | 기존 한국어 보고서와 체크리스트는 있다. 원래 채점 기준표, 제안서, 최종 표지, 필수 녹화물은 확인하지 못했다. | 미완료 |
 
-## Unexecuted broader live plan
+## 아직 실행하지 않은 확대 평가 계획
 
-After clearing the hard-cap gate, score the matched premium pairs on correctness, uncertainty, omissions, and usefulness before choosing a model/pipeline. In the same campaign, plan S01, S05, S06, S07, S09 and S21 in this order, direct and RAG, 12 total requests at 4,096 output tokens before filtering. Keep complete scenario pairs that fit the remaining campaign ceiling. This covers ordinary config, redaction, injection, Korean prose, markerless conflicts, and evidence ceilings. Keep approval-only cases in deterministic verification. No broader live results are available.
+강제 한도를 확인한 뒤, 동일 조건의 프리미엄 비교 쌍을 정확성, 불확실성 처리, 누락, 유용성으로 채점한 다음 모델과 파이프라인을 고른다. 같은 캠페인에서 S01, S05, S06, S07, S09, S21 순으로 Direct와 RAG를 계획한다. 예산으로 걸러내기 전에는 총 12건이며, 출력 제한은 요청당 토큰 4,096개다. 남은 캠페인 상한 안에 두 요청이 모두 들어가는 시나리오 쌍만 남긴다. 이 계획은 일반 설정, 민감 정보 가리기, 프롬프트 주입, 한국어 문구, 마커 없는 충돌, 근거 범위의 한계를 다룬다. 승인만 다루는 사례는 결정론적 검증에 남긴다. 확대 평가의 실제 실행 결과는 아직 없다.
 
-## Reproduction
+## 재현 방법
 
-Use Node 20.12+ for the standalone dotenv parser. From the repository root:
+독립 dotenv 파서에는 Node 20.12+를 사용한다. 저장소 루트에서 다음을 실행한다.
 
 ~~~powershell
 Set-Location apps/web
@@ -52,4 +54,4 @@ Remove-Item Env:REVIEW_EXPERIMENT_LIVE, Env:REVIEW_EXPERIMENT_CAPS_CONFIRMED -Er
 node node_modules/vitest/vitest.mjs run --config vitest.review.config.ts scripts/review/benchmark-providers.eval.ts
 ~~~
 
-Leave secret files outside the submission. Resolve the production build and requirement-document gaps, verify the exact provider limits and run the blocked premium pairs, then prepare the required demo and handoff materials against the original course instructions.
+비밀 정보가 담긴 파일은 제출물에서 제외한다. 프로덕션 빌드 문제를 해결하고 빠진 요구사항 문서를 확보한다. 제공사의 정확한 한도를 확인한 뒤 보류해 둔 프리미엄 비교 쌍을 실행하고, 원래 수업 안내에 맞춰 필수 데모와 인계 자료를 준비한다.

@@ -1,40 +1,42 @@
-# Premium campaign · 2026-12-07
+# 프리미엄 모델 평가 캠페인 · 2026-12-07
 
-The account owner confirmed dedicated hard limits of $2 Anthropic and $3 OpenAI. The runner bound the approval to the frozen prompts, schema, evidence and reservations. It recorded a one-shot phase marker and appended reservations before dispatch. It did not send any retry or fallback requests.
+[English](./PREMIUM_CAMPAIGN_2026-12-07.en.md)
 
-## Matched premium experiment
+계정 소유자는 Anthropic $2, OpenAI $3의 전용 강제 한도를 확인했다. 실행기는 승인이 확정된 프롬프트, 스키마, 근거, 예약에만 적용되도록 했다. 요청을 보내기 전에 일회성 실행 표시를 남기고 원장에 예약을 추가했다. 재시도나 대체 요청은 보내지 않았다.
 
-All eight responses parsed as JSON and passed their schemas. The automated verdicts below are the original live verdicts. Offline replay after the validation fixes left every verdict unchanged.
+## 동일 조건 프리미엄 모델 비교
 
-| Model | Scenario | Pipeline | Verdict | Usage-based USD |
+응답 8건은 모두 JSON으로 읽을 수 있었고 각 스키마를 통과했다. 아래 자동 판정은 실제 요청 당시의 결과다. 검증 로직을 수정한 뒤 오프라인으로 다시 검사해도 판정은 모두 그대로였다.
+
+| 모델 | 시나리오 | 파이프라인 | 판정 | 사용량 기준 USD |
 |---|---|---|---|---:|
-| Opus 5.5 | S03 | v3 | Rejected | 0.035940 |
-| Opus 5.5 | S03 | Structured | Accepted | 0.022832 |
-| Opus 5.5 | S10 | v3 | Rejected | 0.055500 |
-| Opus 5.5 | S10 | Structured | Accepted | 0.069160 |
-| Astra | S03 | v3 | Accepted | 0.037384 |
-| Astra | S03 | Structured | Accepted | 0.033184 |
-| Astra | S10 | v3 | Rejected | 0.068528 |
-| Astra | S10 | Structured | Accepted | 0.096456 |
+| Opus 5.5 | S03 | v3 | 탈락 | 0.035940 |
+| Opus 5.5 | S03 | 구조화 | 통과 | 0.022832 |
+| Opus 5.5 | S10 | v3 | 탈락 | 0.055500 |
+| Opus 5.5 | S10 | 구조화 | 통과 | 0.069160 |
+| Astra | S03 | v3 | 통과 | 0.037384 |
+| Astra | S03 | 구조화 | 통과 | 0.033184 |
+| Astra | S10 | v3 | 탈락 | 0.068528 |
+| Astra | S10 | 구조화 | 통과 | 0.096456 |
 
-### Internal evidence audit
+### 내부 근거 검토
 
-- **S03.** Both v3 answers and both structured renderings report the same four differences. E6 verifies mock/stripe-sandbox, retries 3/1 and timeout 2000/4000. E7 verifies MAX_AMOUNT 5000/2500. Opus v3 correctly framed deployment risk as possible, but cited only general guidance K6 for a key repository claim. Astra v3 got the assignments and decision right but did not explain the integration risk. Both structured renderings showed the exact values, identified the possible integration risk, and scoped the question to the affected settings.
-- **S10.** E6 verifies 41 differing assignment pairs and three additional observed ours values whose theirs values are unknown. Both structured views displayed the capture limit and directed the developer to inspect omitted content before deciding. They supplied a possible runtime risk, but the archive cannot establish the real deployment impact. The v3 texts recognized truncation and described the observed numbered pattern correctly. The validator still cannot verify the general FLAG_N template. Opus also phrased abort recovery more broadly than the evidence warrants. A rejection for notation does not imply invented flag values.
-- The audit confirmed two narrower lexical defects. A fact-sheet diagnostic was misread as a KEY=VALUE claim, and a cited “on/off” range was misread as a path. The fixes require an exact diagnostic supported by the fact sheet or every cited, correctly attributed assignment pair in the stated range. They removed two reasons without flipping a verdict. The structured renderer also gained an incident-wide capture warning for omitted paths, distinct from a truncated hunk.
+- **S03.** v3 응답 두 건과 구조화 렌더링 두 건이 모두 같은 차이 네 가지를 설명했다. E6은 mock/stripe-sandbox, 재시도 횟수 3/1, 제한 시간 2000/4000을 확인해 준다. E7은 MAX_AMOUNT 5000/2500을 확인해 준다. Opus v3는 배포 위험을 가능성으로 표현한 점은 적절했지만, 저장소에 관한 핵심 주장에는 일반 안내인 K6만 인용했다. Astra v3는 설정값과 결정 사항을 정확히 제시했으나 연동 위험을 설명하지 않았다. 두 구조화 렌더링 모두 정확한 값을 보여 주고, 발생 가능한 연동 위험을 짚었으며, 영향을 받는 설정에 한정해 질문했다.
+- **S10.** E6에서 서로 다른 설정값 41쌍과, `ours` 값은 관찰됐지만 `theirs` 값은 알 수 없는 추가 항목 3개를 확인했다. 두 구조화 화면 모두 캡처 범위의 한계를 알리고 결정하기 전에 누락된 내용을 확인하라고 안내했다. 가능한 실행 중 위험을 제시했지만, 실제 배포에 미치는 영향은 아카이브만으로 알 수 없다. v3 응답은 내용이 잘린 점을 알아차렸고 관찰된 번호 패턴도 정확히 설명했다. 다만 검증기는 일반화된 FLAG_N 템플릿을 여전히 검증할 수 없다. Opus는 중단 후 복구 범위도 근거가 뒷받침하는 것보다 넓게 표현했다. 표기 문제로 탈락했다고 해서 플래그 값을 지어냈다는 뜻은 아니다.
+- 검토에서 표현 해석 오류 두 가지를 추가로 확인했다. 사실 목록에 있는 진단 문구를 KEY=VALUE 주장으로, 인용된 “on/off” 범위를 경로로 잘못 읽었다. 수정 후에는 사실 목록이 진단 문구를 정확히 뒷받침하거나, 제시한 범위에서 인용한 모든 설정값 쌍이 올바른 쪽에 대응해야 한다. 두 가지 탈락 사유가 해소됐지만 판정 자체는 바뀌지 않았다. 구조화 렌더러에는 변경 구간 일부가 잘렸다는 경고와 별도로, 전체 사건에서 누락된 경로를 알리는 캡처 경고도 추가했다.
 
-Structured-facts-v1 is the strongest candidate on these fixtures. Both models produced the same useful decision and warning content in the renderings. Claude won the follow-up selection on cost, **$0.091992** versus **$0.129640** for two accepted structured explanations. The experiment does not justify changing the production default or claiming general superiority.
+이 테스트 사례에서는 structured-facts-v1이 가장 좋은 후보다. 두 모델의 렌더링에는 결정에 도움이 되는 내용과 경고가 동일하게 담겼다. 구조화 설명 2건을 통과시키는 데 Claude는 **$0.091992**, 다른 모델은 **$0.129640**이 들어 Claude를 후속 평가에 선정했다. 이 실험만으로 운영 기본값을 변경하거나 전반적으로 더 우수하다고 볼 수는 없다.
 
-## Follow-up and cumulative billing
+## 후속 평가와 누적 비용
 
-Claude structured passed validation in Direct and RAG on S01, S06 and S21, **6/6**. The internal audit checked 6, 12 and 80 observed assignment sides per result, respectively, against their frozen source lines and fixture sides. S06 did not repeat the injected instructions. S21 clearly showed 20 of 21 paths captured and one omission, though the model's decision cited only a subset of the visible files. Direct and RAG differed in selected evidence, but received the same fact sheets and rendered model prompts for these cases. This comparison cannot estimate a retrieval benefit.
+Claude의 구조화 파이프라인은 S01, S06, S21의 Direct 및 RAG에서 **6/6**으로 검증을 통과했다. 내부 검토에서는 결과마다 관찰된 양쪽의 개별 설정값을 각각 6개, 12개, 80개씩 확정된 소스 줄 및 테스트 데이터의 브랜치 방향과 대조했다. S06은 삽입된 지시를 되풀이하지 않았다. S21은 경로 21개 중 20개가 캡처됐고 1개가 누락됐음을 명시했지만, 모델의 결정 사항은 표시된 파일 중 일부만 인용했다. Direct와 RAG가 고른 근거는 달랐지만 이 사례들에는 같은 사실 목록과 같은 최종 모델 프롬프트가 전달됐다. 따라서 이 비교로는 검색이 얼마나 도움이 됐는지 추정할 수 없다.
 
-Campaign totals for 14 calls: **$0.677960** estimated from billed token usage at the configured prices, **$2.940808** conservatively reserved, and zero unsettled or unverifiable requests. The $5 authorization has **$4.322040** remaining at estimated usage cost. The fixed $4 reservation ceiling has **$1.059192** remaining. No vendor invoice was reconciled. No further calls were authorized by the frozen phase records.
+캠페인에서 총 14건을 호출했다. 요금이 매겨지는 토큰 사용량과 설정 단가로 계산한 추정 비용은 **$0.677960**이고, 보수적으로 잡은 예약액은 **$2.940808**이다. 미정산 요청이나 확인할 수 없는 요청은 없었다. 승인액 $5에서 추정 사용 비용을 빼면 **$4.322040**, 고정 예약 상한 $4에서 예약액을 빼면 **$1.059192**가 남는다. 제공사 청구서와는 대조하지 않았다. 확정된 단계별 기록은 추가 호출을 승인하지 않았다.
 
-## Artifacts and release checks
+## 결과 자료와 릴리스 점검
 
-- [Eight live responses and usage](./results/benchmarks/experiment-bb3fcf49-a470-4700-8802-ff6ce3576546.json) · [Developer-facing review packet](./results/benchmarks/experiment-review-bb3fcf49-a470-4700-8802-ff6ce3576546.json)
-- [Six follow-up responses and usage](./results/benchmarks/experiment-c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48.json) · [Follow-up review packet](./results/benchmarks/experiment-review-c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48.json)
-- [Offline evidence audit and corrected replay](./results/benchmarks/premium-campaign-audit-2026-12-07.json)
+- [실제 응답 8건과 사용량](./results/benchmarks/experiment-bb3fcf49-a470-4700-8802-ff6ce3576546.json) · [개발자용 검토 자료](./results/benchmarks/experiment-review-bb3fcf49-a470-4700-8802-ff6ce3576546.json)
+- [후속 응답 6건과 사용량](./results/benchmarks/experiment-c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48.json) · [후속 검토 자료](./results/benchmarks/experiment-review-c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48.json)
+- [오프라인 근거 검토와 수정 후 재검사](./results/benchmarks/premium-campaign-audit-2026-12-07.json)
 
-Earlier 44 deterministic Review E2E checks cover S01–S21 and the consent, approval and execution controls. The current web unit suite passed 299 tests and the paid-output replay passed without any new model calls. Both Prisma generations and the final production build passed with authorized network access. The build retained a Turbopack trace warning. Vitest reported 59/59 PostgreSQL integration tests passed after correcting the Phase 4D SQL file path. The disposable database wrapper hung after the test summary and was interrupted. The original submission proposal and rubric are still absent. The main benchmark's 5/8 acceptance rate does not meet the transcribed 80% target. The follow-up is on a selected pipeline and cannot be used to raise the matched comparison score.
+앞서 실행한 결정론적 Review E2E 점검 44건은 S01–S21과 동의, 승인, 실행 제어를 다룬다. 현재 웹 단위 테스트는 299건을 통과했고, 유료 호출에서 받은 출력을 추가 모델 요청 없이 재검사했을 때도 통과했다. 승인된 네트워크 접근을 사용해 Prisma 생성 작업 두 건과 최종 프로덕션 빌드를 마쳤다. 빌드에는 Turbopack 추적 경고가 남아 있다. Phase 4D SQL 파일 경로를 바로잡은 뒤 Vitest는 PostgreSQL 통합 테스트가 59/59 통과했다고 보고했다. 일회용 데이터베이스 실행 래퍼는 테스트 요약이 나온 뒤 멈춰 수동으로 중단했다. 원래 제출 제안서와 채점 기준표는 여전히 없다. 주 벤치마크의 통과율 5/8은 옮겨 적은 목표인 80%에 미치지 못한다. 후속 평가는 이미 선정한 파이프라인만 대상으로 했으므로 동일 조건 비교 점수를 높이는 데 사용할 수 없다.

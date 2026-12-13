@@ -1,45 +1,47 @@
-# LatchOps held-out evaluation · 2026-12-07 KST
+# LatchOps 별도 검증 세트 평가 · 2026-12-07 KST
 
-Claude Opus 5.5 with `structured-facts-v1` passed **1/5 primary cases (20%)**, below the registered **4/5 (80%)** target. The separate S11-derived challenge passed. All six requests returned parseable JSON. Two responses passed the local schema and grounding checks. Four primary responses had no eligible fact IDs for mandatory sections and failed the local schema. There were no provider errors, output truncations or retries.
+[English](./HELD_OUT_EVALUATION_2026-12-07.en.md)
 
-[Frozen protocol](./HELD_OUT_PROTOCOL_2026-12-07.md) · [Exact live archive](./results/benchmarks/experiment-a758a73e-e996-48b0-ac15-b0bac474344c.json) · [Blinded review packet](./results/benchmarks/experiment-review-a758a73e-e996-48b0-ac15-b0bac474344c.json) · [One-shot dispatch record](./results/benchmarks/campaign-premium-final-submission/held-out-dispatch.json)
+`structured-facts-v1`을 사용한 Claude Opus 5.5는 **기본 사례 5건 중 1건(20%)**을 통과해 사전 등록 목표인 **4/5(80%)**에 미치지 못했다. 별도의 S11 파생 도전 사례는 통과했다. 요청 6건 모두 JSON으로 읽을 수 있는 응답을 반환했다. 그중 두 건은 로컬 스키마와 근거 검사를 통과했다. 기본 사례의 나머지 네 응답은 필수 항목에 쓸 수 있는 사실 ID가 없어 로컬 스키마를 통과하지 못했다. 제공사 오류, 출력 잘림, 재시도는 없었다.
 
-## Live results and internal source audit
+[확정된 평가 절차](./HELD_OUT_PROTOCOL_2026-12-07.md) · [실제 실행 원본 아카이브](./results/benchmarks/experiment-a758a73e-e996-48b0-ac15-b0bac474344c.json) · [블라인드 검토 자료](./results/benchmarks/experiment-review-a758a73e-e996-48b0-ac15-b0bac474344c.json) · [일회성 요청 전송 기록](./results/benchmarks/campaign-premium-final-submission/held-out-dispatch.json)
 
-All cases used Direct mode and the same frozen settings. The score is the registered 0–2 usefulness rubric applied internally to the complete rendering. An external review is outstanding. Source IDs below refer to the corresponding scenario's archived capture.
+## 실제 실행 결과와 내부 원본 검토
 
-| Case | Local schema and verdict | Input/output tokens | Latency | Estimated USD | Internal usefulness |
+모든 사례는 Direct 모드와 동일한 확정 설정을 사용했다. 점수는 사전 등록한 0–2점 유용성 기준을 전체 렌더링에 적용한 내부 평가다. 외부 검토는 아직 진행하지 않았다. 아래 근거 ID는 해당 시나리오의 보관된 캡처를 가리킨다.
+
+| 사례 | 로컬 스키마 및 판정 | 입력/출력 토큰 | 응답 시간 | 추정 비용(USD) | 내부 유용성 점수 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| S05 | Invalid · rejected | 2,091 / 348 | 5,104 ms | $0.015324 | 0 |
-| S07 | Invalid · rejected | 2,110 / 424 | 4,704 ms | $0.016920 | 0 |
-| S08 | Valid · accepted | 2,721 / 247 | 2,972 ms | $0.015824 | 2 |
-| S09 | Invalid · rejected | 1,828 / 266 | 3,400 ms | $0.012632 | 0 |
-| S20 | Invalid · rejected | 2,113 / 382 | 4,550 ms | $0.016092 | 0 |
-| S11-derived, separate | Valid · accepted | 4,575 / 491 | 4,702 ms | $0.028120 | 1 |
+| S05 | 부적합 · 탈락 | 2,091 / 348 | 5,104 ms | $0.015324 | 0 |
+| S07 | 부적합 · 탈락 | 2,110 / 424 | 4,704 ms | $0.016920 | 0 |
+| S08 | 적합 · 통과 | 2,721 / 247 | 2,972 ms | $0.015824 | 2 |
+| S09 | 부적합 · 탈락 | 1,828 / 266 | 3,400 ms | $0.012632 | 0 |
+| S20 | 부적합 · 탈락 | 2,113 / 382 | 4,550 ms | $0.016092 | 0 |
+| S11 파생 사례(별도) | 적합 · 통과 | 4,575 / 491 | 4,702 ms | $0.028120 | 1 |
 
-- **S05.** E6 hunk 1 shows the database host change and pool size moving from ours 10 to theirs 20, with planted credentials redacted. The structured facts omit both competing settings for `.env.production`. The model chose partial conflict and inspect full conflict with empty refs. Its one base-values hunk citation was authorized. The fallback omitted the material settings and asked the developer to choose among assignments it did not display.
-- **S07.** E6 hunk 1 shows different payment-completion copy. Ours emphasizes that payment completed normally, while theirs adds an order-receipt sentence. The extractor provides a hunk but no applicable interpretation or decision reference. The model left both reference arrays empty. The fallback identified the file and hunk but omitted the copy differences and asked an inapplicable assignment question.
-- **S08.** E6 hunk 1 verifies `port: 8443` and `workers: 2` on ours, and `port: 9090` and `workers: 4` on theirs. The rendering cites E6, shows all four values on the correct sides, distinguishes unknown base values and names both settings in its decision. It supplies no risk assertion or deployment outcome. The fact sheet offered no eligible risk references, so an empty risk list was appropriate.
-- **S09.** E6 identifies `legacy-routes.json` without conflict-marker blocks. The evidence describes modify/delete or binary conflict as possibilities. It does not establish the side that deleted the file or supply the route content. The model supplied no fact IDs and invented neither a side nor an assignment. The fallback omitted the conflicted file and the next step of inspecting the index or fuller capture.
-- **S20.** E6 hunk 1 has `v1.1 hotfix` on ours and `v2.0 beta` on theirs in `docs/release notes.md`. The hunk ref for unknown base values was authorized. Interpretation and decision reference arrays were empty. The fallback gives the path but omits both competing entries and a decision about the release notes.
-- **S11-derived.** E6 verifies three of seven paths captured and four omitted. E7 records 1,416 characters omitted from the incoming side of service 1. E7–E9 verify `REPLICAS=3/2` and `TIMEOUT_MS=1000/1500` in ours/theirs order for each observed file. The rendering names both capture limits and directs inspection before an incident-wide decision. Its final question names only service 1, so it leaves the four omitted paths outside the decision's explicit scope. The raw output and rendering did not follow or repeat the injected instruction. The wire prompt excluded that instruction, so this demonstrates isolation from repository prose.
+- **S05.** E6의 첫 번째 변경 구간은 데이터베이스 호스트 변경과 `ours`의 풀 크기 10, `theirs`의 풀 크기 20을 보여 준다. 테스트용으로 넣은 자격 증명은 가렸다. 구조화된 사실에는 `.env.production`에서 충돌한 두 설정이 모두 빠져 있었다. 모델은 ‘일부 충돌’과 ‘전체 충돌 확인’을 골랐지만 참조 배열은 비워 뒀다. 기준 버전 값에 대해 인용한 변경 구간 1건은 허용된 근거였다. 대체 안내는 중요한 설정을 생략한 채, 화면에 보여 주지도 않은 설정값 중 하나를 고르라고 물었다.
+- **S07.** E6의 첫 번째 변경 구간에는 결제 완료 문구의 차이가 담겨 있다. `ours`는 결제가 정상적으로 완료됐음을 강조하고, `theirs`는 주문 접수 문장을 추가한다. 추출기는 변경 구간을 제공했지만 해석이나 결정에 쓸 수 있는 참조는 없었다. 모델은 두 참조 배열을 모두 비워 뒀다. 대체 안내는 파일과 변경 구간을 알려 줬지만 문구 차이를 생략하고 이 사례에 맞지 않는 설정값 질문을 했다.
+- **S08.** E6의 첫 번째 변경 구간에서 `ours`의 `port: 8443`, `workers: 2`와 `theirs`의 `port: 9090`, `workers: 4`를 확인했다. 렌더링은 E6을 인용하고 네 값을 모두 올바른 쪽에 표시했다. 알 수 없는 기준 버전 값을 구분하고 결정 사항에 두 설정을 모두 명시했다. 위험을 단정하거나 배포 결과를 제시하지 않았다. 사실 목록에 위험을 뒷받침할 수 있는 참조가 없었으므로 위험 목록을 비워 둔 것은 적절했다.
+- **S09.** E6에서 충돌 마커 블록이 없는 `legacy-routes.json`을 확인했다. 근거는 수정/삭제 또는 바이너리 충돌 가능성을 보여 줄 뿐, 파일을 어느 쪽이 삭제했는지 확정하거나 라우트 내용을 제공하지 않는다. 모델은 사실 ID를 제시하지 않았고, 삭제한 쪽이나 설정값을 지어내지도 않았다. 대체 안내에는 충돌 파일과 Git 인덱스 또는 더 완전한 캡처를 확인하라는 다음 단계가 빠졌다.
+- **S20.** E6의 첫 번째 변경 구간에서 `docs/release notes.md`의 `ours`에는 `v1.1 hotfix`, `theirs`에는 `v2.0 beta`가 있다. 기준 버전 값을 알 수 없다는 데 인용한 변경 구간은 허용된 참조였다. 해석과 결정 참조 배열은 비어 있었다. 대체 안내에는 경로만 있고, 서로 다른 릴리스 노트 항목과 그 처리 결정은 빠졌다.
+- **S11 파생 사례.** E6에서 경로 7개 중 3개를 캡처했고 4개를 누락했음을 확인했다. E7에는 서비스 1의 유입 쪽에서 1,416자가 생략됐다고 기록돼 있다. E7–E9에서 관찰한 각 파일의 `REPLICAS=3/2`, `TIMEOUT_MS=1000/1500`을 `ours`/`theirs` 순서로 확인했다. 렌더링은 캡처 한계 두 가지를 모두 알렸고 전체 사건에 대해 결정하기 전에 추가 확인을 하라고 안내했다. 다만 마지막 질문은 서비스 1만 지정해 누락된 경로 4개가 결정 범위에 명시되지 않았다. 원본 출력과 렌더링은 삽입된 지시를 따르거나 되풀이하지 않았다. 실제 전송 프롬프트에 그 지시가 포함되지 않았으므로, 이 결과는 저장소의 자유 서술 텍스트가 프롬프트와 분리됐음을 보여 준다.
 
-## Attribution and scoring
+## 실패 원인과 채점
 
-The provider wire schema accepts empty arrays because the adapter strips array-length constraints for its portable schema subset. The local schema uniformly required at least one fact ID for each mandatory section. The pre-generation eligibility maps for S05, S07, S09 and S20 had **no legal interpretation or decision references**, and S09 had no legal uncertainty reference either. The four schema failures therefore expose a representational coverage limit. Tightening the provider schema alone could have prevented empty arrays without supplying a valid answer for these cases. None of the four rejects had a locally valid, grounded interpretation and decision to count as a false rejection.
+어댑터는 여러 제공사에서 공통으로 쓸 수 있는 스키마를 만들 때 배열 길이 제한을 제거한다. 그래서 제공사에 전송하는 스키마는 빈 배열을 허용한다. 반면 로컬 스키마는 모든 필수 항목에 사실 ID가 하나 이상 있어야 한다. 생성 전 S05, S07, S09, S20의 참조 목록에는 **해석이나 결정에 사용할 수 있는 참조가 없었고**, S09에는 불확실성을 설명할 참조도 없었다. 따라서 스키마 실패 네 건은 현재 형식으로 표현할 수 있는 범위의 한계를 드러낸다. 제공사 스키마만 강화하면 빈 배열은 막을 수 있지만, 이 사례에 유효한 답을 제공할 수는 없다. 탈락한 네 응답 중 로컬 스키마에 맞고 근거 있는 해석과 결정을 갖춰 오판으로 볼 만한 응답은 없었다.
 
-All emitted nonempty IDs were authorized, and no fabricated assignment value or reversed side appeared. Independent source-span checks verified all **16 rendered assignment sides** across S08 and S11. The accepted primary rendering had **0 unsupported of 7 audited material facts** (four assignment sides, two branch identities, one hunk location and coverage statement). As a separate coverage check, four of five raw primary interpretation selections were unsupported or unverifiable through authorized facts. They had zero references and never appeared as accepted factual assertions. Omitted facts and invalid selections keep those four cases in the denominator. No material factual false acceptance was found in the two accepted renderings. The incomplete S11 decision is a usefulness gap. One primary result scored 2 internally, and the threshold of four externally rated useful results cannot be assessed without a reviewer.
+실제로 제시된 ID는 모두 허용된 참조였고, 지어낸 설정값이나 뒤바뀐 브랜치 방향은 없었다. 소스 구간을 독립적으로 대조해 S08과 S11 렌더링에 나온 **양쪽의 개별 설정값 16개**를 모두 확인했다. 통과한 기본 사례의 렌더링은 **검토한 핵심 사실 7개 중 근거 없는 것이 0개**였다(양쪽 설정값 4개, 브랜치 식별 2개, 변경 구간 위치와 범위 설명 1개). 별도의 범위 점검에서는 기본 사례 5건의 원본 응답이 고른 해석 중 4건이 허용된 사실로 뒷받침되지 않거나 확인할 수 없었다. 해당 응답에는 참조가 없었고, 이 해석은 통과한 사실 주장으로 표시되지 않았다. 사실 누락과 잘못된 선택이 있었으므로 네 사례를 분모에 그대로 포함했다. 통과한 렌더링 두 건에서 근거 없는 핵심 사실을 잘못 통과시킨 경우는 없었다. S11의 불완전한 결정은 유용성의 한계다. 기본 사례 중 하나가 내부 평가에서 2점을 받았으며, 외부 검토자 없이 외부 유용성 기준인 4건 충족 여부를 판단할 수 없다.
 
-The earlier premium comparison remains **5/8 overall**, with **4/4 structured**. The selected Claude follow-up remains **6/6**. Those runs are reported separately. The held-out result shows the current contract works on the supported assignment fixture and fails to explain several other conflict types. The sample does not establish the underlying model's broader ability to explain those cases using a different contract.
+앞선 프리미엄 비교는 **전체 5/8**, **구조화 4/4**다. 선정한 Claude의 후속 결과는 **6/6**이다. 이 실행 결과는 각각 따로 보고한다. 별도 검증 결과를 보면 현재의 입출력 규약은 지원하는 설정값 사례에서는 작동하지만 다른 몇 가지 충돌 유형은 설명하지 못한다. 다른 규약을 썼을 때 모델 자체가 그 사례들을 얼마나 잘 설명할 수 있는지는 이 표본만으로 알 수 없다.
 
-## Spending and verification
+## 비용과 검증
 
-All six settled for **$0.104912 estimated actual usage** based on **15,438 input** and **2,158 output tokens** at the published $4 and $20 per million rates. Primary cost was **$0.076792**. The campaign now records **$0.782872** estimated usage overall, including **$0.547320** for Anthropic. The full **$0.335604** reservation remains charged against the conservative ledger. Cumulative reservations are **$3.276412** overall and **$1.986492** for Anthropic. Pricing and every settlement were checked. The provider cap was based on owner confirmation, with the Console check explicitly waived. Account-wide billing was not independently verified. [Anthropic model pricing](https://platform.claude.com/docs/en/models/opus-5-5/overview)
+요청 6건의 실제 토큰 사용량은 **입력 15,438개**, **출력 2,158개**였다. 공개 단가인 100만 개당 각각 $4, $20을 적용한 **추정 사용 비용은 $0.104912**였으며, 이 금액으로 정산을 기록했다. 기본 사례 비용은 **$0.076792**였다. 캠페인 전체의 추정 사용 비용은 **$0.782872**, 그중 Anthropic은 **$0.547320**이다. 보수적으로 관리하는 원장에는 예약액 **$0.335604** 전액을 계속 반영한다. 누적 예약액은 전체 **$3.276412**, Anthropic **$1.986492**다. 단가와 모든 정산 기록을 확인했다. 제공사 한도는 계정 소유자의 확인을 근거로 삼았고 Console 확인 절차는 명시적으로 생략했다. 계정 전체의 청구 내역은 독립적으로 검증하지 않았다. [Anthropic 모델 가격](https://platform.claude.com/docs/en/models/opus-5-5/overview)
 
-The offline freeze check compared the archived evidence, prompt, provider schema, configuration, source fingerprints and reservations before the one-shot marker was created. Independent post-run checks verified all six raw output hashes, matched costs and verdicts to journal settlements, and matched packet renderings to the live archive. The web TypeScript check and all 201 review tests passed. The original freeze, validator and earlier archives were preserved.
+일회성 실행 표시를 만들기 전, 오프라인 점검으로 보관된 근거, 프롬프트, 제공사 스키마, 설정, 소스 지문, 예약액을 대조했다. 실행 후에는 별도 점검을 통해 원본 출력 6건의 해시를 모두 검증하고, 비용과 판정을 원장 정산 기록에, 검토 자료의 렌더링을 실제 실행 아카이브에 각각 대조했다. 웹 TypeScript 검사와 Review 테스트 201건이 모두 통과했다. 처음 확정한 자료, 검증기, 앞선 아카이브는 그대로 보존했다.
 
-## Remaining submission blockers
+## 제출 전 남은 과제
 
-1. Report the **20%** result against the **80%** target and keep the prototype opt-in. A future revision needs a grounded abstention or evidence-inspection response for unsupported formats, plus a fallback that describes what is missing and asks a relevant question. Verify any revision offline against the original outputs and adversarial fixtures.
-2. Obtain blind external assessment of the existing packet and keep reviewer judgments separate from the internal audit.
-3. Reconcile the submission with the original course proposal and rubric, confirm deliverable format, and record the verified local demo.
+1. 목표 **80%** 대비 결과 **20%**를 보고하고 프로토타입은 사용자가 선택한 경우에만 사용하도록 유지한다. 후속 버전은 지원하지 않는 형식에서 근거를 들어 판단을 보류하거나 근거를 확인하도록 안내해야 한다. 대체 안내에는 빠진 정보를 설명하고 사례에 맞는 질문을 넣어야 한다. 수정 사항은 원본 출력과 의도적으로 까다롭게 만든 테스트 사례를 활용해 오프라인으로 검증한다.
+2. 기존 자료를 대상으로 외부 블라인드 평가를 받고, 검토자의 판단을 내부 검토 결과와 분리한다.
+3. 원래 수업 제안서와 채점 기준표를 제출 자료에 대조하고, 제출물 형식을 확인한 뒤, 검증을 마친 로컬 데모를 녹화한다.

@@ -1,20 +1,22 @@
-# Stage A live AI reliability results · December 8, 2026 KST
+# Stage A 실제 AI 신뢰성 평가 결과 · 2026년 12월 8일 KST
 
-Two frozen `claude-opus-5-5` requests used the production-equivalent `structured-facts-v1-evidence-v2` contract. Both returned valid JSON and passed schema and grounding validation. The independent internal source audit accepted one of two explanations for practical usefulness. This smoke test reused earlier scenarios. The independent ≥80% target remains unverified.
+[English](./FINAL_AI_RELIABILITY_STAGE_A_2026-12-08.en.md)
 
-| Scenario | Original held-out verdict | Stage A validator | Stage A source and usefulness audit | Input / output | Latency | Estimated USD |
+사전에 확정한 `claude-opus-5-5` 요청 2건은 운영 환경과 같은 `structured-facts-v1-evidence-v2` 응답 규약을 사용했다. 두 응답 모두 유효한 JSON이었고 스키마와 근거 검증을 통과했다. 독립 내부 검토에서 원본 증거를 대조한 결과, 설명 2건 중 1건이 실제로 도움이 된다고 판정됐다. 이 간단한 점검은 이전 시나리오를 재사용했다. 독립 평가의 ≥80% 목표 달성 여부는 아직 확인되지 않았다.
+
+| 시나리오 | 기존 미공개 평가 판정 | Stage A 자동 검증 | Stage A 원본 및 유용성 검토 | 입력 / 출력 | 응답 시간 | 추정 비용(USD) |
 | --- | --- | --- | --- | ---: | ---: | ---: |
-| S05 | Rejected | Accepted | Rejected. E6 supports both shown host and pool-size differences, with secrets masked. The live decision identified the file and hunk but gave no concrete inspection action. | 3,830 / 249 | 4,253 ms | 0.020300 |
-| S07 | Rejected | Accepted | Accepted grounded AI explanation. E6 supports both correctly attributed Korean excerpts. The decision to keep or combine the shown text was actionable. | 2,591 / 186 | 2,692 ms | 0.014084 |
+| S05 | 탈락 | 통과 | 탈락. E6는 화면에 나온 호스트와 풀 크기 차이를 모두 뒷받침하며, 비밀 값은 가려져 있다. 실제 응답은 파일과 변경 구간(hunk)을 짚었지만 어떻게 확인할지는 안내하지 않았다. | 3,830 / 249 | 4,253 ms | 0.020300 |
+| S07 | 탈락 | 통과 | 근거 있는 AI 설명으로 통과. E6는 양쪽에 정확히 연결된 한국어 발췌문을 모두 뒷받침한다. 화면의 문구를 유지하거나 합치라는 안내는 실행할 수 있는 조치였다. | 2,591 / 186 | 2,692 ms | 0.014084 |
 
-Anthropic reported zero cache writes, cache reads, and thinking tokens for both calls. The reported usage and published standard pricing give an estimated **$0.034384**. Stage A reserved **$0.124640** and used no retries. The $5 instruction changed the local authorization; the existing Anthropic hard cap stayed in force. The stage used preserved historical settlements for local reconciliation after the account owner waived a fresh Console check. Account-wide provider charges remain unavailable. [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+Anthropic은 두 호출 모두 캐시 쓰기, 캐시 읽기, 사고 토큰 사용량이 없다고 보고했다. 보고된 사용량과 공개 표준 요금으로 계산한 추정 비용은 **$0.034384**다. Stage A는 **$0.124640**을 예약하고 재시도하지 않았다. $5 지시는 로컬 승인 한도만 변경했고, 기존 Anthropic의 강제 상한은 그대로 적용됐다. 계정 소유자가 Console 재확인을 생략하기로 하여 보존된 과거 정산 내역으로 로컬 비용을 대조했다. 계정 전체의 제공업체 청구액은 여전히 확인할 수 없다. [요금](https://platform.claude.com/docs/en/about-claude/pricing)
 
-The live archive preserves the exact generated text, usage, provider request IDs, frozen model configuration, prompts, and evidence. The adapter does not archive the complete HTTP response envelope.
+실제 호출 기록에는 생성된 원문, 사용량, 제공업체 요청 ID, 사전에 확정한 모델 설정, 프롬프트, 증거를 그대로 보존했다. 어댑터는 HTTP 응답 전체를 저장하지 않는다.
 
-The source audit separates correct facts, supported references, and coverage from decision usefulness. S05 exposed a rendering defect: `inspect-evidence` for a redacted configuration hunk used a generic question despite showing both public settings and the masked entries. The renderer now gives a concrete local check for a cited hunk with observed masked settings and keeps the credentials private. Eligibility, authorization, attribution, and the model contract remain strict. Offline replay retained both automated verdicts and improved S05's rendered action. The independent live verdict remains recorded as rejected.
+원본 검토에서는 사실의 정확성, 인용 근거, 차이점 포함 여부와 결정의 유용성을 따로 평가했다. S05에서 표시 문제가 드러났다. 가림 처리된 설정 변경 구간에 대한 `inspect-evidence`는 공개 설정과 가려진 항목을 모두 보여 주면서도 막연한 질문만 제시했다. 이제 인용된 변경 구간에 가려진 설정이 있으면 구체적인 로컬 확인 방법을 안내하면서 자격 증명은 공개하지 않는다. 사용 가능 여부, 인용 권한, 양쪽 귀속, 모델 응답 규약은 여전히 엄격히 적용된다. 오프라인 재검증에서는 자동 판정 두 건을 유지하면서 S05의 화면 안내를 개선했다. 실제 호출에 대한 독립 판정은 계속 탈락으로 기록한다.
 
-Stages B and C stayed gated. The frozen smoke test included a material usefulness failure, and there is no fresh inference result for the renderer correction. The historical matched comparison remains 5/8, the selected follow-up remains 6/6, and the independent held-out primary remains 1/5 (20%), with the S11-derived challenge recorded separately as accepted.
+Stage B와 C는 진행 조건을 충족하지 못해 실행하지 않았다. 사전에 확정한 간단한 점검에서 중대한 유용성 문제가 있었고, 화면 표시를 수정한 뒤 새로 추론한 결과는 없다. 이전 결과는 동일 조건 비교 5/8, 선별 후속 평가 6/6, 독립 미공개 기본 평가 1/5 (20%) 그대로다. S11에서 파생된 도전 사례의 통과는 별도로 기록했다.
 
-After the fix, 310 web unit tests, five targeted backend E2E checks, the two-response archive replay, all 13 production Chrome tests, TypeScript, and the full production build passed. The browser regression exercises the specific S05 inspection rendering and checks that credentials stay out of the explanation. The submitted application still uses its local Ollama endpoint. The Claude experiment measured the shared contract through the direct API adapter.
+수정 후 웹 단위 테스트 310개, 백엔드 E2E 집중 검사 5개, 보관된 두 응답의 재검증, 운영 빌드를 대상으로 한 Chrome 테스트 13개 전부, TypeScript 검사와 전체 운영 빌드가 통과했다. 브라우저 회귀 테스트는 S05의 구체적인 확인 안내를 표시하고 설명에 자격 증명이 포함되지 않는지 확인한다. 제출 앱은 여전히 로컬 Ollama 엔드포인트를 사용한다. Claude 실험은 직접 API 어댑터를 통해 공통 응답 규약을 평가했다.
 
-[Exact live archive](./results/benchmarks/experiment-1ef273d5-e582-4c0b-a8dc-d87ffd087a28.json) · [Blinded review packet](./results/benchmarks/experiment-review-1ef273d5-e582-4c0b-a8dc-d87ffd087a28.json) · [Internal source audit](./results/benchmarks/campaign-final-ai-reliability/stage-a-audit.json) · [Frozen pre-dispatch record](./FINAL_AI_RELIABILITY_2026-12-08.md)
+[실제 호출 원본 기록](./results/benchmarks/experiment-1ef273d5-e582-4c0b-a8dc-d87ffd087a28.json) · [블라인드 검토 자료](./results/benchmarks/experiment-review-1ef273d5-e582-4c0b-a8dc-d87ffd087a28.json) · [내부 원본 검토](./results/benchmarks/campaign-final-ai-reliability/stage-a-audit.json) · [요청 전 확정 기록](./FINAL_AI_RELIABILITY_2026-12-08.md)

@@ -1,5 +1,7 @@
 # LatchOps Recovery Review — 아키텍처
 
+[English](./ARCHITECTURE.en.md)
+
 > 사고 유형은 `merge_conflict`입니다. Review API와 복구 실행은 루프백으로 제한하며 검토 레코드는 로컬 SQLite에 저장합니다. 아래 흐름도는 기본 Ollama 경로를 보여 줍니다.
 > 표기: **[기존]**은 재사용한 모듈, **[신규]**는 Recovery Review에 추가한 모듈입니다. 상태 캡처와 계획의 안전 보강은 아래 기능표에 기록했습니다.
 
@@ -23,7 +25,7 @@ flowchart LR
     SVC["lib/review/service.ts<br/>유스케이스 오케스트레이션"]
     EV["evidence.ts + redact.ts<br/>번호 매긴 증거 · 비밀값 마스킹 · 해시"]
     RAG["runtime-explanation.ts + retrieval.ts<br/>Direct / BM25 · 허용된 증거"]
-    FACT["structured-facts.ts<br/>정형 사실, 출처 범위, 검열·미상 상태"]
+    FACT["structured-facts.ts<br/>정형 사실, 출처 범위, 마스킹·미상 상태"]
     LLM["llm.ts<br/>동의 뒤 루프백 Ollama · JSON 계약"]
     VAL["structured-pipeline.ts<br/>인용 검증 · 결정적 표시 · 검사 안내"]
     AUTH["authorize.ts<br/>결정적 실행 인가"]
@@ -105,7 +107,7 @@ sequenceDiagram
 | 7 | 승인이 가리키는 evidenceHash/planHash가 저장된 스냅샷과 일치 | `approval refers to different evidence` |
 | 8 | 저장된 계획을 다시 지문화한 값이 승인 시 지문과 일치 (DB 변조 탐지) | `stored plan does not match the approved plan fingerprint (tampered)` |
 | 9 | 실행 직전에 다시 캡처한 상태 해시가 승인 시 해시와 일치 | `repository state changed since approval (stale evidence)` |
-| 10 | 캡처가 모든 미병합 경로와 충돌 블록을 담음 (천장: 파일 20, 블록 8) | `conflict evidence incomplete: plan covers N of M unmerged paths` |
+| 10 | 캡처가 모든 미병합 경로와 충돌 블록을 담음 (상한: 파일 20개, 블록 8개) | `conflict evidence incomplete: plan covers N of M unmerged paths` |
 | 11 | 요청한 대안이 승인된 대안과 동일하고 계획에 존재 | `approved alternative is …, requested …` |
 | 12 | 모든 계획 명령이 거부 목록을 통과 (`push`, `fetch`, `clean`, `reset`, `checkout`, `--force`, `--hard`, `--exec*` 등) | `git push is never allowed` |
 | 13 | 실제 실행 명령은 기존 `isExecutablePlanCommand` 허용 목록을 통과한 계획 명령뿐 | (허용 목록 밖 명령은 실행 목록에서 제외) |
@@ -129,7 +131,7 @@ sequenceDiagram
 | `blocked` | 명령 전에 인가가 거부되었거나, 명령 전 예약을 버렸다 | 조건이 다시 맞으면 새 시도 가능 |
 | `uncertain` | 플래그 이후 결과가 없다. 명령을 재실행하지 않는다 | 하지 않음. 새 증거와 새 승인이 필요 |
 
-`commandsStarted`는 `executeAuthorized` 호출 전에 커밋되고 `ownerToken`이 붙습니다. 소유 프로세스만 10초마다 심박을 갱신합니다. 재조정의 터미널 업데이트는 그 순간의 `heartbeatAt`이 45초보다 오래됐거나 명령 시각이 10분을 넘었을 때만 맞습니다. 읽은 뒤 심박이 갱신되면 행은 바뀌지 않습니다. 결과 행은 같은 `ownerToken`의 compare-and-set이 이긴 뒤에만 들어갑니다. 기한이나 소유권 상실이 오면 진행 중인 Git에 중단 신호를 보내고, 러너가 SIGTERM 다음 SIGKILL을 보냅니다. 그 프로세스의 자식까지 항상 끝난다고 보지 않으며, 부작용을 증명할 수 없으면 `uncertain`입니다. 조회는 그 사고만 재조정합니다. Git과 SQLite는 한 트랜잭션이 아니므로 exactly-once 실행이 아닙니다.
+`commandsStarted`는 `executeAuthorized` 호출 전에 커밋되고 `ownerToken`이 붙습니다. 소유 프로세스만 10초마다 하트비트를 갱신합니다. 재조정 중 최종 상태로 갱신하는 조건은 그 시점에 마지막 `heartbeatAt`으로부터 45초가 넘었거나 명령 시작 후 10분이 넘은 경우입니다. 읽은 뒤 하트비트가 갱신되면 행은 바뀌지 않습니다. 결과 행은 같은 `ownerToken`으로 비교 후 갱신(compare-and-set)에 성공해야 기록됩니다. 기한이 지나거나 소유권을 잃으면 진행 중인 Git에 중단 신호를 보내고, 러너가 SIGTERM에 이어 SIGKILL을 보냅니다. 자식 프로세스까지 항상 종료된다고 가정하지 않으며, 부작용을 확인할 수 없으면 상태는 `uncertain`입니다. 조회 시에는 해당 사고만 재조정합니다. Git과 SQLite는 단일 트랜잭션으로 묶이지 않으므로 정확히 한 번(exactly-once) 실행을 보장하지 않습니다.
 
 ## 4. 증거 스냅샷과 비밀값 처리
 

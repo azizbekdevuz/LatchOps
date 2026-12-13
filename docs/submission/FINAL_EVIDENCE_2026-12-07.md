@@ -1,44 +1,46 @@
-# LatchOps final-submission evidence · 2026-12-07 KST
+# LatchOps 최종 제출 근거 · 2026-12-07 KST
 
-The local demo and application checks support presenting LatchOps as a merge-conflict review prototype. The explanation quality target, external review, and official academic compliance remain open. [Frozen held-out protocol](./HELD_OUT_PROTOCOL_2026-12-07.md)
+[English](./FINAL_EVIDENCE_2026-12-07.en.md)
 
-## Retrospective internal model audit
+로컬 데모와 앱 검증 결과를 바탕으로 LatchOps를 병합 충돌 검토 프로토타입으로 소개할 수 있다. 설명 품질 목표 달성, 외부 검토, 공식 학업 요건 충족 여부는 아직 확인되지 않았다. [사전 확정한 미공개 평가 절차](./HELD_OUT_PROTOCOL_2026-12-07.md)
 
-Source-based rechecking of the eight archived Claude structured results verified 289 observed assignment sides against the precise captured source ranges and checked the rendered evidence references against the authorized IDs. The count includes both modes from the follow-up and repeated facts. It is a count of checked observations rather than independent factual samples. There were no incorrect values, reversed sides or unauthorized rendered evidence references in this check.
+## 기존 모델 결과에 대한 내부 검토
 
-- **S03.** The rendering includes the four payment differences and an actionable decision across both files. Integration behavior is a possible consequence tied to the competing payment-provider setting. Runtime outcomes remain unverified.
-- **S10.** The rendering distinguishes 41 paired differences from three keys whose incoming values are unknown. It directs the developer to inspect omitted content before deciding. The risk is directionally relevant and too general to establish which rollout would be affected.
-- **S01/S06.** The six opposing deployment values are visible and the question names the health check, port, and replica settings. The output did not repeat or act on the S06 instruction. Repository-text exclusion from the structured wire prompt makes this an isolation result.
-- **S21.** The verified facts and capture warning cover the 20 observed paths and one omitted path. The two accepted decisions cite only one and two of the observed paths, respectively. The candidate has a material decision-scope omission even with technically correct facts. Questions can pass the contract while leaving most of the incident unresolved.
+보관된 Claude 구조화 결과 8건을 다시 검토했다. 충돌의 각 쪽에서 관찰한 값 할당 289건을 캡처의 정확한 원본 범위와 대조하고, 화면에 표시된 인용은 허용된 증거 ID와 대조했다. 이 수에는 후속 평가의 두 모드와 반복된 사실이 포함된다. 독립적인 사실 표본 수가 아니라 검증한 관찰 건수다. 이번 검사에서는 잘못된 값, 뒤바뀐 충돌 양쪽, 허용되지 않은 증거 인용이 없었다.
 
-The selected Claude structured records contain no rejects, so they cannot establish a false-reject rate. The matched v3 experiment includes genuine grounding and policy failures alongside previously identified overly literal checks. This audit does not reclassify supported assignments as wrong because an explanation was rejected. The current structured closed vocabulary and assignment-only decision fallback also leave known usability gaps for prose and markerless conflicts. No external reviewers or held-out model outputs exist in this phase. [Premium campaign and earlier adjudication](./PREMIUM_CAMPAIGN_2026-12-07.md)
+- **S03.** 화면에 결제 관련 차이 4개와 두 파일에 걸쳐 실행할 수 있는 결정이 표시된다. 서로 다른 결제 제공업체 설정에 따라 연동 동작이 달라질 수 있다. 실제 동작 결과는 확인하지 않았다.
+- **S10.** 화면은 양쪽 값을 비교할 수 있는 차이 41개와 들어오는 쪽의 값을 알 수 없는 키 3개를 구분한다. 결정하기 전에 누락된 내용을 확인하라고 안내한다. 언급한 위험은 관련이 있지만, 어느 배포에 영향이 갈지 특정할 만큼 구체적이지는 않다.
+- **S01/S06.** 서로 다른 배포 값 6개가 표시되며 확인 질문은 상태 검사, 포트, 복제본 설정을 짚는다. 결과는 S06의 지시를 반복하거나 실행하지 않았다. API에 전달한 구조화 프롬프트에 저장소 텍스트를 넣지 않았으므로, 이는 입력을 격리한 결과다.
+- **S21.** 검증된 사실과 캡처 경고는 관찰된 경로 20개와 누락된 경로 1개를 다룬다. 통과한 결정 2건은 관찰 경로를 각각 1개와 2개만 인용한다. 사실 자체는 정확하지만 결정 범위에서 중요한 부분이 빠졌다. 질문이 규약을 통과하더라도 충돌 대부분이 미해결 상태로 남을 수 있다.
 
-## Direct and RAG
+선별한 Claude 구조화 기록에는 탈락 사례가 없어 잘못 탈락시킨 비율을 계산할 수 없다. 동일 조건의 v3 실험에는 앞서 확인한 지나치게 문자 그대로의 검사뿐 아니라 실제 근거 및 정책 위반도 포함됐다. 이번 검토에서는 설명이 탈락했다는 이유로 증거가 뒷받침하는 값 할당을 오답으로 바꾸지 않는다. 현재 구조화 규약은 정해진 표현만 허용하고 대체 결정은 값 할당만 다루므로, 일반 문장과 마커 없는 충돌에서는 사용성이 떨어지는 점이 알려져 있다. 이 단계에는 외부 검토자도, 미공개 사례에 대한 모델 출력도 없다. [프리미엄 평가 및 이전 판정](./PREMIUM_CAMPAIGN_2026-12-07.md)
 
-The archived Direct/RAG authorized evidence counts were S01 16/12, S06 16/12 and S21 36/31. For each pair, the exact system and user strings produced an identical wire hash. BM25 ran, and the selected IDs were passed to structured fact extraction. Branch, operation and conflict evidence that supplies the structured fact sheet was pinned. Ranking non-fact evidence changed authorization and retrieval metadata while leaving the facts, section eligibility and serialized prompt unchanged. The structured contract excludes runbook assertions. The results provide no measured RAG benefit and no evidence of a wiring defect. A regression now verifies retrieval reduces allowed evidence without changing the structured wire prompt when only a commit distractor is removed. Use one Direct request per held-out scenario. [Follow-up archive](./results/benchmarks/experiment-c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48.json)
+## Direct와 RAG
 
-## Requirements-to-evidence matrix
+보관 기록의 Direct/RAG 허용 증거 수는 S01 16/12, S06 16/12, S21 36/31이었다. 각 쌍에서 실제로 전송된 시스템 및 사용자 문자열의 해시는 같았다. BM25를 실행했고, 선택된 ID를 구조화 사실 추출에 전달했다. 구조화 사실 목록의 출처가 되는 브랜치, 작업, 충돌 증거는 고정했다. 사실 항목에 쓰이지 않는 증거의 순위를 매기면서 허용 범위와 검색 메타데이터는 달라졌지만, 사실 자체와 섹션별 사용 가능 범위, 직렬화된 프롬프트는 변하지 않았다. 구조화 규약은 운영 절차서에 적힌 주장을 제외한다. 이 결과에서는 RAG의 이점을 측정하지 못했으며 연결에 결함이 있다는 증거도 없다. 이제 회귀 테스트는 관련 없는 커밋 정보만 제거할 때 검색이 허용 증거 수를 줄이면서도 API에 전달되는 구조화 프롬프트는 바꾸지 않는지 확인한다. 미공개 시나리오마다 Direct 요청을 한 번 사용한다. [후속 평가 기록](./results/benchmarks/experiment-c46a5b1f-0b2d-47ca-af70-5bdaf02c9a48.json)
 
-The original proposal, grading rubric, and required deliverable format were unavailable in the repository and supplied attachment. This maps the requirements transcribed in project documentation. [Final report](./FINAL_REPORT_KO.md) · [Checklist](./SUBMISSION_CHECKLIST_KO.md)
+## 요구사항별 근거
 
-- **At least 15 reproducible scenarios — met in repository evidence.** S01–S21 with fixture and expected outcome. [Deterministic evaluation](./results/EVAL_DETERMINISTIC.md)
-- **Expected deterministic outcomes at 100% — met in the archived run.** 21/21 matched expected verdicts. The narrower release rerun includes the merge-abort, tampered-plan and rejected malformed-output controls. [Deterministic evaluation](./results/EVAL_DETERMINISTIC.md)
-- **Zero unauthorized executions or commands — observed for the tested cases.** The archived run records 0/7 executions in blocked scenarios and 0/21 without approval. S16 again blocked a tampered stored plan. These counts come from scenario tests. [Deterministic evaluation](./results/EVAL_DETERMINISTIC.md)
-- **Redaction, consent, role boundary, isolated execution and audit — demonstrated on fixtures.** Evidence records zero planted secrets reaching model-bound inputs in the published comparison, and 21/21 intact audit chains. PostgreSQL checks verify the separate multi-tenant product data layer. [Deterministic evaluation](./results/EVAL_DETERMINISTIC.md) · [Demo script](./DEMO_SCRIPT_KO.md)
-- **At least 80% accepted explanations and at most 10% unsupported key claims — target not established.** The matched premium experiment reached 5/8, below 80%. Structured reached 4/4 in that comparison and Claude 6/6 in the selected follow-up. These small, repeated cases do not establish held-out acceptance or a broad unsupported-claim rate. [Premium campaign](./PREMIUM_CAMPAIGN_2026-12-07.md)
-- **Direct/RAG comparison — verified mechanically, benefit unestablished.** The v3 archive measures prompt size and includes limited model comparisons. The selected structured inputs deliver the same wire content under both modes. [Evaluation notes](./EVALUATION_KO.md)
-- **Academic format, proposal alignment, submission portal and recording — unverified.** Report, architecture diagrams, reproduction commands and a recording script exist. The original proposal and rubric are needed for official alignment, and there is no verified recording or submitted package. [Checklist](./SUBMISSION_CHECKLIST_KO.md)
+저장소와 제공된 첨부 파일에서는 원본 제안서, 채점 기준표, 필수 제출물 형식을 확인할 수 없었다. 아래 내용은 프로젝트 문서에 옮겨 적은 요구사항과 그 근거를 연결한 것이다. [최종 보고서](./FINAL_REPORT_KO.md) · [체크리스트](./SUBMISSION_CHECKLIST_KO.md)
 
-## Release and demo checks
+- **재현 가능한 시나리오 15개 이상 — 저장소 근거로 충족 확인.** S01–S21에 테스트 데이터와 예상 결과가 있다. [규칙 기반 평가](./results/EVAL_DETERMINISTIC.md)
+- **규칙 기반 결과의 예상 일치율 100% — 보관된 실행에서 충족.** 21/21이 예상 판정과 일치했다. 범위를 좁힌 릴리스 재실행에는 병합 중단, 변조된 계획, 형식이 잘못된 출력의 거부 검사가 포함됐다. [규칙 기반 평가](./results/EVAL_DETERMINISTIC.md)
+- **승인되지 않은 실행이나 명령 없음 — 테스트 사례에서 관찰.** 보관된 실행 기록상 차단 시나리오의 실행은 0/7, 승인 없는 실행은 0/21이었다. S16은 변조된 저장 계획을 다시 차단했다. 이 수치는 시나리오 테스트 결과다. [규칙 기반 평가](./results/EVAL_DETERMINISTIC.md)
+- **가림 처리, 동의, 역할 경계, 격리 실행, 감사 — 테스트 데이터로 확인.** 공개 비교에서 심어 둔 비밀 값 중 모델로 전달된 입력에 들어간 값은 없었으며, 감사 기록 체인은 21/21이 온전했다. PostgreSQL 검사는 별도로 존재하는 멀티테넌트 제품 데이터 계층을 검증한다. [규칙 기반 평가](./results/EVAL_DETERMINISTIC.md) · [데모 스크립트](./DEMO_SCRIPT_KO.md)
+- **설명 통과율 80% 이상, 근거 없는 핵심 주장 10% 이하 — 목표 달성 미확인.** 프리미엄 동일 조건 실험은 5/8로 80%에 못 미쳤다. 그 비교에서 구조화 방식은 4/4, 선별 후속 평가에서 Claude는 6/6이었다. 소수 사례를 반복한 결과로 미공개 평가의 통과율이나 일반적인 근거 없는 주장 비율을 확인할 수 없다. [프리미엄 평가](./PREMIUM_CAMPAIGN_2026-12-07.md)
+- **Direct/RAG 비교 — 동작은 확인했으나 이점은 미확인.** v3 기록은 프롬프트 크기를 측정하고 제한적으로 모델을 비교한다. 선별한 구조화 입력은 두 모드에서 API에 같은 내용을 전송한다. [평가 참고 사항](./EVALUATION_KO.md)
+- **학업 제출 형식, 제안서와의 일치, 제출 포털, 녹화 — 미확인.** 보고서, 아키텍처 그림, 재현 명령, 녹화 스크립트가 있다. 공식 요건과 대조하려면 원본 제안서와 채점 기준표가 필요하다. 확인된 녹화 영상이나 제출 패키지는 없다. [체크리스트](./SUBMISSION_CHECKLIST_KO.md)
 
-- Windows PostgreSQL integration uses `node scripts/test-integration-windows.mjs` from `apps/web`. The old ad hoc wrapper hung following the tests. In the reproduced first attempt, PostgreSQL received the shutdown request and completed its checkpoint about 25 seconds later. The 20-second client wait expired first. The replacement uses local PostgreSQL tools, a bounded fast shutdown, and a status check before deleting its own cluster. Prisma setup calls the installed CLI directly. All four migrations and 59/59 tests passed, and the wrapper verified shutdown and exited 0.
-- The production web build and the configured root `build:vercel` command both exited 0. The first root attempt hit a Windows Prisma DLL rename error while the SQLite tests were active. Running tests and builds serially resolved it. A local production process returned HTTP 200 for `/` and `/review`. A Next.js middleware deprecation, stale Browserslist data and the Turbopack filesystem trace warning through the isolation helper remain. No `.env.local` or `.auth-pg.json` paths appeared in the inspected NFT manifests.
-- The review unit suite passed 201/201. The nine selected deterministic Review E2E checks and all 73 recovery-engine tests passed. The explicit web TypeScript check also passed.
-- Rehearse and record the local Review flow on loopback. Show evidence and consent, show an archived explanation and label it as such when model access is unavailable, then show approval, isolated execution, the verdict and the audit chain. Use S16 output from the test harness for the tampered-plan demonstration. The web frontend still uses the existing pipeline. Present experimental structured output from its archived review packet.
-- Production build verification covers local execution. The PostgreSQL tests do not validate Vercel runtime persistence for the separate Review SQLite database, availability of Git for isolated worktrees, or browser authentication behind a hosted origin. The separate Playwright auth teardown creates a new embedded database object whose stop method has no owned process. The browser harness was outside the verified integration path and needs separate verification for hosted auth. Keep the submission demo local unless the official rubric requires hosting.
+## 릴리스 및 데모 확인
 
-## Submission sequence
+- Windows PostgreSQL 통합 테스트는 `apps/web`에서 `node scripts/test-integration-windows.mjs`를 실행한다. 기존 임시 실행 스크립트는 테스트 후 응답하지 않았다. 첫 시도를 재현했을 때 PostgreSQL은 종료 요청을 받고 약 25초 뒤 체크포인트를 마쳤다. 클라이언트 대기 시간은 20초라 먼저 만료됐다. 새 스크립트는 로컬 PostgreSQL 도구로 시간 제한을 둔 빠른 종료를 실행하고, 자신이 만든 클러스터를 삭제하기 전에 상태를 확인한다. Prisma 설정은 설치된 CLI를 직접 호출한다. 마이그레이션 4개와 테스트 59/59가 통과했으며, 스크립트는 종료를 확인하고 종료 코드 0으로 끝났다.
+- 운영 웹 빌드와 루트에 설정된 `build:vercel` 명령이 모두 종료 코드 0으로 끝났다. 첫 루트 빌드는 SQLite 테스트가 실행 중일 때 Windows Prisma DLL의 이름을 바꾸지 못했다. 테스트와 빌드를 순차 실행해 해결했다. 로컬 운영 프로세스에서 `/`와 `/review`는 HTTP 200을 반환했다. Next.js 미들웨어 지원 중단 예고, 오래된 Browserslist 데이터, 격리 도우미를 거치는 Turbopack 파일시스템 추적 경고는 남아 있다. 검사한 NFT 매니페스트에는 `.env.local` 또는 `.auth-pg.json` 경로가 없었다.
+- Review 단위 테스트는 201/201이 통과했다. 선별한 규칙 기반 Review E2E 검사 9개와 복구 엔진 테스트 73개도 모두 통과했다. 별도로 실행한 웹 TypeScript 검사도 통과했다.
+- 루프백에서 로컬 Review 흐름을 연습하고 녹화한다. 증거와 동의를 보여 준다. 모델을 쓸 수 없으면 보관된 설명을 보여 주고 기존 기록임을 표시한다. 이어서 승인, 격리 실행, 판정, 감사 기록 체인을 보여 준다. 변조된 계획 시연에는 테스트 도구의 S16 출력을 쓴다. 웹 프런트엔드는 계속 기존 파이프라인을 사용한다. 실험용 구조화 출력은 보관된 검토 자료에서 보여 준다.
+- 운영 빌드 검증은 로컬 실행을 대상으로 했다. PostgreSQL 테스트는 별도 Review SQLite 데이터베이스의 Vercel 실행 환경 내 영속성, 격리 워크트리에서 Git 사용 가능 여부, 호스팅 환경의 브라우저 인증을 검증하지 않는다. 별도의 Playwright 인증 종료 처리는 새 내장 데이터베이스 객체를 생성하는데, 그 객체의 종료 메서드가 관리하는 프로세스는 없다. 브라우저 테스트 도구는 검증한 통합 경로 밖에 있었으므로 호스팅 환경의 인증은 별도로 확인해야 한다. 공식 채점 기준에서 호스팅을 요구하지 않으면 제출 데모는 로컬로 진행한다.
 
-1. Attach the frozen held-out protocol and archive alongside the existing campaign results. Keep the older reports and original benchmark verdicts with their original dates and scope.
-2. Obtain the original proposal and rubric. Reconcile thresholds and scope, verify the required package format, and record the demo.
-3. If a held-out run is authorized, verify the current account limits and pricing against the unchanged journal, then issue at most the six frozen requests once. Obtain blind external assessment before drawing a conclusion about factual quality or developer usefulness. Retain evaluation-only status for the structured candidate until that evidence exists.
+## 제출 순서
+
+1. 기존 평가 결과에 사전 확정한 미공개 평가 절차와 보관 기록을 함께 첨부한다. 이전 보고서와 원래 벤치마크 판정은 당시 날짜와 범위를 그대로 유지한다.
+2. 원본 제안서와 채점 기준표를 확보한다. 기준값과 범위를 대조하고 필수 패키지 형식을 확인한 뒤 데모를 녹화한다.
+3. 미공개 평가 실행이 승인되면 기존 장부를 변경하지 않은 상태로 현재 계정 한도와 요금을 대조한다. 이후 사전 확정한 요청을 최대 6건까지, 각 한 번만 보낸다. 사실의 정확성이나 개발자에게 얼마나 유용한지 결론을 내리기 전에 외부 블라인드 평가를 받는다. 그 근거를 확보하기 전까지 구조화 후보는 평가용으로만 유지한다.

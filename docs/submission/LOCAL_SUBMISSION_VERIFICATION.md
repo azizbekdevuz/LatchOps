@@ -1,32 +1,34 @@
-# Local submission verification · December 8, 2026 KST
+# 로컬 제출본 검증 · 2026년 12월 8일 KST
 
-## Runtime and safety
+[English](./LOCAL_SUBMISSION_VERIFICATION.en.md)
 
-The earlier evidence-v2 revision was connected to the experimental runner, while the Review API still generated legacy prose and the UI expected the old shape. The live local route now sends authorized structured facts to a loopback Ollama endpoint after consent. The local validator checks category-specific IDs and the renderer reads values and quotations from the redacted capture. Redacted-but-observed values display as masked. Unsupported or unavailable values stay unknown. The app withholds invalid model output and retains deterministic inspection on screen.
+## 실행 동작과 안전성
 
-A captured hunk, markerless path or coverage gap supports a grounded inspection decision. When no authorized conflict fact can satisfy the mandatory sections, the service records a local inspection outcome without calling the provider. Runtime model output cannot select a recovery alternative, grant approval, or issue Git commands. Absence of an index stage is not a requested deletion.
+이전에는 evidence-v2 개정판이 실험 실행기에 연결돼 있었지만, Review API는 여전히 기존 방식의 서술형 응답을 만들었고 UI도 예전 응답 형식을 기대했다. 이제 로컬 Review 경로는 동의를 받은 뒤 전송이 허용된 구조화 사실을 루프백 Ollama 엔드포인트로 보낸다. 로컬 검증기는 범주별 ID를 확인하고, 화면에 표시할 값과 인용문은 민감 정보를 가린 캡처에서 읽어 온다. 확인됐지만 민감 정보로 가린 값은 마스킹해서 표시한다. 근거가 없거나 확인할 수 없는 값은 알 수 없음으로 남는다. 검증에 실패한 모델 출력은 표시하지 않으며, 정해진 규칙으로 생성한 점검 내용은 화면에 유지한다.
 
-The model endpoint accepts only an HTTP loopback origin and cannot follow redirects. Review is disabled by default in production and stays disabled on Vercel. The local production launcher binds loopback and explicitly enables it. Built-in Review actors are local demonstration identities. Configured actor tokens are resolved by the server, and unauthenticated clients cannot list private Review incidents in that mode. Auth.js account login is separate.
+캡처한 충돌 구간, 충돌 마커가 없는 경로, 또는 캡처 범위에서 빠진 부분은 점검 판단의 근거가 된다. 전송이 허용된 충돌 사실만으로 필수 항목을 채울 수 없으면, 서비스는 제공업체를 호출하지 않고 로컬 점검 결과를 기록한다. 실행 중 모델이 내놓은 출력으로 복구 대안을 선택하거나 승인하거나 Git 명령을 내릴 수 없다. 인덱스에 특정 단계가 없다고 해서 삭제 요청이 있는 것은 아니다.
 
-Review executes only the approved, evidence-bound plan inside a temporary remote-free fixture. The marker guard, literal staging bounds and incomplete-capture authorization checks run independently of model behavior. Imported CLI snapshots are read-only. The Git oracle checks index records and exact parent commits independently of the application verdict. PostgreSQL and local Review SQLite use separate migrations.
+모델 엔드포인트는 HTTP 루프백 오리진만 허용하며 리디렉션을 따라가지 않는다. 프로덕션 환경의 Review는 기본적으로 꺼져 있고, Vercel에서도 비활성 상태를 유지한다. 로컬 프로덕션 실행기는 루프백 주소에만 바인딩하고 Review를 명시적으로 켠다. 기본 제공 Review 사용자는 로컬 시연용 신원이다. 별도로 사용자 토큰을 설정하면 서버가 토큰에 해당하는 사용자를 확인하며, 이 모드에서 인증되지 않은 클라이언트는 비공개 Review 사건 목록을 볼 수 없다. Auth.js 계정 로그인은 별도다.
 
-An in-flight protected-page prefetch or session read could renew the Auth.js cookie after sign-out. Read responses now suppress cookie renewal while preserving expiration cookies. The browser regression also submits an invalid CSRF token and confirms that the rejected sign-out preserves the session.
+Review는 원격 저장소가 없는 임시 테스트 저장소 안에서, 승인받았고 근거에 연결된 계획만 실행한다. 충돌 마커 검사, 경로 문자열을 그대로 적용하는 스테이징 범위 제한, 캡처가 불완전할 때의 승인 검사는 모델 동작과 무관하게 실행된다. 가져온 CLI 스냅샷은 읽기 전용이다. Git 결과 검증기(오라클)는 애플리케이션 판정과 별개로 인덱스 레코드와 정확한 부모 커밋을 확인한다. PostgreSQL과 로컬 Review용 SQLite는 서로 다른 마이그레이션을 사용한다.
 
-## Verified locally
+보호된 페이지의 미리 가져오기나 세션 조회가 진행 중이면 로그아웃 후에도 Auth.js 쿠키가 갱신될 수 있었다. 이제 조회 응답에서는 쿠키 갱신을 막되 만료 처리용 쿠키는 유지한다. 브라우저 회귀 테스트는 잘못된 CSRF 토큰을 제출해 로그아웃이 거부됐을 때 세션이 유지되는지도 확인한다.
 
-- The production launcher served `/review` and returned all 21 scenarios from `/api/review/meta` with the model unavailable.
-- Chrome passed 13 production-build browser tests, including real sign-in and sign-out, grounded fixture output, rejection and consent revocation, explicit denial and approval, the marker guard, and importing a real CLI snapshot. The import left the original repository's HEAD and index unchanged.
-- Web unit tests 308/308, CLI 29/29, state engine 47/47, recovery engine 75/75, and PostgreSQL integration 59/59. PostgreSQL applied all four migrations and shut down. Review backend E2E passed 45 cases plus one separately run inspection-without-transport regression. The backend verifies cancellation at the execution deadline and no replay after an interrupted Git command.
-- TypeScript checks passed for web, CLI, schema and both engines. The production build passed. Build warnings cover the deprecated Next.js middleware file convention, stale Browserslist data and a Turbopack file-tracing warning. No private environment path appeared in the Next.js file-trace manifests checked.
+## 로컬 검증 결과
 
-## Evaluation scope
+- 모델을 쓸 수 없는 상태에서도 프로덕션 실행기는 `/review`를 제공했고, `/api/review/meta`는 시나리오 21개를 모두 반환했다.
+- Chrome에서 프로덕션 빌드로 브라우저 테스트 13개를 통과했다. 실제 로그인과 로그아웃, 근거가 있는 테스트 모델 출력, 거부 처리와 동의 철회, 명시적 거절과 승인, 충돌 마커 검사, 실제 CLI 스냅샷 가져오기를 포함한다. 가져오기 후 원본 저장소의 HEAD와 인덱스는 바뀌지 않았다.
+- 웹 단위 테스트 308/308, CLI 29/29, state engine 47/47, recovery engine 75/75, PostgreSQL 통합 테스트 59/59를 통과했다. PostgreSQL은 마이그레이션 4개를 모두 적용하고 종료했다. Review 백엔드 E2E는 45개 사례를 통과했고, 모델 요청 없이 점검하는 회귀 테스트 1개도 별도로 통과했다. 백엔드에서는 실행 기한에 도달하면 취소되고, 중단된 Git 명령을 다시 실행하지 않는지 확인한다.
+- 웹, CLI, 스키마, 두 엔진 모두 TypeScript 검사를 통과했다. 프로덕션 빌드도 통과했다. 지원 중단 예정인 Next.js 미들웨어 파일 규칙, 오래된 Browserslist 데이터, Turbopack 파일 추적 관련 빌드 경고가 있었다. 확인한 Next.js 파일 추적 매니페스트에는 비공개 환경 경로가 나타나지 않았다.
 
-- Historical premium comparison **5/8**, selected structured follow-up **6/6**, held-out primary **1/5 (20%)**, and S11-derived challenge accepted separately. The held-out score is below the documented 80% target. Historical archives and verdicts are unchanged. [Held-out archive and interpretation](./HELD_OUT_EVALUATION_2026-12-07.md)
-- All six raw held-out outputs retain their original verdicts in offline replay. Replaying an old answer cannot show how a model will answer the revised prompt. The four-case local smoke matrix reuses known failures and validates preparation only. It is not an independent benchmark. [Offline replay](./results/benchmarks/replay-held-out-evidence-v2-a758a73e-e996-48b0-ac15-b0bac474344c.json) · [Smoke configuration](../../apps/web/scripts/review/experiment.evidence-v2-smoke.json) · [Smoke dry run](./results/benchmarks/experiment-59389eae-a6bf-4307-8889-31a14f2bc7dc.json)
-- Browser verification uses a deterministic local Ollama-protocol fixture. Private deployment, fresh model quality and external human usefulness judgments remain unverified. Rebase, cherry-pick and revert are exercised in engine tests and are outside executable Review scope. The isolated runner requires explicit file content and does not automate deletions. Redaction covers recognized patterns. Keep raw exported snapshots local.
+## 평가 범위
 
-## Package and academic status
+- 이전 프리미엄 모델 비교는 **5/8**, 선별한 구조화 방식 후속 평가는 **6/6**, 별도로 떼어 둔 주 평가(held-out)는 **1/5 (20%)**였다. S11에서 파생한 도전 사례는 별도로 통과했다. 별도 평가의 점수는 문서에 명시된 목표 80%에 미치지 못한다. 이전 기록과 판정은 그대로다. [별도 평가 기록과 해석](./HELD_OUT_EVALUATION_2026-12-07.md)
+- 별도 평가의 원본 출력 6개 모두 오프라인 재검증에서 기존 판정을 유지했다. 과거 답변을 다시 검증하는 것만으로는 수정된 프롬프트에 모델이 어떻게 답할지 알 수 없다. 사례 4개로 구성한 로컬 기본 동작 점검은 이미 알려진 실패를 재사용해 준비 단계만 확인한다. 독립 벤치마크는 아니다. [오프라인 재검증](./results/benchmarks/replay-held-out-evidence-v2-a758a73e-e996-48b0-ac15-b0bac474344c.json) · [기본 점검 설정](../../apps/web/scripts/review/experiment.evidence-v2-smoke.json) · [실제 호출 없이 실행한 기본 점검](./results/benchmarks/experiment-59389eae-a6bf-4307-8889-31a14f2bc7dc.json)
+- 브라우저 검증에는 Ollama 프로토콜로 정해진 응답을 돌려주는 로컬 테스트 모델을 사용한다. 비공개 배포, 새로 생성한 모델 응답의 품질, 외부 평가자가 판단하는 유용성은 아직 검증하지 않았다. Rebase, cherry-pick, revert는 엔진 테스트로 확인했지만 Review에서 실행할 수 있는 범위에는 포함되지 않는다. 격리 실행기에는 파일 내용을 명시해야 하며 삭제를 자동화하지 않는다. 민감 정보 가리기는 인식할 수 있는 패턴에만 적용된다. 내보낸 스냅샷 원본은 로컬에 보관한다.
 
-The source ZIP contains setup, architecture, feature matrix, test fixtures, evaluation archives, and the demo walkthrough. It excludes local configuration secrets, databases, dependencies, and build or browser traces. Recreate it from the checkout with `pwsh -File docs/submission/package-local.ps1`. [Instructions and verification commands](./LOCAL_DEMO.md) · [Feature matrix](./FEATURE_MATRIX_KO.md) · [Submission checklist](./SUBMISSION_CHECKLIST_KO.md)
+## 제출 패키지와 수업 제출 요건
 
-The repository and supplied attachment do not contain the original six-page proposal, official grading rubric, or required submission instructions and file format. Academic compliance cannot be verified. The walkthrough is reproducible. A demo video was not recorded in this run.
+소스 ZIP에는 설정 안내, 아키텍처, 기능표, 테스트 데이터, 평가 기록, 시연 절차가 포함된다. 로컬 설정의 비밀값, 데이터베이스, 의존성, 빌드 또는 브라우저 추적 기록은 제외한다. 체크아웃한 저장소에서 `pwsh -File docs/submission/package-local.ps1`로 다시 만들 수 있다. [안내와 검증 명령](./LOCAL_DEMO.md) · [기능표](./FEATURE_MATRIX_KO.md) · [제출 체크리스트](./SUBMISSION_CHECKLIST_KO.md)
+
+저장소와 제공된 첨부 파일에는 6쪽 분량의 제안서 원본, 공식 채점 기준, 필수 제출 안내와 파일 형식이 없다. 따라서 수업 제출 요건을 충족하는지는 확인할 수 없다. 시연 절차는 재현할 수 있다. 이번 작업에서는 시연 영상을 녹화하지 않았다.

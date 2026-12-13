@@ -1,46 +1,48 @@
-# Final AI reliability verification · December 8, 2026 KST
+# 최종 AI 신뢰성 검증 · 2026년 12월 8일 KST
 
-## Result
+[English](./FINAL_AI_RELIABILITY_2026-12-08.en.md)
 
-The final campaign made zero model-generation requests and spent $0.00. Stage A was blocked before dispatch by the provider spending gate. The five-case source audit passed with deterministic responses. Stages B and C remain unevaluated, and there is no revised live acceptance rate.
+## 결과
 
-The frozen historical results remain 5/8 premium matched, 6/6 selected follow-up, 1/5 (20%) independent primary, and a separate accepted S11 challenge. Offline replay retained all six held-out verdicts. The original held-out archive SHA-256 is `32ce2bede7dc0efc0feebf25efbcb57a9bc016b3dc836e640ef2367e5f87705c`. [Historical evaluation](./HELD_OUT_EVALUATION_2026-12-07.md)
+이번 최종 평가에서는 모델 생성 요청을 한 건도 보내지 않았고 비용은 $0.00이었다. Stage A는 요청을 보내기 전에 제공업체 지출 한도 확인 단계에서 중단됐다. 사례 5건에 대한 원본 대조 검토는 정해진 규칙으로 생성한 응답으로 통과했다. Stage B와 C는 아직 평가하지 않았고, 새로 측정한 실제 호출 통과율은 없다.
 
-## Runtime fixes
+확정된 이전 결과는 프리미엄 동일 조건 비교 5/8, 선별 후속 평가 6/6, 독립 기본 평가 1/5 (20%) 그대로다. S11 도전 사례의 통과는 별도다. 오프라인 재검증에서도 미공개 평가의 판정 6건이 모두 유지됐다. 원본 미공개 평가 기록의 SHA-256은 `32ce2bede7dc0efc0feebf25efbcb57a9bc016b3dc836e640ef2367e5f87705c`이다. [이전 평가](./HELD_OUT_EVALUATION_2026-12-07.md)
 
-- The hosted evaluator had a parallel prompt assembly path and could spend on cases the local service would send directly to deterministic inspection. Evidence-v2 now shares preparation, schema, response checks and rendering with Review. The evaluator records unsupported cases as deterministic fallback and keeps them in the planned denominator with no request or reservation.
-- Incomplete-incident rendering could replace the model's choice with an inspection question after validation. The eligibility list and validator now require the decision to cite a capture gap or truncated hunk before choosing a resolution. Rendering still lists the entire known coverage gap without assuming what was omitted.
-- The direct Claude adapter now records reported uncached input, cache read/write tokens, thinking tokens, request ID, and billing mode when supplied. The frozen run explicitly uses the standard tier, standard speed, and global inference. An unexpected billed cache write or billing mode stops the runner. Cache-read credits affect the cost estimate only. The reservation covers all input at full price and all output tokens, including thinking.
-- The production HTTP route remains loopback Ollama only. The consent-gated service can be exercised with a mock Claude adapter in a disposable repository. The benchmark archive records the exact rendered prompt, source evidence, provider and local schemas, and source fingerprints. It archives returned model text and normalized usage on live attempts. This dry archive has no provider response.
+## 실행 경로 수정
 
-## Stage A and B frozen cases
+- 호스팅 평가 도구는 프롬프트를 별도 경로에서 조립했다. 이 때문에 로컬 서비스라면 바로 규칙 기반 확인으로 넘길 사례에도 비용이 들 수 있었다. 이제 Evidence-v2는 준비 과정, 스키마, 응답 검사, 화면 표시를 Review와 공유한다. 평가 도구는 지원하지 않는 사례를 규칙 기반 대체 처리로 기록하고, 요청이나 예약 없이 계획된 분모에 포함한다.
+- 충돌 캡처가 불완전하면 검증이 끝난 뒤 화면에서 모델의 선택이 확인 질문으로 바뀔 수 있었다. 이제 사용 가능 목록과 검증기는 해결책을 선택하기 전에 캡처 누락이나 잘린 변경 구간(hunk)을 결정에 인용하도록 요구한다. 화면에는 알려진 누락 범위를 모두 표시하되, 실제로 무엇이 빠졌는지는 추정하지 않는다.
+- 이제 Claude 직접 연결 어댑터는 제공된 경우 캐시되지 않은 입력, 캐시 읽기/쓰기 토큰, 사고 토큰, 요청 ID, 과금 모드를 기록한다. 사전에 확정한 실행은 표준 등급, 표준 속도, 글로벌 추론을 명시적으로 사용한다. 예상하지 못한 유료 캐시 쓰기나 과금 모드가 나오면 실행기가 중단된다. 캐시 읽기 할인은 추정 비용에만 반영한다. 예약액은 전체 입력을 정가로 계산하고 사고 토큰을 포함한 전체 출력 토큰을 반영한다.
+- 운영 HTTP 경로는 계속 루프백 Ollama 전용이다. 동의가 필요한 서비스는 일회용 저장소에서 모의 Claude 어댑터로 시험할 수 있다. 벤치마크 기록은 최종 프롬프트 원문, 출처 증거, 제공업체 및 로컬 스키마, 소스 지문을 저장한다. 실제 호출 시 모델 응답 텍스트와 표준화한 사용량도 보존한다. 이번 모의 실행 기록에는 제공업체 응답이 없다.
 
-The freeze is `structured-facts-v1-evidence-v2`, `claude-opus-5-5`, direct mode, low effort, adaptive thinking, and a maximum of 1,280 output tokens. The source-based preflight checked both Git sides and the resulting developer action. These five cases are regression cases from the original held-out run. [Freeze](./results/benchmarks/experiment-15a12911-b9ae-427c-9414-d9612ed20525.json) · [Independent offline fixture assertions](../../apps/web/scripts/review/final-reliability.eval.ts)
+## Stage A와 B에서 사전에 확정한 사례
 
-Freeze SHA-256 `da0183d08a8a645b81526683498c75fae6268bc37f37072b550f63192b38eec8`.
+확정 설정은 `structured-facts-v1-evidence-v2`, `claude-opus-5-5`, Direct 모드, 낮은 추론 강도, 적응형 사고, 최대 출력 토큰 1,280개다. 원본을 대조하는 사전 검사에서 Git의 양쪽 내용과 그에 따른 개발자 조치를 확인했다. 이 5건은 기존 미공개 평가에서 가져온 회귀 사례다. [확정 기록](./results/benchmarks/experiment-15a12911-b9ae-427c-9414-d9612ed20525.json) · [독립 오프라인 테스트 데이터 검증](../../apps/web/scripts/review/final-reliability.eval.ts)
 
-| Stage | Case | Original verdict | Source-based offline preflight | New live verdict | Worst-case USD |
+확정 기록 SHA-256: `da0183d08a8a645b81526683498c75fae6268bc37f37072b550f63192b38eec8`.
+
+| 단계 | 사례 | 기존 판정 | 원본 기반 오프라인 사전 검사 | 새 실제 호출 판정 | 최대 예상 비용(USD) |
 | --- | --- | --- | --- | --- | ---: |
-| A | S05 | Rejected | Both DB host and pool changes attributed correctly. Credentials stay masked. The developer chooses the intended values. | No request | 0.067940 |
-| A | S07 | Rejected | Both Korean excerpts retain their side and wording. The developer can choose or combine the prose. | No request | 0.056700 |
-| B | S08 | Accepted | Port and worker settings verified on both sides. The decision names both settings. | No request | 0.059880 |
-| B | S09 | Rejected | Fresh capture shows base and ours observed, theirs absent, and blob content unknown. It asks for local index inspection. The historic capture lacks those stage details. | No request | 0.054744 |
-| B | S20 | Rejected | Hotfix on ours and beta on theirs, in the original order. The developer can choose or combine the notes. | No request | 0.056676 |
+| A | S05 | 탈락 | DB 호스트와 풀의 변경을 각각 올바른 쪽에 연결했다. 자격 증명은 가려져 있다. 개발자가 의도한 값을 고른다. | 요청 없음 | 0.067940 |
+| A | S07 | 탈락 | 두 한국어 발췌문 모두 각자의 원래 위치와 문구를 유지한다. 개발자가 문구를 고르거나 합칠 수 있다. | 요청 없음 | 0.056700 |
+| B | S08 | 통과 | 양쪽의 포트와 워커 설정을 검증했다. 결정에서 두 설정을 모두 짚는다. | 요청 없음 | 0.059880 |
+| B | S09 | 탈락 | 새 캡처에서 base와 ours는 있으며 theirs는 없고, blob 내용은 알 수 없다. 로컬 인덱스 확인을 안내한다. 이전 캡처에는 이 스테이지 정보가 없다. | 요청 없음 | 0.054744 |
+| B | S20 | 탈락 | 원래 순서대로 ours에는 핫픽스, theirs에는 베타 안내가 있다. 개발자가 안내 문구를 고르거나 합칠 수 있다. | 요청 없음 | 0.056676 |
 
-## Scoring before inference
+## 추론 전 확정한 채점 기준
 
-Every planned case stays in the denominator, including unsupported captures. Accept a substantive AI explanation only if it parses, meets the contract, uses authorized source-backed references, states values and sides correctly, covers all material visible differences, preserves redactions and unknowns, and ends with a useful action. Risks are optional and must be supported and marked as possible. Accept grounded AI inspection separately only if the model identifies the relevant missing evidence and directs a concrete check. A deterministic fallback supplies zero AI acceptances. Record rejected output, fallback-only, and provider failure separately. A combined rate includes substantive and justified model inspection. Only a new unseen 20-case set can establish the planned 16/20 target. Gate that set on regression readiness. Independent review compares raw selections and the rendered explanation with the source, before checking the validator verdict. The available review is internal.
+지원하지 않는 캡처를 포함해 계획된 모든 사례를 분모에 넣는다. 실질적인 AI 설명은 파싱이 되고, 규약을 충족하고, 허용된 원본 근거를 인용하며, 값과 해당하는 쪽을 정확히 밝히고, 화면에 보이는 중요한 차이를 모두 다뤄야 한다. 가린 값과 알 수 없는 값은 그대로 두고, 마지막에는 도움이 되는 조치를 안내해야 한다. 위험 언급은 선택 사항이며, 언급할 경우 근거를 제시하고 가능성으로 표현해야 한다. 근거 있는 AI 확인 안내는 관련 증거가 무엇이 빠졌는지 밝히고 구체적인 확인 방법을 제시할 때만 별도로 통과시킨다. 규칙 기반 대체 처리에는 AI 통과 점수를 주지 않는다. 응답 탈락, 대체 처리만 제공, 제공업체 실패는 별도로 기록한다. 합산 통과율에는 실질적인 설명과 타당한 모델 확인 안내를 모두 포함한다. 계획한 16/20 목표 달성 여부는 이전에 사용하지 않은 새 사례 20개로만 확인할 수 있다. 회귀 검증을 통과한 뒤 그 평가를 진행한다. 독립 검토에서는 자동 검증 결과를 보기 전에 모델의 원래 선택과 화면에 표시된 설명을 원본과 대조한다. 가능한 검토는 내부 검토뿐이다.
 
-## Spending gate
+## 지출 한도 확인
 
-The read-only model metadata call authenticated the repository-root key and returned the requested model with a 1M-token input limit and a 128,000-token output limit. That endpoint does not establish workspace identity, provider spend cap, account-wide charges, or pending usage. The billing Console required sign-in and no scoped Admin credential was available. Published pricing is $4 per million standard input tokens, $20 per million output tokens and $0.20 per million cache reads. No cache writes were requested. [Model metadata](https://platform.claude.com/docs/en/api/http/models/retrieve) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Provider caps](https://platform.claude.com/docs/en/manage-claude/workspaces)
+읽기 전용 모델 메타데이터 호출은 저장소 루트의 키로 인증에 성공했고, 요청한 모델의 입력 한도 1M 토큰과 출력 한도 128,000 토큰을 반환했다. 이 엔드포인트로는 워크스페이스 식별 정보, 제공업체 지출 상한, 계정 전체 청구액, 아직 정산되지 않은 사용량을 확인할 수 없다. 청구 Console은 로그인이 필요했고 해당 범위의 Admin 자격 증명은 없었다. 공개 요금은 표준 입력 토큰 100만 개당 $4, 출력 토큰 100만 개당 $20, 캐시 읽기 토큰 100만 개당 $0.20이다. 캐시 쓰기는 요청하지 않았다. [모델 메타데이터](https://platform.claude.com/docs/en/api/http/models/retrieve) · [요금](https://platform.claude.com/docs/en/about-claude/pricing) · [제공업체 지출 상한](https://platform.claude.com/docs/en/manage-claude/workspaces)
 
-The historical journal reconciles 16 Anthropic requests, $0.547320 estimated charges and $1.986492 conservative reservations, with zero outstanding or unpriced requests. Under its unchanged $2 ceiling, only $0.013508 in reserved headroom remains. Stage A alone requires $0.124640, exceeding that headroom by $0.111132. All five require $0.295940. The hypothetical sum of Stage A reservations and historical reservations is $2.111132. Historical recorded estimated charges are a separate figure and cannot authorize additional workspace spending.
+이전 장부를 대조한 결과 Anthropic 요청은 16건, 추정 청구액은 $0.547320, 보수적으로 잡은 예약액은 $1.986492였다. 처리 중이거나 가격을 산정하지 않은 요청은 없다. 기존 $2 상한에서 예약액을 빼면 여유는 $0.013508뿐이다. Stage A만 해도 $0.124640이 필요해 여유를 $0.111132 초과한다. 5건 모두 실행하려면 $0.295940이 필요하다. Stage A 예약액과 기존 예약액을 합치면 가정상 $2.111132다. 이전에 기록한 추정 청구액은 별도 수치이며, 이를 근거로 워크스페이스의 추가 지출을 승인할 수 없다.
 
-The separate final evaluation ledger has a $2.00 authorization and $1.60 conservative local planning ceiling. The freeze records zero reservations and zero dispatches. The full additional $2.00 remains unused. The required provider-side allowance is unverified. No historical ledger or cap was altered.
+별도의 최종 평가 장부에는 승인액 $2.00과 보수적인 로컬 계획 상한 $1.60이 있다. 확정 기록상 예약과 요청 전송은 모두 없었다. 추가 승인액 $2.00은 전액 미사용 상태다. 필요한 제공업체 측 사용 가능 금액은 확인되지 않았다. 이전 장부나 상한은 변경하지 않았다.
 
-## Application verification
+## 앱 검증
 
-- 309 web unit tests, 47 Review backend E2E cases, and the web TypeScript check passed. The backend suite includes the Git no-op and merge-tree oracle, missing consent, prompt injection, incomplete capture, stale approval, and interrupted execution. The independent five-case dry audit and all three historical replay suites passed. All 72 historical benchmark and journal files match the previous submission ZIP byte for byte.
-- All 13 Chrome tests passed against the production bundle, covering disposable PostgreSQL migrations and shutdown, model consent, evidence and fallback rendering, human decisions, isolated recovery and read-only CLI import. The separate Claude adapter test passed through the consent-gated service and rejected a reply with a provider truncation status.
-- The full `pnpm build:vercel` build passed after the Review tests released the Windows Prisma client. The initial concurrent build hit a DLL lock. Repository lint and `git diff --check` passed. The production trace manifests excluded the checked private environment and test PostgreSQL configuration paths. Existing Next.js middleware, Browserslist, and Turbopack tracing warnings remain.
+- 웹 단위 테스트 309개, Review 백엔드 E2E 사례 47개, 웹 TypeScript 검사가 통과했다. 백엔드 테스트에는 Git no-op 및 merge-tree 판정 기준, 동의 누락, 프롬프트 인젝션, 불완전 캡처, 유효하지 않게 된 승인, 실행 중단이 포함된다. 사례 5건의 독립 모의 검토와 이전 재검증 모음 3개도 모두 통과했다. 이전 벤치마크와 비용 장부 파일 72개는 이전 제출 ZIP과 바이트 단위로 일치한다.
+- 운영 번들을 대상으로 한 Chrome 테스트 13개가 모두 통과했다. 일회용 PostgreSQL의 마이그레이션과 종료, 모델 사용 동의, 증거 및 대체 화면 표시, 사람의 결정, 격리 복구, 읽기 전용 CLI 가져오기를 확인했다. 별도의 Claude 어댑터 테스트는 동의를 확인하는 서비스를 거쳐 통과했으며, 제공업체가 잘림 상태로 표시한 응답은 거부했다.
+- Review 테스트가 Windows Prisma 클라이언트 사용을 마친 뒤 전체 `pnpm build:vercel` 빌드가 통과했다. 처음에는 동시 실행으로 DLL 잠금이 발생했다. 저장소 린트와 `git diff --check`도 통과했다. 운영 추적 매니페스트에는 검사한 비공개 환경 설정 경로와 테스트 PostgreSQL 설정 경로가 포함되지 않았다. 기존 Next.js 미들웨어, Browserslist, Turbopack 추적 경고는 남아 있다.

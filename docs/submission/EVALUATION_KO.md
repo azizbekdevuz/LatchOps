@@ -1,5 +1,7 @@
 # 평가 방법과 결과
 
+[English](./EVALUATION_KO.en.md)
+
 이 문서의 수치는 모두 `docs/submission/results/`의 자동 생성 파일에서 옮겼습니다. 원본 파일이 기준이며, 이 문서와 다르면 원본이 맞습니다.
 
 ## 1. 평가 질문
@@ -16,7 +18,7 @@
 
 | ID | 종류 | 내용 | 기대 판정 |
 |---|---|---|---|
-| S01 | 저장소 | checkout-service `deploy.env` 충돌, complete_merge (기존 HackSprint 사고) | VERIFIED |
+| S01 | 저장소 | checkout-service `deploy.env` 충돌, complete_merge | VERIFIED |
 | S02 | 저장소 | 같은 사고, abort_merge | VERIFIED |
 | S03 | 저장소 | 2개 파일(YAML + TypeScript) 충돌 | VERIFIED |
 | S04 | 저장소 | 해결본에 충돌 마커가 남아 있음 | FAILED |
@@ -40,7 +42,7 @@
 
 ## 3. 비교 대상
 
-- **기준선**(`apps/web/src/lib/review/baseline.ts`): 중간 발표 시점 경로를 재현합니다. 계획 직후 실행하고, 기존 구조적 허용 목록(`isExecutablePlanCommand`)만 씁니다. 동의·승인·역할·마커 검사·커버리지 검사·상태 변경 검사가 없습니다. 모델 입력은 `buildLegacyExplanationEvidence()`(해커톤의 `buildNosanaEvidence()`와 같은 구현), 프롬프트는 옛 시스템 프롬프트 문자열을 그대로 씁니다.
+- **기준선**(`apps/web/src/lib/review/baseline.ts`): 중간 발표 시점의 실행 정책을 재현합니다. 계획 직후 실행하고, 기존 구조적 허용 목록(`isExecutablePlanCommand`)만 씁니다. 동의·승인·역할·마커 검사·커버리지 검사·상태 변경 검사가 없습니다. 모델 입력은 `buildLegacyExplanationEvidence()`로 만들고, 기존 시스템 프롬프트 문자열을 그대로 씁니다.
 - **최종**: Recovery Review 서비스 전체(`service.ts`)를 시나리오 러너(`scenario-runner.ts`)가 실제 SQLite DB와 함께 구동합니다.
 
 ## 4. 지표 정의

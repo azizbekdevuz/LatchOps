@@ -1,76 +1,76 @@
-# LatchOps — Phase 0 Rebuild Audit
+# LatchOps — 0단계 재구축 사전 감사
 
-> Status: Phase 0 (read-only audit). No production code was modified.
-> Method: full file-by-file inspection of the tracked repository plus a workspace typecheck.
-> Date of audit: see git history for this document.
+[English](./REBUILD_AUDIT.en.md)
 
-> **Phase 3 addendum (historical record).** This document describes the *original
-> prototype* as it existed before the rebuild. Much of what it audits has since
-> been removed:
-> - **Removed in Phase 3:** the Python FastAPI service (`apps/agent`), `spoon-ai-sdk`,
->   the TypeScript LLM agent (`apps/web/src/lib/agent/*`), `lib/llm.ts`, the dead
->   Spring Boot client (`lib/api.ts`), the static mock result page, `AGENT_URL`, and
->   all LLM/"fallback" analysis paths.
-> - **Now the single production path:** `SnapshotV1 → @latchops/state-engine
->   (RepoSignalsV1) → @latchops/recovery-engine (RecoveryPlanV1) → deterministic
->   verification`. There is no LLM in the recovery path.
-> References below to three competing analysis systems, LLM-generated plans, or
-> `AGENT_URL` reflect the pre-rebuild state and are retained only as an audit record.
-> See `TARGET_ARCHITECTURE.md` for the current design.
+> 상태: 0단계(읽기 전용 감사). 운영 코드는 수정하지 않았다.
+> 방법: Git이 추적하는 모든 파일을 하나씩 검토하고 워크스페이스 타입 검사를 수행했다.
+> 감사 날짜: 이 문서의 Git 이력을 참고한다.
 
-The findings below describe the original prototype at the time of the audit.
-For the current application and CLI, see the [project README](../../README.md).
+> **3단계 추가 기록(이력 보존용).** 이 문서는 재구축 전의 *초기 프로토타입*을 다룬다.
+> 감사 대상 중 상당 부분은 이후 제거되었다.
+> - **3단계에서 제거:** Python FastAPI 서비스(`apps/agent`), `spoon-ai-sdk`,
+>   TypeScript LLM 에이전트(`apps/web/src/lib/agent/*`), `lib/llm.ts`, 사용하지 않던
+>   Spring Boot 클라이언트(`lib/api.ts`), 정적 모의 결과 페이지, `AGENT_URL`,
+>   모든 LLM 분석 경로 및 대체 분석 경로.
+> - **현재 유일한 운영 경로:** `SnapshotV1 → @latchops/state-engine
+>   (RepoSignalsV1) → @latchops/recovery-engine (RecoveryPlanV1) → 결정론적
+>   검증`. 복구 경로에서는 LLM을 사용하지 않는다.
+> 아래에서 중복된 분석 시스템 세 가지, LLM이 생성한 계획, `AGENT_URL`을 언급하는 부분은
+> 재구축 이전 상태를 반영하며 감사 기록으로만 남겨 둔다.
+> 현재 설계는 `TARGET_ARCHITECTURE.md`를 참고한다.
 
----
-
-## 1. Executive summary
-
-LatchOps is a pnpm/TypeScript monorepo (3 TS workspaces + 1 Python service) that today implements a
-**single-user, local "git incident room" demo**:
-
-1. A CLI captures a read-only `SnapshotV1` of the current repo and either prints it or POSTs it to the web app.
-2. The web app persists the snapshot, runs analysis, and renders an incident room UI.
-3. Analysis is performed by **three overlapping and inconsistent implementations** (Python LLM graph, TypeScript LLM agent, TypeScript rule-based fallback).
-
-The deterministic-first principle in the brief is **not** met by the current implementation:
-the primary recovery-plan path is generated **entirely by an LLM** (both in the Python service and in
-`apps/web/src/lib/agent/planner.ts`). Rule-based analysis exists only as a *fallback* when the LLM is
-unavailable, which is the inverse of the intended architecture.
-
-The foundation worth keeping is real: the CLI collectors/parsers (porcelain v2, reflog, rebase-state,
-conflict extraction) are competent deterministic building blocks, and the Zod schema package is a
-reasonable starting contract. Almost everything above that line needs restructuring.
-
-**Overall verdict:** solid prototype-grade primitives, prototype-grade architecture. Keep the git
-primitives and the schema discipline; rebuild the analysis core to be deterministic-first; remove the
-Python/`spoon-ai-sdk` service; and evolve (not rewrite) the Next.js app toward a real multi-tenant model.
-
-Validation performed during the audit:
-- `pnpm -r typecheck` → **passes** (schema, cli, web all clean).
-- No linter is configured (no ESLint/Biome config, no `lint` script).
-- No test runner is configured and there are **zero** test files.
+아래 지적 사항은 감사 당시의 초기 프로토타입을 설명한다.
+현재 애플리케이션과 CLI는 [프로젝트 README](../../README.md)를 참고한다.
 
 ---
 
-## 2. Repository layout (as-built)
+## 1. 감사 요약
+
+LatchOps는 pnpm/TypeScript 모노레포(TS 워크스페이스 3개 + Python 서비스 1개)로,
+감사 당시에는 **단일 사용자를 위한 로컬 “Git 인시던트 룸” 데모**를 구현하고 있었다.
+
+1. CLI가 현재 저장소를 변경하지 않고 `SnapshotV1`을 수집해 출력하거나 웹 앱에 POST로 전송한다.
+2. 웹 앱이 스냅샷을 저장하고 분석을 실행한 뒤 인시던트 룸 UI를 표시한다.
+3. 분석은 **서로 겹치고 결과가 일관되지 않는 세 구현**(Python LLM 그래프, TypeScript LLM 에이전트, TypeScript 규칙 기반 대체 분석)에서 수행한다.
+
+당시 구현은 기획서의 결정론적 처리 우선 원칙을 **충족하지 않는다**.
+기본 복구 경로에서는 Python 서비스와 `apps/web/src/lib/agent/planner.ts` 모두 **LLM이 계획 전체를 생성한다**.
+규칙 기반 분석은 LLM을 사용할 수 없을 때만 *대체 경로*로 동작한다. 목표 아키텍처와 정반대다.
+
+유지할 기반은 있다. CLI 수집기와 파서(porcelain v2, reflog, 리베이스 상태, 충돌 추출)는
+잘 작동하는 결정론적 구성 요소이고 Zod 스키마 패키지는 데이터 계약의 출발점으로 적합하다.
+그 위의 구조는 거의 모두 재정비해야 한다.
+
+**종합 판단:** 기본 구성 요소는 프로토타입으로서 탄탄하지만 아키텍처는 아직 프로토타입 수준이다.
+Git 기본 구성 요소와 스키마를 엄격히 관리하는 방식은 유지한다. 분석 핵심은 결정론적 처리 우선으로 재구축한다.
+Python/`spoon-ai-sdk` 서비스는 제거하고 Next.js 앱은 재작성하지 않고 실제 멀티테넌트 모델로 개선한다.
+
+감사 중 수행한 검증:
+- `pnpm -r typecheck` → **통과**(schema, cli, web 모두 문제 없음).
+- 린터가 설정되어 있지 않다(ESLint/Biome 설정과 `lint` 스크립트 없음).
+- 테스트 실행기가 설정되어 있지 않고 테스트 파일이 **하나도 없다**.
+
+---
+
+## 2. 저장소 구조 (감사 당시)
 
 ```
 LatchOps/
-├── package.json                 # root scripts, pnpm overrides, engines node>=20
-├── pnpm-workspace.yaml          # packages: apps/*, packages/*
+├── package.json                 # 루트 스크립트, pnpm overrides, engines node>=20
+├── pnpm-workspace.yaml          # 패키지: apps/*, packages/*
 ├── tsconfig.base.json           # strict, NodeNext, ES2022
-├── .npmrc                       # @azizbekdevuz scoped registry (see finding S-9)
-├── ecosystem.config.js          # PM2 web process (secrets inline — see S-2)
+├── .npmrc                       # @azizbekdevuz 스코프의 레지스트리 (지적 사항 S-9 참고)
+├── ecosystem.config.js          # PM2 웹 프로세스 (인라인 비밀값 — S-2 참고)
 ├── nginx.conf.example
 ├── README.md  DEPLOYMENT_GUIDE.md  AGENT_SERVICE_GUIDE.md
 ├── packages/
-│   └── schema/                  # @latchops/schema — Zod contracts
+│   └── schema/                  # @latchops/schema — Zod 계약
 │       └── src/{index,snapshot,signals,plan,analysis,api}.ts
 ├── apps/
 │   ├── cli/                     # @latchops/cli — commander CLI (snapshot, send)
 │   │   └── src/
 │   │       ├── index.ts
-│   │       ├── utils/exec.ts    # execSync-based git runner (see S-1)
+│   │       ├── utils/exec.ts    # execSync 기반 Git 실행기 (S-1 참고)
 │   │       ├── collectors/{git-info,rebase-detector,conflict-extractor}.ts
 │   │       └── parsers/{status,branch,log,reflog,diffstat}-parser.ts
 │   ├── web/                     # @latchops/web — Next.js 16 + Prisma + NextAuth
@@ -80,227 +80,241 @@ LatchOps/
 │   │       ├── lib/{auth,auth.config,prisma,db,llm,api,utils}.ts
 │   │       ├── lib/agent/{index,collector,classifier,planner,verifier,explainer}.ts
 │   │       └── app/
-│   │           ├── page.tsx (marketing)  dashboard/  history/
+│   │           ├── page.tsx (마케팅)  dashboard/  history/
 │   │           ├── incident/[id]/ (+ tabs/*)   session/[id]/   result/page.jsx
 │   │           ├── auth/{signin,signup,error}/
 │   │           └── api/{snapshots/ingest, sessions/[id]/{plan,verify,explain}, incident/[id], auth/*}
-│   └── agent/                   # Python FastAPI service (spoon-ai-sdk graph)
+│   └── agent/                   # Python FastAPI 서비스 (spoon-ai-sdk 그래프)
 │       └── {main,graph,nodes,tools,models,fallback,llm_utils}.py + requirements.txt + .service
-└── demos/                       # merge-conflict / detached-head READMEs + sample snapshots
+└── demos/                       # merge-conflict / detached-head README 및 샘플 스냅샷
 ```
 
-Approx. 111 tracked files. The three uncommitted/working-tree changes noted at audit start
-(`apps/agent/{main,nodes}.py`, new `apps/agent/llm_utils.py`, `AGENT_SERVICE_GUIDE.md`) are part of
-the existing Python service and do not change the conclusions.
+Git이 추적하는 파일은 약 111개다. 감사 시작 시 확인한 미커밋 작업 트리 변경 세 가지
+(`apps/agent/{main,nodes}.py`, 새 `apps/agent/llm_utils.py`, `AGENT_SERVICE_GUIDE.md`)는
+기존 Python 서비스에 속하며 감사 결론에는 영향을 주지 않는다.
 
 ---
 
-## 3. Dependency map
+## 3. 의존성 관계
 
-### Workspace packages
-- `@latchops/schema` → `zod`. No internal deps. Consumed by `@latchops/cli` and `@latchops/web` via `workspace:*`.
-- `@latchops/cli` → `@latchops/schema`, `commander`, `zod`. Node built-ins (`child_process`, `fs`, `path`).
-- `@latchops/web` → `@latchops/schema`, `next` (see version note below), `react@19`, `@prisma/client@6`, `next-auth@5-beta`, `@auth/prisma-adapter`, `bcryptjs`, `nanoid`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-slot`, `zod`.
+### 워크스페이스 패키지
+- `@latchops/schema` → `zod`. 내부 의존성은 없다. `@latchops/cli`와 `@latchops/web`이 `workspace:*`로 사용한다.
+- `@latchops/cli` → `@latchops/schema`, `commander`, `zod`. Node 내장 모듈(`child_process`, `fs`, `path`).
+- `@latchops/web` → `@latchops/schema`, `next`(아래 버전 설명 참고), `react@19`, `@prisma/client@6`, `next-auth@5-beta`, `@auth/prisma-adapter`, `bcryptjs`, `nanoid`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@radix-ui/react-slot`, `zod`.
 - `apps/agent` (Python) → `fastapi`, `uvicorn`, `pydantic`, `httpx`, `python-dotenv`, `anthropic`, **`spoon-ai-sdk`**.
 
-### Runtime coupling
-- CLI → Web via HTTP `POST /api/snapshots/ingest` (default `http://localhost:3000`, override `LATCHOPS_API_URL`).
-- Web → Python agent via HTTP `POST {AGENT_URL}/analyze` (default `http://localhost:8000`).
-- Web → Anthropic API directly from `apps/web/src/lib/llm.ts` (used by the TS `lib/agent` path).
-- Web → PostgreSQL via Prisma.
+### 런타임 연결 관계
+- CLI → 웹: HTTP `POST /api/snapshots/ingest`(기본값 `http://localhost:3000`, `LATCHOPS_API_URL`로 변경 가능).
+- 웹 → Python 에이전트: HTTP `POST {AGENT_URL}/analyze`(기본값 `http://localhost:8000`).
+- 웹 → Anthropic API: `apps/web/src/lib/llm.ts`에서 직접 호출(TS의 `lib/agent` 경로에서 사용).
+- 웹 → PostgreSQL: Prisma를 통해 연결.
 
-### Notable version / config observations
-- **Declared vs. installed drift (corrected during Phase 1, Amendment B).** Package manifests understate the installed versions because the root `pnpm.overrides` force-upgrade several packages. Verified via `pnpm --filter @latchops/web ls`:
+### 버전 및 설정 관련 주요 사항
+- **선언 버전과 설치 버전의 차이(1단계 수정안 B에서 수정).** 루트의 `pnpm.overrides`가 일부 패키지 버전을 강제로 올려 패키지 매니페스트에 표시된 버전보다 높은 버전이 실제로 설치된다. `pnpm --filter @latchops/web ls`로 확인했다.
 
-  | Package | Declared in `package.json` | Actually installed |
+  | 패키지 | `package.json`에 선언된 버전 | 실제 설치 버전 |
   |---|---|---|
   | `next` | `^15.1.3` | **16.2.2** |
   | `next-auth` | `^5.0.0-beta.25` | `5.0.0-beta.30` |
   | `@prisma/client` / `prisma` | `^6.1.0` | `6.19.3` |
   | `react` / `react-dom` | `^19.0.0` | `19.2.4` |
 
-  The original Phase 0 draft said "Next.js 15"; the real installed major is **16**. The `next` override
-  chain in root `package.json` (`"next@>=10.0.0 <15.5.14": ">=15.5.14"`) resolves to the latest `next`,
-  which is why a `^15.1.3` declaration installs 16.x. The manifest `next` range should be reconciled with
-  the override (cleanup item, not Phase 1 scope).
-- `next-auth@5.0.0-beta.30` — still pre-release; API can shift.
-- Root `pnpm.overrides` force-upgrade `next`/`effect`/`picomatch` for CVE mitigation — reasonable, but a sign of dependency drift (and the cause of the manifest/installed mismatch above).
-- `.npmrc` scopes `@azizbekdevuz` to npmjs while package names are `@latchops/*` — inconsistent publishing story (finding S-9).
+  0단계 초안에는 “Next.js 15”라고 적었지만, 실제로 설치된 메이저 버전은 **16**이다. 루트 `package.json`의
+  `next` 오버라이드 설정(`"next@>=10.0.0 <15.5.14": ">=15.5.14"`)이 최신 `next`로 해석되므로,
+  `^15.1.3`으로 선언해도 16.x가 설치된다. 매니페스트의 `next` 버전 범위를 오버라이드와 일치시켜야 한다
+  (정리할 항목이지만 1단계 범위는 아님).
+- `next-auth@5.0.0-beta.30` — 아직 정식 출시 전이므로 API가 바뀔 수 있다.
+- 루트의 `pnpm.overrides`가 CVE 완화를 위해 `next`/`effect`/`picomatch`를 강제로 업그레이드한다.
+  합리적인 조치지만, 선언된 의존성과 실제 설치 상태가 어긋났다는 신호이자 위 불일치의 원인이기도 하다.
+- `.npmrc`는 `@azizbekdevuz` 스코프를 npmjs에 연결하지만 패키지 이름은 `@latchops/*`다.
+  패키지 배포 설정이 일관되지 않는다(지적 사항 S-9).
 
 ---
 
-## 4. Runtime & data flow (as-built)
+## 4. 런타임 및 데이터 흐름 (감사 당시)
 
 ### 4.1 CLI `snapshot`
-`collectGitInfo()` runs a fixed set of git commands → parsers build a `SnapshotV1` → Zod validates → JSON to stdout/file. Read-only. Progress noise is written to **stderr** so stdout stays clean JSON. Good.
+`collectGitInfo()`가 정해진 Git 명령을 실행 → 파서가 `SnapshotV1`을 생성 → Zod 검증 → JSON을 stdout 또는 파일로 출력.
+읽기 전용이다. 진행 메시지는 **stderr**로 보내므로 stdout에는 JSON만 남는다. 이 부분은 적절하다.
 
 ### 4.2 CLI `send`
-Same collection, then `POST /api/snapshots/ingest`. Optionally opens the returned incident URL using a shell string (finding S-3).
+같은 방식으로 스냅샷을 수집한 뒤 `POST /api/snapshots/ingest`를 호출한다. 옵션에 따라 반환된 인시던트 URL을
+셸 명령 문자열로 연다(지적 사항 S-3).
 
-### 4.3 Web ingest (`POST /api/snapshots/ingest`)
-1. Validate snapshot (Zod).
-2. `auth()` — user optional; **anonymous uploads allowed** (`userId: null`).
-3. Create `GitSession` + `Snapshot`, save an `ingest` trace.
-4. Call Python `AGENT_URL/analyze`. On any failure, fall back to `generateFallbackAnalysis()` (deterministic TS in `ingest/utils.ts`).
-5. Persist `Analysis`, `ConflictFile`, `ConflictHunk`, `PlanStep`, pipeline `Trace`s.
-6. Return `{ sessionId, url, analysis }`.
+### 4.3 웹 스냅샷 수집 (`POST /api/snapshots/ingest`)
+1. Zod로 스냅샷을 검증한다.
+2. `auth()` — 사용자 인증은 선택 사항이며 **익명 업로드를 허용한다**(`userId: null`).
+3. `GitSession`과 `Snapshot`을 만들고 `ingest` 추적 기록을 저장한다.
+4. Python의 `AGENT_URL/analyze`를 호출한다. 실패하면 `generateFallbackAnalysis()`로 대체한다(`ingest/utils.ts`의 결정론적 TS 구현).
+5. `Analysis`, `ConflictFile`, `ConflictHunk`, `PlanStep`, 파이프라인의 `Trace` 기록을 저장한다.
+6. `{ sessionId, url, analysis }`를 반환한다.
 
-### 4.4 Web session/plan/verify/explain (`/api/sessions/[id]/*`)
-A **second, parallel** pipeline that uses `apps/web/src/lib/agent/*`:
-- `collector.ts` (deterministic signals) → `classifier.ts` (LLM only when `unknown`) → `planner.ts` (**LLM generates the entire plan**) → `verifier.ts` (rule check + LLM guidance) → `explainer.ts` (LLM).
-- `POST /api/sessions/[id]/plan` *also* tries the Python agent first, then falls back to this TS LLM pipeline.
+### 4.4 웹 session/plan/verify/explain (`/api/sessions/[id]/*`)
+`apps/web/src/lib/agent/*`를 사용하는 **별도의 두 번째 파이프라인**:
+- `collector.ts`(결정론적 신호) → `classifier.ts`(`unknown`일 때만 LLM 사용) → `planner.ts`(**LLM이 계획 전체를 생성**) → `verifier.ts`(규칙 검사 + LLM 안내) → `explainer.ts`(LLM).
+- `POST /api/sessions/[id]/plan` *역시* Python 에이전트를 먼저 호출하고, 실패하면 이 TS LLM 파이프라인을 사용한다.
 
 ### 4.5 UI
-Two incident UIs coexist:
-- `app/incident/[id]/` (tabbed: Overview/Conflicts/Plan/Verify/Trace) → reads `GET /api/incident/[id]`.
-- `app/session/[id]/` (~921 lines, older, richer explain-driven UI) → reads `GET /api/sessions/[id]`.
-- `app/result/page.jsx` is a static hard-coded mock (no data wiring).
+두 인시던트 UI가 공존한다.
+- `app/incident/[id]/`(Overview/Conflicts/Plan/Verify/Trace 탭) → `GET /api/incident/[id]`에서 읽는다.
+- `app/session/[id]/`(약 921줄, 오래된 UI로 설명 기능이 더 풍부함) → `GET /api/sessions/[id]`에서 읽는다.
+- `app/result/page.jsx`는 데이터를 연결하지 않고 값을 하드코딩한 정적 모의 페이지다.
 
 ---
 
-## 5. Git diagnosis flow (deterministic primitives) — quality notes
+## 5. Git 진단 흐름(결정론적 기본 구성 요소) — 품질 평가
 
-These live in `apps/cli/src` and are the strongest part of the codebase.
+이 구성 요소는 `apps/cli/src`에 있으며 코드베이스에서 가장 탄탄한 부분이다.
 
-Good:
-- Uses `git status --porcelain=v2 --branch`, `rev-parse`, `reflog`, `branch -vv`, `log`, `diff --numstat`.
-- Rebase detection reads `rebase-merge`/`rebase-apply` via `rev-parse --git-path` — worktree-aware in intent.
-- Conflict extraction bounds output (max blocks, truncation) and normalizes CRLF→LF.
+잘된 점:
+- `git status --porcelain=v2 --branch`, `rev-parse`, `reflog`, `branch -vv`, `log`, `diff --numstat`을 사용한다.
+- 리베이스 감지는 `rev-parse --git-path`로 `rebase-merge`/`rebase-apply`를 읽으며, 작업 트리를 고려하려는 설계다.
+- 충돌 추출 시 출력량을 제한하고(최대 블록 수 및 잘라내기) CRLF를 LF로 정규화한다.
 
-Weak / risky (to be hardened in Phase 1):
-- **Process execution is unsafe/limited** — see finding S-1. `execGit` builds a shell string and lacks timeouts and structured errors.
-- **Path parsing splits on spaces.** `parseStatus` reconstructs paths with `parts.slice(n).join(' ')`, which is fragile for paths with runs of spaces and does not use the `-z` NUL-delimited format. Rename entries rely on a literal tab, which porcelain v2 only emits under specific conditions. Unicode paths are not explicitly handled/quoted.
-- **`rebase-detector` resolves paths against `process.cwd()`**, not the repo/git dir, so it can misbehave when invoked from a subdirectory or a linked worktree.
-- **No detection** for cherry-pick, revert, bisect, unborn branch, diverged/stale branch, or conflict-markers-without-merge. `IssueType` is limited to `merge_conflict | detached_head | rebase_in_progress | clean | unknown`.
-- **No git version detection**, no shallow-repo handling, no explicit `--work-tree`/`-C <dir>` targeting (always operates on CWD).
+취약하거나 위험한 점(1단계에서 보강):
+- **프로세스 실행 방식이 안전하지 않고 기능에 제약이 있다.** 지적 사항 S-1을 참고한다. `execGit`은 셸 명령 문자열을 만들며 시간 제한과 구조화된 오류가 없다.
+- **경로를 공백으로 나눠 파싱한다.** `parseStatus`는 `parts.slice(n).join(' ')`으로 경로를 재구성하므로 공백이 연속된 경로에 취약하고, NUL 구분자(`-z`) 형식을 사용하지 않는다. 이름 변경 항목은 실제 탭 문자에 의존하지만 porcelain v2는 특정 조건에서만 탭을 출력한다. 유니코드 경로를 명시적으로 처리하거나 인용부호로 감싸지 않는다.
+- **`rebase-detector`는 `process.cwd()`를 기준으로 경로를 해석한다.** 저장소나 Git 디렉터리를 기준으로 하지 않아 하위 디렉터리나 연결된 작업 트리에서 실행하면 잘못 동작할 수 있다.
+- 체리픽, 리버트, 바이섹트, 첫 커밋이 없는 브랜치, 이력이 갈라졌거나 오래된 브랜치, 병합 없이 남은 충돌 마커는 **감지하지 못한다**. `IssueType`은 `merge_conflict | detached_head | rebase_in_progress | clean | unknown`으로 제한된다.
+- **Git 버전을 감지하지 않는다.** 얕은 저장소를 처리하지 않고 `--work-tree`/`-C <dir>`로 실행 대상을 명시할 수도 없다(항상 현재 작업 디렉터리에서 실행).
 
 ---
 
-## 6. LLM flow (as-built) vs. the deterministic-first requirement
+## 6. LLM 흐름(감사 당시)과 결정론적 처리 우선 요구 사항 비교
 
-| Concern | Requirement | As-built | Gap |
+| 항목 | 요구 사항 | 감사 당시 구현 | 차이 |
 |---|---|---|---|
-| Classification | Deterministic rules | Deterministic in `collector.ts` / Python `DetectIssueTool`; LLM only for `unknown` | Mostly OK |
-| Recovery plan | Deterministic templates | **LLM generates the whole plan** (`planner.ts`, Python `generate_analysis_node`) | **Violation** |
-| Destructive commands | Never LLM-authored | LLM can emit `git reset --hard HEAD@{N}` etc. | **Violation** |
-| Verification | Deterministic | Rule check + LLM narrative | Partial |
-| Explanation | LLM allowed | LLM (`explainer.ts`) | OK |
-| Output validation | Strict schema | `callLLMWithJSON` validates with Zod + regex JSON extraction + retry | Acceptable but brittle (regex extraction, `data.content[0].text` unchecked) |
-| No-key behavior | Safe fallback | `llm.ts` returns **hard-coded mock plans** | Misleading: emits fake "analysis" instead of a deterministic plan |
+| 분류 | 결정론적 규칙 | `collector.ts`와 Python `DetectIssueTool`에서 결정론적으로 처리하며 `unknown`일 때만 LLM 사용 | 대체로 충족 |
+| 복구 계획 | 결정론적 템플릿 | **LLM이 계획 전체를 생성**(`planner.ts`, Python `generate_analysis_node`) | **위반** |
+| 파괴적 명령 | LLM이 작성하지 않음 | LLM이 `git reset --hard HEAD@{N}` 등을 생성할 수 있음 | **위반** |
+| 검증 | 결정론적 처리 | 규칙 검사 + LLM 서술 | 부분 충족 |
+| 설명 | LLM 허용 | LLM(`explainer.ts`) | 충족 |
+| 출력 검증 | 엄격한 스키마 | `callLLMWithJSON`에서 Zod 검증, 정규식으로 JSON 추출, 재시도 | 사용 가능하나 취약함(정규식 추출, `data.content[0].text` 미검사) |
+| API 키가 없을 때 | 안전한 대체 동작 | `llm.ts`가 **하드코딩된 모의 계획**을 반환 | 결정론적 계획 대신 가짜 “분석”을 내보내므로 오해를 일으킴 |
 
-Model config is inconsistent: `llm.ts` hard-codes `claude-3-haiku-20240307`; the Python service defaults to `claude-sonnet-4-20250514`. No prompt versioning, no token accounting, no redaction layer — conflict *file contents* are sent to the model.
-
----
-
-## 7. Incident lifecycle (as-built)
-
-There is no real lifecycle. `GitSession.status` is a free-form string (`pending | analyzing | ready | error`). There is no `Incident` entity, no state machine (`detected → triaged → plan_ready → … → resolved/dismissed`), no ownership beyond an optional `userId`, and no organization scoping. "Verification" writes a `verify` trace but does not transition any status.
+모델 설정이 일관되지 않다. `llm.ts`는 `claude-3-haiku-20240307`을 하드코딩하고 Python 서비스는
+`claude-sonnet-4-20250514`를 기본값으로 쓴다. 프롬프트 버전 관리, 토큰 사용량 집계, 민감 정보 마스킹 계층이 없으며
+충돌이 난 *파일 내용*이 모델로 전송된다.
 
 ---
 
-## 8. Dead-code and demo-only candidates
+## 7. 인시던트 수명 주기 (감사 당시)
 
-| Item | Evidence | Recommendation |
+실질적인 수명 주기 관리는 없다. `GitSession.status`는 자유 형식 문자열(`pending | analyzing | ready | error`)이다.
+`Incident` 엔터티도 상태 머신(`detected → triaged → plan_ready → … → resolved/dismissed`)도 없다.
+선택 사항인 `userId` 외에는 소유권을 관리하지 않으며 조직 단위 범위 제한도 없다.
+“검증”은 `verify` 추적 기록을 남기지만 상태를 전환하지 않는다.
+
+---
+
+## 8. 미사용 코드 및 데모 전용 기능 정리 후보
+
+| 항목 | 근거 | 권고 |
 |---|---|---|
-| `apps/web/src/lib/api.ts` | References a **Spring Boot** backend at `:8080`; `analyzeRepository` is imported nowhere. | Remove (dead). |
-| `apps/web/src/app/result/page.jsx` | Hard-coded static `analysisResult`; not wired to any data. | Remove or fold into a real view. |
-| Duplicate incident UI | `app/session/[id]/` (~921 lines) vs `app/incident/[id]/`. | Consolidate to one (Phase 7). |
-| `packages/schema/src/plan.ts` **and** `analysis.ts` | Two different `IssueTypeSchema` and two different `PlanStep` shapes; `index.ts` cherry-picks to avoid collisions. | Unify into one schema family. |
-| `generateFallbackAnalysis` (ingest utils) vs `lib/agent/*` vs Python nodes | Triplicated analysis logic with divergent output shapes. | Collapse into one deterministic engine. |
-| Python service | See §10 and the removal decision in TARGET_ARCHITECTURE. | Remove in Phase 3. |
-| Verbose emoji `console.log`/`console.error` blocks in routes/CLI | Present throughout. | Replace with structured logging. |
+| `apps/web/src/lib/api.ts` | `:8080`의 **Spring Boot** 백엔드를 참조하지만 `analyzeRepository`를 가져오는 곳은 없다. | 미사용 코드이므로 제거. |
+| `apps/web/src/app/result/page.jsx` | 정적 `analysisResult`를 하드코딩했으며 어떤 데이터와도 연결되지 않는다. | 제거하거나 실제 화면에 통합. |
+| 중복 인시던트 UI | `app/session/[id]/`(약 921줄)와 `app/incident/[id]/`. | 하나로 통합(7단계). |
+| `packages/schema/src/plan.ts` **및** `analysis.ts` | 서로 다른 `IssueTypeSchema`와 `PlanStep` 구조가 각각 두 가지다. 충돌을 피하려고 `index.ts`에서 일부만 골라 내보낸다. | 하나의 스키마 계열로 통합. |
+| `generateFallbackAnalysis`(ingest 유틸리티), `lib/agent/*`, Python 노드 | 출력 형태가 서로 다른 분석 로직을 세 군데에서 중복 구현했다. | 하나의 결정론적 엔진으로 통합. |
+| Python 서비스 | §10과 TARGET_ARCHITECTURE의 제거 결정을 참고한다. | 3단계에서 제거. |
+| 라우트 및 CLI의 이모지와 장황한 `console.log`/`console.error` 블록 | 코드 전반에 있다. | 구조화된 로깅으로 교체. |
 
 ---
 
-## 9. Security risks
+## 9. 보안 위험
 
-| ID | Severity | Finding | Location |
+| ID | 심각도 | 지적 사항 | 위치 |
 |---|---|---|---|
-| S-1 | High | Git runner uses `execSync("git " + args.join(" "))` — shell string construction, no argument-array execution, no timeout, only a 10MB buffer cap, no structured errors. Args are currently static so not exploitable *today*, but it violates the "never construct shell strings" rule and is unsafe once any user input reaches it. | `apps/cli/src/utils/exec.ts` |
-| S-2 | High | **Broken access control (IDOR).** `GET /api/incident/[id]`, `GET /api/sessions/[id]`, and `POST /api/sessions/[id]/{plan,verify,explain}` perform **no ownership/auth check**. `middleware.ts` explicitly excludes `/api/`. Any caller who knows/guesses a `cuid` can read snapshots, diffs, and reflog of any session, including other users'. | web API routes + `middleware.ts` |
-| S-3 | Medium | Committed secrets/placeholders: `ecosystem.config.js` inlines `NEXTAUTH_SECRET: 'change-this-...'` and `DATABASE_URL`. `send.ts` opens a URL via `exec(\`${open} "${url}"\`)` shell string. | `ecosystem.config.js`, `apps/cli/src/commands/send.ts` |
-| S-4 | Medium | No data redaction before sending to the LLM — conflict `oursContent`/`theirsContent` (source code) is placed directly into prompts. No secret filtering. | `lib/agent/*`, Python `nodes.py` |
-| S-5 | Medium | Snapshots persist `repoRoot` (absolute filesystem path) and full diffs/logs in the DB with no retention or redaction; ingest stores them for anonymous users. | ingest route + Prisma |
-| S-6 | Medium | No signature/authentication on ingest — anyone can POST arbitrary snapshots and create sessions (spam/DoS vector). No rate limiting anywhere. | `POST /api/snapshots/ingest` |
-| S-7 | Low | Python service `CORSMiddleware` uses `allow_origins=[localhost:3000]` with `allow_credentials=True`, `allow_methods/headers=["*"]`. Fine for dev, not production. | `apps/agent/main.py` |
-| S-8 | Low | Verbose logging prints repo paths, branch names, and snapshot sizes to stdout/PM2 logs. | routes + CLI |
-| S-9 | Low | `.npmrc` scope/registry mismatch (`@azizbekdevuz` vs `@latchops/*`) — publishing ambiguity. | `.npmrc` |
+| S-1 | 높음 | Git 실행기는 `execSync("git " + args.join(" "))`로 셸 명령 문자열을 구성한다. 인수 배열 실행, 시간 제한, 구조화된 오류가 없고 버퍼 상한 10MB만 있다. 감사 당시에는 인수가 고정돼 있어 악용할 수 없었지만, “셸 명령 문자열을 만들지 않는다”는 원칙을 위반하며 사용자 입력이 전달되면 안전하지 않다. | `apps/cli/src/utils/exec.ts` |
+| S-2 | 높음 | **접근 제어 결함(IDOR).** `GET /api/incident/[id]`, `GET /api/sessions/[id]`, `POST /api/sessions/[id]/{plan,verify,explain}`에서 **소유권이나 인증을 확인하지 않는다**. `middleware.ts`는 `/api/`를 명시적으로 제외한다. `cuid`를 알거나 추측한 호출자는 다른 사용자의 세션을 포함해 어떤 세션의 스냅샷, diff, reflog도 읽을 수 있다. | 웹 API 라우트 + `middleware.ts` |
+| S-3 | 중간 | 비밀값과 예시 값이 커밋되어 있다. `ecosystem.config.js`에 `NEXTAUTH_SECRET: 'change-this-...'`와 `DATABASE_URL`이 인라인으로 들어 있다. `send.ts`는 `exec(\`${open} "${url}"\`)` 셸 명령 문자열로 URL을 연다. | `ecosystem.config.js`, `apps/cli/src/commands/send.ts` |
+| S-4 | 중간 | LLM으로 전송하기 전에 민감 정보를 가리지 않는다. 충돌의 `oursContent`/`theirsContent`(소스 코드)를 프롬프트에 직접 넣으며, 비밀값 필터링도 없다. | `lib/agent/*`, Python `nodes.py` |
+| S-5 | 중간 | 스냅샷의 `repoRoot`(파일 시스템 절대 경로)와 전체 diff 및 로그를 보존 정책이나 마스킹 없이 DB에 저장한다. 수집 라우트는 익명 사용자 데이터도 저장한다. | 수집 라우트 + Prisma |
+| S-6 | 중간 | 수집 요청의 서명을 검증하거나 인증하지 않아 누구나 임의의 스냅샷을 POST하고 세션을 만들 수 있다(스팸/DoS 위험). 어디에도 요청 빈도 제한이 없다. | `POST /api/snapshots/ingest` |
+| S-7 | 낮음 | Python 서비스의 `CORSMiddleware`는 `allow_origins=[localhost:3000]`, `allow_credentials=True`, `allow_methods/headers=["*"]`를 사용한다. 개발 환경에는 괜찮지만 운영 환경에는 적합하지 않다. | `apps/agent/main.py` |
+| S-8 | 낮음 | 장황한 로깅이 저장소 경로, 브랜치 이름, 스냅샷 크기를 stdout/PM2 로그에 출력한다. | 라우트 + CLI |
+| S-9 | 낮음 | `.npmrc`의 스코프와 레지스트리 설정이 일치하지 않는다(`@azizbekdevuz`와 `@latchops/*`). 배포 대상이 모호하다. | `.npmrc` |
 
-Auth positives: password hashing with bcrypt (cost 12), user-enumeration-safe failed-login logging, an `AuthenticationLog` audit table, JWT strategy.
-
----
-
-## 10. `spoon-ai-sdk` / Python service assessment
-
-The Python service uses `spoon-ai-sdk` for exactly three things:
-- `ChatBot` — a thin Anthropic wrapper (a `httpx`/`anthropic` call would do the same).
-- `StateGraph` — used to build a **strictly linear** 5-node pipeline (`detect_issue → build_graph → extract_conflicts → collect_signals → generate_analysis`). A plain `async` function chain is equivalent.
-- `BaseTool` — three deterministic "tools" that are all reimplemented in TypeScript already.
-
-Only one node (`generate_analysis`) does anything an LLM is required for, and that duplicates
-`apps/web/src/lib/agent/planner.ts`. The deterministic nodes duplicate the CLI collectors and the TS
-collector. **`spoon-ai-sdk` provides no defensible unique value**; the graph abstraction is overhead
-for a linear pipeline. See `TARGET_ARCHITECTURE.md` for the explicit removal decision.
+인증에서 잘된 점: bcrypt(비용 계수 12)로 비밀번호 해싱, 사용자 존재 여부를 드러내지 않는 로그인 실패 로깅,
+`AuthenticationLog` 감사 테이블, JWT 전략.
 
 ---
 
-## 11. Architectural debt (ranked)
+## 10. `spoon-ai-sdk` / Python 서비스 평가
 
-1. **LLM is the primary plan authority** (should be deterministic-first). Highest priority.
-2. **Triplicated analysis** across Python, `lib/agent`, and `ingest/utils` with divergent output shapes.
-3. **Schema fragmentation** — `plan.ts` vs `analysis.ts` define competing `IssueType`/`PlanStep`; DB stores plans as loose JSON blobs.
-4. **No isolated domain packages** — git logic lives in the CLI app, analysis lives in the web app; nothing is reusable/testable in isolation. No `state-engine`, `policy-engine`, or `github-app` packages exist.
-5. **Single-tenant data model** — no org/membership/repository/incident entities.
-6. **Two competing incident UIs** and a dead static result page.
-7. **Unsafe/limited process execution** and space/Unicode-fragile parsers.
-8. **No tests, no lint, no CI.**
-9. **Deploy story is a hand-rolled VPS runbook** (PM2 + systemd + Nginx) rather than reproducible infra.
+Python 서비스는 `spoon-ai-sdk`를 정확히 세 곳에 사용한다.
+- `ChatBot` — 단순한 Anthropic 래퍼(`httpx`/`anthropic` 호출로 대체할 수 있다).
+- `StateGraph` — **순서가 고정된 선형** 5노드 파이프라인을 구성한다(`detect_issue → build_graph → extract_conflicts → collect_signals → generate_analysis`). 일반 `async` 함수 체인으로도 동일하게 구현할 수 있다.
+- `BaseTool` — 결정론적 “도구” 세 개를 제공하며, 세 도구 모두 TypeScript에 이미 다시 구현되어 있다.
 
----
-
-## 12. Product gaps (vs. the brief's first commercial version)
-
-Not started: GitHub App + webhooks; PR risk reports; CI-failure ingestion; policy engine; org/team onboarding; multi-tenant incident rooms; recovery verification as a lifecycle; billing/pilot flow; notifications; audit history as a first-class entity; AI-authorship signals; the expanded incident-type and risk-factor models.
-
-Partially present: local git diagnosis (CLI captures state but the CLI has **no** `diagnose`/`plan`/`verify`/`doctor` commands — only `snapshot`/`send`); recovery plans (exist but LLM-authored); a web incident room (demo-grade, single-tenant, IDOR-exposed).
+LLM이 필요한 작업을 하는 노드는 `generate_analysis` 하나뿐이며, 이 노드는
+`apps/web/src/lib/agent/planner.ts`와 중복된다. 결정론적 노드들도 CLI 수집기 및 TS 수집기와 중복된다.
+**`spoon-ai-sdk`를 유지할 만한 고유한 가치가 없다**. 선형 파이프라인에 그래프 추상화를 쓰면 복잡성만 늘어난다.
+명시적인 제거 결정은 `TARGET_ARCHITECTURE.md`를 참고한다.
 
 ---
 
-## 13. Test & tooling gaps
+## 11. 아키텍처 부채 (우선순위순)
 
-- **0 test files.** No unit tests for parsers/collectors (the most testable, correctness-critical code). No temp-repo integration tests. No webhook/DB/authz/e2e tests.
-- **No linter** configured; **no CI** pipeline.
-- Typecheck is the only automated gate and it passes.
-
-Highest-value first tests (Phase 1): porcelain v2 parser (spaces/Unicode/renames), reflog parser, rebase-state detection, conflict extraction, and classifier — all as pure-function unit tests plus temp-git integration tests.
-
----
-
-## 14. What to preserve vs. rewrite (summary; decisions justified in TARGET_ARCHITECTURE.md)
-
-**Preserve / evolve:**
-- Git collectors & parsers (move into `packages/state-engine`, harden execution + parsing).
-- Zod schema discipline (unify the competing schemas).
-- CLI snapshot/send flows and stderr/stdout hygiene.
-- NextAuth credentials/OAuth flow (harden, add org scoping).
-- Prisma + PostgreSQL choice.
-
-**Rewrite / replace:**
-- Recovery planner → deterministic templates (LLM only explains).
-- `execGit` → `execFile`/`spawn` runner with timeouts + structured errors.
-- Analysis: collapse three impls into one deterministic engine.
-- DB schema → multi-tenant + real incident lifecycle.
-- Incident UI → consolidate to one production-grade room.
-
-**Remove:**
-- `apps/agent` + `spoon-ai-sdk` (Phase 3), `lib/api.ts`, `result/page.jsx`, inline secrets, duplicate schema definitions.
+1. **LLM이 복구 계획을 주도한다**(결정론적 처리가 우선이어야 한다). 최우선 항목이다.
+2. **분석 로직을 세 군데에서 중복 구현했다.** Python, `lib/agent`, `ingest/utils`의 출력 형태가 서로 다르다.
+3. **스키마가 분산되어 있다.** `plan.ts`와 `analysis.ts`에 서로 다른 `IssueType`/`PlanStep` 정의가 있으며 DB는 계획을 형태 제약이 느슨한 JSON 덩어리로 저장한다.
+4. **독립된 도메인 패키지가 없다.** Git 로직은 CLI 앱 안에, 분석은 웹 앱 안에 있어 따로 재사용하거나 테스트할 수 없다. `state-engine`, `policy-engine`, `github-app` 패키지가 없다.
+5. **단일 테넌트 데이터 모델이다.** 조직/멤버십/저장소/인시던트 엔터티가 없다.
+6. **인시던트 UI가 두 개**이며 쓰이지 않는 정적 결과 페이지가 있다.
+7. **안전하지 않고 제약이 있는 프로세스 실행**과 공백·유니코드 처리에 취약한 파서.
+8. **테스트, 린트, CI가 없다.**
+9. **배포는 수동으로 작성한 VPS 운영 절차**(PM2 + systemd + Nginx)에 의존하며 재현 가능한 인프라가 아니다.
 
 ---
 
-## 15. Validation log (Phase 0)
+## 12. 제품 기능 격차 (기획서의 첫 상용 버전 기준)
+
+아직 시작하지 않은 기능: GitHub App 및 웹훅, PR 위험 보고서, CI 실패 이벤트 수집, 정책 엔진, 조직/팀 온보딩,
+멀티테넌트 인시던트 룸, 수명 주기에 포함된 복구 검증, 과금/파일럿 흐름, 알림, 독립 엔터티로 관리하는 감사 이력,
+AI 작성 여부 신호, 확장된 인시던트 유형 및 위험 요인 모델.
+
+부분 구현: 로컬 Git 진단(CLI로 상태는 수집하나 `diagnose`/`plan`/`verify`/`doctor` 명령은 **없으며**
+`snapshot`/`send`만 지원), 복구 계획(기능은 있으나 LLM 작성), 웹 인시던트 룸(데모 수준, 단일 테넌트, IDOR에 노출).
+
+---
+
+## 13. 테스트 및 도구의 공백
+
+- **테스트 파일 0개.** 테스트하기 가장 쉽고 정확성이 중요한 파서/수집기의 단위 테스트가 없다. 임시 저장소 통합 테스트도, 웹훅/DB/권한 부여/엔드투엔드 테스트도 없다.
+- **린터가 설정되어 있지 않고 CI 파이프라인도 없다.**
+- 유일한 자동 검사는 타입 검사이며, 이 검사는 통과한다.
+
+가장 먼저 추가할 가치가 있는 테스트(1단계): porcelain v2 파서(공백/유니코드/이름 변경), reflog 파서,
+리베이스 상태 감지, 충돌 추출, 분류기. 모두 순수 함수 단위 테스트와 임시 Git 저장소 통합 테스트로 검증한다.
+
+---
+
+## 14. 유지할 부분과 재작성할 부분 (요약, 결정 근거는 TARGET_ARCHITECTURE.md 참고)
+
+**유지·개선:**
+- Git 수집기와 파서(`packages/state-engine`으로 옮기고 실행 및 파싱 보강).
+- Zod 스키마를 엄격히 관리하는 방식(서로 다른 스키마는 통합).
+- CLI snapshot/send 흐름과 stderr/stdout 분리.
+- NextAuth의 자격 증명 인증/OAuth 흐름(보강하고 조직 단위 범위 제한 추가).
+- Prisma + PostgreSQL 기술 선택.
+
+**재작성·교체:**
+- 복구 계획 생성기 → 결정론적 템플릿(LLM은 설명만 담당).
+- `execGit` → 타임아웃과 구조화된 오류를 지원하는 `execFile`/`spawn` 실행기.
+- 분석 → 세 구현을 하나의 결정론적 엔진으로 통합.
+- DB 스키마 → 멀티테넌트와 실제 인시던트 수명 주기 지원.
+- 인시던트 UI → 운영용 인시던트 룸 하나로 통합.
+
+**제거:**
+- `apps/agent` + `spoon-ai-sdk`(3단계), `lib/api.ts`, `result/page.jsx`, 인라인 비밀값, 중복된 스키마 정의.
+
+---
+
+## 15. 검증 기록 (0단계)
 
 - `git version 2.47.0.windows.1`, `node v22.18.0`, `pnpm 9.15.0`.
-- `node_modules` present at root and in `apps/web`; `packages/schema/dist` and `apps/cli/dist` present.
-- `pnpm -r typecheck` → exit 0 (schema, cli, web all "Done").
-- Lint: none configured. Tests: none present. Build: not re-run (dist artifacts already present; not required for the audit).
-- No production code modified. Only `docs/architecture/*` created.
+- 루트와 `apps/web`에 `node_modules`가 있다. `packages/schema/dist`와 `apps/cli/dist`도 있다.
+- `pnpm -r typecheck` → 종료 코드 0(schema, cli, web 모두 “Done”).
+- 린트: 설정 없음. 테스트: 없음. 빌드: 다시 실행하지 않음(dist 산출물이 이미 있고 감사에 필요하지 않음).
+- 운영 코드는 수정하지 않았다. `docs/architecture/*`만 만들었다.

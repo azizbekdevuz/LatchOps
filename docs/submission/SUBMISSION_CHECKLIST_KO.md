@@ -1,10 +1,12 @@
 # 제출 체크리스트
 
-`[x]`는 이 저장소에서 확인한 항목, `[ ]`는 제출자가 직접 해야 하는 항목입니다.
+[English](./SUBMISSION_CHECKLIST_KO.en.md)
+
+`[x]`는 이 저장소에서 확인한 항목, `[ ]`는 제출자가 직접 확인하거나 처리할 항목입니다.
 
 ## 1. 코드·실행
 
-- [x] 엔진·CLI 소스 무수정. 해커톤 데모 원본은 `archive/daytona-hacksprint`(`8c1d850`). 재사용 함수는 `apps/web/src/lib/isolation`으로 옮긴 뒤 `/hacksprint`, `/proof`, Daytona, Nosana, `@daytona/sdk`를 이 브랜치에서 제거
+- [x] 엔진의 기존 분류·계획 규칙과 복구 검증을 재사용하고, 캡처와 스테이징을 보강. CLI 소스는 변경하지 않았으며, 재사용 웹 함수는 `apps/web/src/lib/isolation`으로 이동
 - [x] 2026-11-22: web 단위 161 passed, review E2E 28 passed, 결정적 평가 21개 시나리오 통과, `tsc` exit 0, `pnpm lint` exit 0, state-engine 45, recovery-engine 73, `next build` exit 0
 - [x] 범위 유지: 사고 유형 1개(`merge_conflict`), 로컬 전용, Next.js/TypeScript/Prisma
 - [x] `pnpm review:setup` 후 `pnpm review:dev`로 `/review` 동작 확인 (시나리오 열기 → 동의 → 승인 → 격리 실행 VERIFIED, 감사 체인 정상)
@@ -14,7 +16,7 @@
 - [x] Recovery Review 단위 테스트와 21개 시나리오 E2E. 2026-11-22 실행은 `scenarios.e2e.test.ts` 31 passed, `src/lib/review` 단위 72 passed
 - [x] 2026-11-24 앞선 실행: `scenarios.e2e.test.ts` 35 passed, `src/lib/review` 76 passed
 - [x] 2026-11-24 심박·compare-and-set 이후: `scenarios.e2e.test.ts` 41 passed (285.3s, S01–S21 포함). `src/lib/review` 78 passed. `apps/web` `tsc --noEmit` exit 0. 이 실행은 `next build`, 상태 엔진, 복구 엔진, CLI를 다시 돌리지 않음
-- [x] web 단위·review E2E 결과는 `EVALUATION_KO.md` §5.3. 패키지·CLI 테스트와 린트는 아래 검증 기록에 명령 출력 그대로 추가
+- [x] web 단위 테스트, review E2E, 패키지·CLI 테스트 및 린트 결과는 `EVALUATION_KO.md` §5.3에 기록
 
 ## 2. 평가·정직성
 

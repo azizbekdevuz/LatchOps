@@ -1,34 +1,36 @@
-# Structured evidence revision · 2026-12-07 KST
+# 구조화된 증거 개정 · 2026-12-07 KST
 
-The frozen live result remains **1/5 (20%)** on the primary set, with a separate accepted S11-derived challenge. No additional model calls were made. The four primary rejects still reject on exact-output offline replay. Their evidence-only views are more useful after the revision. [Original live evaluation](./HELD_OUT_EVALUATION_2026-12-07.md) · [Separate six-output replay](./results/benchmarks/replay-held-out-evidence-v2-a758a73e-e996-48b0-ac15-b0bac474344c.json)
+[English](./STRUCTURED_EVIDENCE_REVISION_2026-12-07.en.md)
 
-## Failure trace and offline replay
+확정된 실제 호출 결과는 기본 평가 **1/5 (20%)** 그대로이며, S11에서 파생된 도전 사례의 통과는 별도다. 추가 모델 호출은 없었다. 기본 평가에서 탈락한 사례 4건은 원래 응답을 그대로 사용한 오프라인 재검증에서도 탈락했다. 개정 후에는 증거만 보여 주는 화면이 더 유용해졌다. [기존 실제 호출 평가](./HELD_OUT_EVALUATION_2026-12-07.md) · [응답 6건의 별도 재검증](./results/benchmarks/replay-held-out-evidence-v2-a758a73e-e996-48b0-ac15-b0bac474344c.json)
 
-Git capture supplied redacted hunks for S05, S07 and S20, and a markerless path notice for S09. The old extractor recognized only a narrow assignment subset. It supplied no eligible interpretation or decision ID for those four fixtures. The wire schema allowed the empty arrays returned by Claude, and the local schema rejected them. The old deterministic fallback asked about assignments even when it showed none.
+## 실패 원인과 오프라인 재검증
 
-- **S05** stayed rejected. The revised parser displays the two observed sides of the database host and pool size from the original redacted evidence. It treats unrecognized or redacted profile values as unknown. It offers a scoped settings comparison with an explicit local inspection step for unknown values.
-- **S07 and S20** stayed rejected. The revised fallback renders bounded Korean checkout-copy and Markdown excerpts in their exact captured side order, and asks which text to keep or combine.
-- **S09** stayed rejected. The original archived path now renders with unknown stage and content states and an index inspection step. A fresh local fixture independently demonstrates base/stage 1 and ours/stage 2 present, theirs/stage 3 absent. These new observations were excluded from the historical replay.
-- **S08** stayed accepted, with the same four checked assignment values.
-- **S11-derived** stayed accepted. The final deterministic decision includes the clipped hunk and omitted unmerged paths, citing the distinct evidence for both. No claim is made about the content of the omitted paths.
+Git 캡처는 S05, S07, S20에 가림 처리된 변경 구간(hunk)을 제공했고, S09에는 마커가 없는 경로를 알렸다. 기존 추출기는 값 할당문 중 일부 형태만 인식했다. 이 4개 테스트 사례에는 해석이나 결정에 사용할 수 있는 ID를 하나도 제공하지 못했다. API 전송용 스키마는 Claude가 반환한 빈 배열을 허용했지만 로컬 스키마는 거부했다. 기존 규칙 기반 대체 처리는 값 할당문을 하나도 표시하지 않을 때도 그에 대해 질문했다.
 
-## Revised contract and safety boundary
+- **S05**는 계속 탈락이다. 개정 파서는 가림 처리된 원본 증거에서 확인된 양쪽의 데이터베이스 호스트와 풀 크기를 표시한다. 인식하지 못했거나 가려진 프로필 값은 알 수 없는 값으로 처리한다. 해당 설정만 비교해 보여 주고, 알 수 없는 값은 로컬에서 확인하는 구체적인 단계를 안내한다.
+- **S07과 S20**은 계속 탈락이다. 개정된 대체 화면은 길이를 제한한 한국어 결제 화면 문구와 Markdown 발췌문을 캡처된 양쪽의 순서 그대로 보여 주고, 어느 문구를 유지하거나 합칠지 묻는다.
+- **S09**는 계속 탈락이다. 기존에 보관한 경로는 이제 스테이지와 내용 상태가 모두 미확인으로 표시되며 인덱스 확인 절차를 안내한다. 새 로컬 테스트 사례에서는 별도로 base/stage 1과 ours/stage 2는 있고, theirs/stage 3은 없음을 확인했다. 이 새 관찰 내용은 이전 기록의 재검증에 포함하지 않았다.
+- **S08**은 계속 통과이며 검증한 할당 값 4개도 같다.
+- **S11 파생 사례**는 계속 통과다. 최종 규칙 기반 결정은 잘린 변경 구간과 누락된 미병합 경로를 모두 다루고, 각각에 해당하는 증거를 인용한다. 누락 경로의 내용에 대해서는 단정하지 않는다.
 
-Enable the revision by setting `structuredPromptRevision` to `structured-facts-v1-evidence-v2`. The existing prompt revisions and their local contracts remain available. The revised request still uses the structured envelope with section-specific eligible IDs. It adds grounded text and evidence-inspection categories, including an inspection-only interpretation and decision when an actual hunk, markerless path or capture gap supports them. Missing evidence yields an explicit deterministic fallback. Empty, fabricated, duplicate, unauthorized and category-incompatible model references remain rejected. [Provider evaluation configuration](./PROVIDER_EXPERIMENT.md)
+## 개정 규약과 안전 경계
 
-Text differences are limited to complete captured `.txt` and `.md` sides of at most three lines and 160 Unicode code points each. Side spans are half-open offsets into the retained redacted evidence. Raw excerpts and assignment values stay out of the revised wire prompt. The application renders the source-backed excerpts and values. This is marker-side evidence from the captured worktree. It does not establish complete file content or authenticate parent blob contents.
+개정판을 사용하려면 `structuredPromptRevision`을 `structured-facts-v1-evidence-v2`로 설정한다. 기존 프롬프트 버전과 해당 로컬 규약도 계속 사용할 수 있다. 개정 요청은 여전히 섹션별로 사용할 수 있는 ID를 담는 구조화 형식을 쓴다. 증거에 근거한 텍스트와 증거 확인 범주가 추가됐다. 실제 변경 구간, 마커가 없는 경로, 캡처 누락에 근거가 있으면 확인만 안내하는 해석과 결정도 가능하다. 증거가 없으면 규칙 기반 대체 처리임을 명확히 표시한다. 모델이 제시한 참조가 비어 있거나, 지어냈거나, 중복되거나, 권한이 없거나, 범주에 맞지 않으면 계속 거부한다. [제공업체 평가 설정](./PROVIDER_EXPERIMENT.md)
 
-Markerless facts carry stage presence and their porcelain-v2 provenance. A missing or malformed stage record remains unknown. An explicit empty stage in a valid active-merge record supports absent at that index stage only. Neither state authorizes a keep/delete decision or supplies a blob. Capture omits binary and invalid UTF-8 hunk text. Repository input redaction happens before evidence clipping, and persisted Review command output is redacted before truncation. Pattern-based redaction remains limited to recognized sensitive patterns.
+텍스트 차이는 `.txt`와 `.md`에서 양쪽이 온전히 캡처됐고 각 쪽이 최대 3줄, 유니코드 코드 포인트 160개 이하인 경우로 제한한다. 각 쪽의 범위는 보관된 가림 처리 증거에서 시작 위치를 포함하고 끝 위치는 제외하는 오프셋으로 표시한다. 개정된 API 전송용 프롬프트에는 발췌 원문과 할당 값을 넣지 않는다. 앱이 원본에 근거한 발췌문과 값을 화면에 표시한다. 이는 캡처한 워크트리에서 충돌 마커 양쪽을 확인한 증거다. 파일 전체 내용이나 상위 blob의 내용이 맞는지는 증명하지 않는다.
 
-Recovery requires the existing human approval, exact evidence and plan fingerprints, and isolated replay. A missing conflict scope emits read-only diagnostics, incomplete plans are blocked, and staging uses explicit literal paths. The isolated runner requires the fixture to supply the exact paths being resolved and refuses to stage implicit deletions. Git index facts guide inspection only. [Git recovery oracle and separate evaluation design](./RECOVERY_ORACLE_EVALUATION.md)
+마커가 없는 경로의 증거는 스테이지가 있는지와 그 정보의 출처가 porcelain-v2임을 기록한다. 스테이지 기록이 없거나 형식이 잘못됐으면 알 수 없는 상태로 둔다. 병합 진행 중의 유효한 기록에 빈 스테이지가 명시돼 있다면, 해당 인덱스 스테이지에 없다는 점만 확인할 수 있다. 어느 상태도 파일을 유지하거나 삭제할 권한을 주지 않으며 blob 내용도 제공하지 않는다. 캡처는 바이너리 및 유효하지 않은 UTF-8 변경 구간 텍스트를 제외한다. 저장소 입력은 증거 길이를 줄이기 전에 가림 처리하고, 저장할 Review 명령 출력도 길이를 줄이기 전에 가림 처리한다. 패턴 기반 가림 처리는 인식할 수 있는 민감 정보 패턴에만 적용된다.
 
-## Interpretation limits
+복구에는 기존과 같이 사람의 승인, 증거 및 계획 지문의 정확한 일치, 격리 환경에서의 재실행이 필요하다. 충돌 범위가 없으면 읽기 전용 진단만 제공한다. 불완전한 계획은 차단하고 스테이징에는 명시된 경로를 그대로 사용한다. 격리 실행기는 테스트 데이터에 해결할 정확한 경로가 있어야 하며, 명시되지 않은 삭제는 스테이징하지 않는다. Git 인덱스 정보는 확인을 안내하는 데만 쓴다. [Git 복구 판정 기준과 별도 평가 설계](./RECOVERY_ORACLE_EVALUATION.md)
 
-The six replay results measure local validation and rendering on already recorded responses. They do not measure whether a model presented with the revised prompt will choose the new categories, abstain usefully, or improve acceptance. Those questions require a separately authorized live evaluation with independent review. The earlier held-out denominator and verdicts remain unchanged.
+## 결과 해석의 한계
 
-## Verification completed December 8 KST
+재검증 결과 6건은 이미 기록된 응답이 로컬에서 어떻게 검증되고 표시되는지 보여 준다. 개정 프롬프트를 받은 모델이 새 범주를 선택하는지, 답을 보류하면서도 도움이 되는 안내를 하는지, 통과율을 높이는지는 측정하지 않는다. 이를 확인하려면 별도로 승인된 실제 호출 평가와 독립 검토가 필요하다. 이전 미공개 평가의 분모와 판정은 그대로다.
 
-- Web unit tests passed **305/305**. State-engine tests passed **47/47** and recovery-engine tests passed **75/75**.
-- All **44 Review scenario and service E2E tests** passed across two sessions. The first session recorded 24 passes before its output channel disconnected. The resumed run selected the remaining 20 tests and exited 0. The separate markerless Git oracle also passed with the expected index, no-op and merge-tree assertions.
-- All three targeted offline replay suites passed. The original held-out archive hash and all six original verdicts were checked.
-- TypeScript checks passed for schema, state engine, recovery engine, CLI and web. The configured production build exited 0. The existing Turbopack trace, middleware and Browserslist warnings remain. The inspected build trace manifests contained no `.env.local` or `.auth-pg.json` references.
+## 12월 8일 KST 검증 완료
+
+- 웹 단위 테스트는 **305/305**, 상태 엔진 테스트는 **47/47**, 복구 엔진 테스트는 **75/75**가 통과했다.
+- 두 세션에 걸쳐 **Review 시나리오 및 서비스 E2E 테스트 44개**가 모두 통과했다. 첫 세션은 출력 연결이 끊기기 전까지 24개 통과를 기록했다. 재개한 세션은 나머지 20개만 실행해 종료 코드 0으로 끝났다. 마커가 없는 별도 Git 판정 테스트도 인덱스, no-op, merge-tree가 예상과 일치해 통과했다.
+- 오프라인 집중 재검증 모음 3개가 모두 통과했다. 원래 미공개 평가 기록의 해시와 기존 판정 6건도 모두 확인했다.
+- 스키마, 상태 엔진, 복구 엔진, CLI, 웹의 TypeScript 검사가 통과했다. 설정된 운영 빌드는 종료 코드 0으로 끝났다. 기존 Turbopack 추적, 미들웨어, Browserslist 경고는 남아 있다. 검사한 빌드 추적 매니페스트에는 `.env.local`이나 `.auth-pg.json` 참조가 없었다.

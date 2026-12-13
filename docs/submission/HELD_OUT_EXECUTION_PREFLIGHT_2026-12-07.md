@@ -1,26 +1,28 @@
-# LatchOps held-out execution preflight · 2026-12-07 KST
+# LatchOps 별도 검증 세트 실행 전 점검 · 2026-12-07 KST
 
-**Blocked at provider reconciliation.** Zero model requests, zero new reservations and $0.00 new model cost. The following checks used the frozen archive and the existing campaign journal. [Protocol and scoring criteria](./HELD_OUT_PROTOCOL_2026-12-07.md)
+[English](./HELD_OUT_EXECUTION_PREFLIGHT_2026-12-07.en.md)
 
-## Verified locally
+**제공사 사용 한도를 확인하지 못해 실행을 보류했다.** 모델 요청 0건, 신규 예약 0건, 추가 모델 비용 $0.00이다. 아래 항목은 내용이 확정된 아카이브와 기존 캠페인 원장을 기준으로 점검했다. [평가 절차와 채점 기준](./HELD_OUT_PROTOCOL_2026-12-07.md)
 
-- The frozen archive SHA-256 is `22c0b0011926ba6d5fdabb8835892595a780424d16cb5b86fcdeadfd25b43b70`. All 24 recorded source and tooling fingerprints, six prompt/schema/evidence hashes, and all six reservations matched. The matrix is Direct on `claude-opus-5-5`, structured-facts, low adaptive thinking, and 1,280 maximum output tokens. [Frozen archive](./results/benchmarks/experiment-f9a5702d-3462-42dc-a28b-874fef841fb8.json)
-- The journal fingerprint is unchanged at `a649044e520fdb3cdbf52ffc01a4f47ec668e0afccca6714987400077a1284be`. Each of 14 reservations and settlements matched its archived model response and token-based charge calculation. No unsettled or unverifiable local entry, reservation lock, or held-out dispatch marker was present.
-- Anthropic's published $4 per million input tokens and $20 per million output tokens match the frozen prices. The adapter requests standard inference without cache writes, fallback or fast mode. [Claude Opus 5.5 pricing](https://platform.claude.com/docs/en/models/opus-5-5/overview)
-- The Anthropic entries record **$0.442408** in usage-based estimates and **$1.650888** in reservations. OpenAI entries record **$0.235552** in estimates and **$1.289920** in reservations. The cumulative figures are **$0.677960** estimated usage and **$2.940808** reserved. The amounts were reconciled against response usage, and provider billing is still unverified.
+## 로컬에서 확인한 사항
 
-## Reservation and dispatch decision
+- 확정된 아카이브의 SHA-256은 `22c0b0011926ba6d5fdabb8835892595a780424d16cb5b86fcdeadfd25b43b70`이다. 기록된 소스와 도구의 지문 24개, 프롬프트·스키마·근거 해시 6개, 예약 6건이 모두 일치했다. 평가 조건은 `claude-opus-5-5`, Direct 모드, structured-facts, 낮은 수준의 적응형 사고, 최대 출력 토큰 1,280개다. [확정 아카이브](./results/benchmarks/experiment-f9a5702d-3462-42dc-a28b-874fef841fb8.json)
+- 원장 지문은 `a649044e520fdb3cdbf52ffc01a4f47ec668e0afccca6714987400077a1284be`로 그대로다. 예약과 정산 14쌍은 각각 보관된 모델 응답과 토큰 기준 요금 계산에 일치했다. 미정산 항목, 확인 불가 항목, 예약 잠금, 별도 검증 세트 전송 표시는 없었다.
+- Anthropic이 공개한 입력 토큰 100만 개당 $4, 출력 토큰 100만 개당 $20은 확정한 단가와 일치한다. 어댑터는 캐시 쓰기, 대체 호출, 빠른 모드 없이 표준 추론을 요청한다. [Claude Opus 5.5 가격](https://platform.claude.com/docs/en/models/opus-5-5/overview)
+- Anthropic의 추정 사용 비용은 **$0.442408**, 예약액은 **$1.650888**이다. OpenAI는 각각 **$0.235552**, **$1.289920**이다. 합계는 추정 사용 비용 **$0.677960**, 예약액 **$2.940808**이다. 응답에 기록된 사용량과 금액은 대조했지만, 제공사의 실제 청구 내역은 확인하지 못했다.
 
-- S05 **$0.051732**, S07 **$0.051792**, S08 **$0.057464**, S09 **$0.049336**, and S20 **$0.051768**. Primary subtotal **$0.262092**.
-- S11-derived challenge **$0.073512**. Combined new reservation **$0.335604**.
-- The resulting journal reservation would be **$1.986492** Anthropic and **$3.276412** campaign-wide. That leaves **$0.013508** under the $2 Anthropic hard cap and **$0.723588** under the existing $4 reservation ceiling in the $5 campaign.
-- For the provider gate, the workspace that owns the inference credential must have at least **$0.335604** of confirmed usable allowance. Under a $2 enforced cap, that requires verified month-to-date billed usage plus any pending or unaccounted charges of at most **$1.664396**, as well as adequate organization-level allowance. The local journal cannot account for other credentials, workloads, or billing adjustments.
-- The account owner authorized dispatch subject to the cap and offered verbal confirmation. The current billed amount or remaining allowance was unavailable. The Claude Console requested sign-in, and the available inference credential cannot access account billing. A signed-in Console view or a read-only export scoped to the same workspace can supply the missing figure without exposing credentials. [Claude Console cost and usage](https://support.claude.com/en/articles/9534590-cost-and-usage-reporting-in-the-claude-console) · [Credential requirements for billing reports](https://platform.claude.com/docs/en/manage-claude/usage-cost-api)
+## 예약액과 실행 여부
 
-## Evaluation and submission implications
+- S05 **$0.051732**, S07 **$0.051792**, S08 **$0.057464**, S09 **$0.049336**, S20 **$0.051768**이다. 기본 사례의 소계는 **$0.262092**다.
+- S11 파생 도전 사례는 **$0.073512**다. 신규 예약액 합계는 **$0.335604**다.
+- 추가 예약 시 원장상 Anthropic의 예약액은 **$1.986492**, 전체 캠페인 예약액은 **$3.276412**가 된다. Anthropic의 강제 한도 $2까지 **$0.013508**, $5 캠페인의 기존 예약 상한 $4까지 **$0.723588**이 남는다.
+- 실행하려면 추론 자격 증명이 속한 워크스페이스에서 최소 **$0.335604**를 실제로 쓸 수 있는지 확인해야 한다. 강제 한도가 $2라면, 이번 달 지금까지 청구된 사용액에 처리 중이거나 아직 집계되지 않은 요금을 더해 **$1.664396** 이하여야 하며 조직 단위 한도에도 여유가 있어야 한다. 로컬 원장에는 다른 자격 증명이나 작업에 따른 비용, 청구 조정이 반영되지 않을 수 있다.
+- 계정 소유자는 한도 준수를 조건으로 요청 전송을 승인했고 구두 확인을 제안했다. 하지만 현재 청구액이나 남은 한도를 확인할 수 없었다. Claude Console은 로그인을 요구했고, 사용 가능한 추론 자격 증명으로는 계정 청구 내역에 접근할 수 없었다. 로그인한 Console 화면이나 같은 워크스페이스의 읽기 전용 내보내기 자료를 이용하면 자격 증명을 노출하지 않고 금액을 확인할 수 있다. [Claude Console 비용 및 사용량](https://support.claude.com/en/articles/9534590-cost-and-usage-reporting-in-the-claude-console) · [청구 보고서에 필요한 자격 증명](https://platform.claude.com/docs/en/manage-claude/usage-cost-api)
 
-All five primary cases and the S11-derived challenge are **unattempted**. Held-out acceptance, grounding, omissions, usefulness, latency and cost per explanation are unmeasured. Four primary cases would need to pass to meet the registered 80% threshold. The earlier matched result remains 5/8 (62.5%). The earlier structured 4/4 and selected follow-up 6/6 are separate evaluations.
+## 평가 및 제출에 미치는 영향
 
-1. Verify the provider allowance and use the frozen inputs for any eligible one-shot run. Keep the five primary cases and S11 separate, and retain unsupported formats in the primary denominator.
-2. Obtain blind external developer review of the complete renderings after generation. Score factual grounding, unknowns, completeness and decision usefulness independently of validator acceptance.
-3. Obtain the original proposal and rubric, verify the submission format, and record the already verified local demo. [Requirements and release evidence](./FINAL_EVIDENCE_2026-12-07.md)
+기본 사례 5건과 S11 파생 도전 사례는 모두 **미실행** 상태다. 별도 검증 세트의 통과율, 근거 일치 여부, 누락, 유용성, 응답 시간, 설명당 비용은 아직 측정하지 않았다. 사전 등록 기준인 80%를 충족하려면 기본 사례 4건이 통과해야 한다. 앞선 동일 조건 비교 결과는 5/8(62.5%)이다. 앞선 구조화 파이프라인의 4/4와 선별 후속 평가의 6/6은 각각 별도의 결과다.
+
+1. 제공사의 사용 가능 한도를 확인하고, 실행 조건을 충족하면 확정한 입력으로 한 번만 실행한다. 기본 사례 5건과 S11을 분리하고, 지원하지 않는 형식도 기본 평가의 분모에 포함한다.
+2. 생성이 끝나면 외부 개발자에게 전체 렌더링을 블라인드 검토해 달라고 요청한다. 검증기 통과 여부와 별개로 사실의 근거, 알 수 없는 정보의 처리, 완전성, 의사결정에 도움이 되는 정도를 채점한다.
+3. 원래 제안서와 채점 기준표를 확보하고 제출 형식을 확인한 뒤, 검증을 마친 로컬 데모를 녹화한다. [요구사항과 릴리스 근거](./FINAL_EVIDENCE_2026-12-07.md)

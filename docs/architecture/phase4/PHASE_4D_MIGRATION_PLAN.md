@@ -1,23 +1,25 @@
-# Phase 4D — Legacy Backfill and Compatibility Migration Plan
+# 4D 단계 — 레거시 백필 및 호환성 마이그레이션 계획
 
-> **Prerequisite:** Phase 4C approved.
-> **Scope:** Backfill tool, owned-session migration, compatibility route delegation, single business-logic path.
+[English](./PHASE_4D_MIGRATION_PLAN.en.md)
 
----
-
-## 1. Objective
-
-Migrate legacy owned `GitSession` rows into the new incident model without data loss. Switch compatibility routes to canonical domain services. **Do not drop legacy tables.**
+> **선행 조건:** 4C 단계 승인 완료.
+> **범위:** 백필 도구, 소유자가 있는 세션의 마이그레이션, 호환 라우트의 처리 위임, 비즈니스 로직 처리 경로 일원화.
 
 ---
 
-## 2. Backfill Tool
+## 1. 목표
 
-### 2.1 Location
+소유자가 있는 레거시 `GitSession` 행을 데이터 손실 없이 새 인시던트 모델로 옮깁니다. 호환 라우트는 새 모델의 도메인 서비스에 처리를 맡기도록 바꿉니다. **레거시 테이블은 삭제하지 않습니다.**
+
+---
+
+## 2. 백필 도구
+
+### 2.1 위치
 
 ```
 apps/web/scripts/migrate-phase4/
-  index.ts              # CLI entry
+  index.ts              # CLI 진입점
   backfill-incidents.ts
   backfill-snapshots.ts
   backfill-plans.ts
@@ -28,151 +30,151 @@ apps/web/scripts/migrate-phase4/
   README.md
 ```
 
-**Package script:** `"migrate:phase4": "tsx apps/web/scripts/migrate-phase4/index.ts"`
+**패키지 스크립트:** `"migrate:phase4": "tsx apps/web/scripts/migrate-phase4/index.ts"`
 
-### 2.2 CLI interface
+### 2.2 CLI 사용법
 
 ```bash
-# Dry run (default) — no writes
+# 미리 실행(기본값) — 데이터는 쓰지 않음
 pnpm migrate:phase4 --dry-run [--limit 100] [--verbose]
 
-# Apply
+# 적용
 CONFIRM_PHASE4_BACKFILL=yes pnpm migrate:phase4 --apply [--resume] [--limit N]
 
-# Single session (claim/repair)
+# 세션 하나만 처리(소유권 연결/복구)
 pnpm migrate:phase4 --apply --git-session-id <id>
 
-# Reconciliation only
+# 정합성 검사만 실행
 pnpm migrate:phase4 --reconcile
 ```
 
-### 2.3 Modes
+### 2.3 실행 모드
 
-| Mode | DB writes | Checkpoint | Exit code |
+| 모드 | DB 쓰기 | 체크포인트 | 종료 코드 |
 |---|---|---|---|
-| `--dry-run` | None (rollback transaction) | Stats only | 0 |
-| `--apply` | Commits per incident unit | Updates cursor | 0 or 1 on errors |
-| `--reconcile` | None | N/A | 1 if delta ≠ 0 |
+| `--dry-run` | 없음(트랜잭션 롤백) | 통계만 기록 | 0 |
+| `--apply` | 인시던트 단위로 커밋 | 커서 갱신 | 정상 0, 오류 시 1 |
+| `--reconcile` | 없음 | 해당 없음 | 차이가 0이 아니면 1 |
 
-**Production safeguard:** `--apply` requires `CONFIRM_PHASE4_BACKFILL=yes`.
-
----
-
-## 3. Backfill Order (FK-safe)
-
-```
-1. ensurePersonalOrganization for each User with owned GitSessions
-2. For each owned GitSession (batch 200, cursor on id):
-   a. upsert Repository (legacy fingerprint = repoRootHash)
-   b. create Incident (legacyGitSessionId = GitSession.id)
-   c. set GitSession.incidentId = Incident.id
-   d. for each Snapshot → set Snapshot.incidentId (keep existing gitSessionId)
-   e. for each Analysis → set Analysis.incidentId + create RecoveryPlanRecord
-   f. for each Trace → set Trace.incidentId + create AuditEvent
-   g. for verification_completed traces → create VerificationRun
-   h. set bridge columns (recoveryPlanRecordId, auditEventId) on legacy rows
-   i. update checkpoint
-3. reconcile totals
-4. apply CHECK constraint on Snapshot parent columns (if all deltas zero)
-```
-
-**Transaction boundary:** One GitSession + all children = one transaction.
-
-**Concurrency:** Single worker. Advisory lock: `pg_advisory_lock(hashtext('latchops_phase4_backfill'))`.
+**운영 환경 보호:** `--apply`를 실행하려면 `CONFIRM_PHASE4_BACKFILL=yes`가 필요합니다.
 
 ---
 
-## 4. Entity Mapping
+## 3. 백필 순서 (외래 키 제약 준수)
 
-See `PHASE_4A_DESIGN.md` §4.13. Summary:
+```
+1. 소유한 GitSession이 있는 각 User에 대해 ensurePersonalOrganization 실행
+2. 소유자가 있는 GitSession마다 다음 작업을 수행(200개씩, id를 커서로 사용):
+   a. Repository 삽입 또는 갱신(레거시 fingerprint = repoRootHash)
+   b. Incident 생성(legacyGitSessionId = GitSession.id)
+   c. GitSession.incidentId = Incident.id로 설정
+   d. 각 Snapshot의 Snapshot.incidentId 설정(기존 gitSessionId 유지)
+   e. 각 Analysis의 Analysis.incidentId 설정 및 RecoveryPlanRecord 생성
+   f. 각 Trace의 Trace.incidentId 설정 및 AuditEvent 생성
+   g. verification_completed인 Trace에 대해 VerificationRun 생성
+   h. 레거시 행의 연결 컬럼(recoveryPlanRecordId, auditEventId) 설정
+   i. 체크포인트 갱신
+3. 집계 수치 대조
+4. 차이가 모두 0이면 Snapshot의 부모 참조 컬럼에 CHECK 제약 적용
+```
 
-| Legacy | New / evolved | Bridge / backfill action |
+**트랜잭션 범위:** `GitSession` 하나와 그 자식 행 모두를 한 트랜잭션으로 처리합니다.
+
+**동시 실행:** 워커 하나만 사용합니다. 어드바이저리 잠금: `pg_advisory_lock(hashtext('latchops_phase4_backfill'))`.
+
+---
+
+## 4. 엔터티 매핑
+
+자세한 내용은 `PHASE_4A_DESIGN.md`의 4.13절을 참고하세요. 요약은 다음과 같습니다.
+
+| 레거시 모델 | 신규 또는 변경 모델 | 연결 및 백필 작업 |
 |---|---|---|
-| `GitSession` (owned) | `Incident` | `Incident.legacyGitSessionId` UNIQUE; `GitSession.incidentId` set |
+| `GitSession` (소유자 있음) | `Incident` | `Incident.legacyGitSessionId`에 UNIQUE 적용, `GitSession.incidentId` 설정 |
 | `GitSession.repoRootHash` | `Repository.fingerprint` | `(organizationId, fingerprint)` UNIQUE |
-| `Snapshot` | `Snapshot` (same row) | Set `incidentId` on existing row; keep `gitSessionId` |
-| `Analysis` | `RecoveryPlanRecord` (new row) | Set `Analysis.incidentId` + `recoveryPlanRecordId` |
-| `Trace` | `AuditEvent` (new row) | Set `Trace.incidentId` + `auditEventId` |
-| `Trace` (verification_completed) | `VerificationRun` | derived from trace id |
+| `Snapshot` | `Snapshot` (같은 행) | 기존 행의 `incidentId` 설정, `gitSessionId` 유지 |
+| `Analysis` | `RecoveryPlanRecord` (새 행) | `Analysis.incidentId`와 `recoveryPlanRecordId` 설정 |
+| `Trace` | `AuditEvent` (새 행) | `Trace.incidentId`와 `auditEventId` 설정 |
+| `Trace` (verification_completed) | `VerificationRun` | Trace ID에서 파생 |
 
-**No `incidentSnapshotId` column.** Snapshot row identity is preserved; both parent FKs may be set during transition.
+**`incidentSnapshotId` 컬럼은 만들지 않습니다.** 기존 `Snapshot` 행의 ID는 그대로 유지합니다. 전환 중에는 두 부모 외래 키에 모두 값이 있을 수 있습니다.
 
-### 4.1 Nullability by subphase
+### 4.1 세부 단계별 NULL 허용 여부
 
-| Subphase | `Snapshot.gitSessionId` | `Snapshot.incidentId` | Write rule |
+| 세부 단계 | `Snapshot.gitSessionId` | `Snapshot.incidentId` | 쓰기 규칙 |
 |---|---|---|---|
-| 4B expand | NOT NULL (existing) | NULL allowed | Legacy writes only |
-| 4B dual-write | both set | both set | Atomic single tx |
-| 4D backfill | set (legacy) | populated from parent | Backfill sets incidentId |
-| 4D switch | both may be set | required for new writes | New writes incidentId only |
-| Contract | NULL (no new writes) | NOT NULL | incidentId only |
+| 4B 확장 | NOT NULL (기존) | NULL 허용 | 레거시 모델에만 쓰기 |
+| 4B 이중 쓰기 | 둘 다 설정 | 둘 다 설정 | 한 트랜잭션에서 함께 처리 |
+| 4D 백필 | 기존 값 유지 | 부모에서 가져옴 | 백필에서 `incidentId` 설정 |
+| 4D 전환 | 둘 다 설정될 수 있음 | 새 쓰기에 필수 | 새로 쓸 때는 `incidentId`만 설정 |
+| 축소(Contract) | NULL (새로 쓰지 않음) | NOT NULL | `incidentId`만 설정 |
 
-Same pattern applies to `Analysis` and `Trace`.
+`Analysis`와 `Trace`에도 같은 규칙이 적용됩니다.
 
-### 4.2 Legacy-parent deletion safety
+### 4.2 레거시 부모 행 삭제 시 안전성
 
-Backfill and reconciliation must confirm:
+백필과 정합성 검사에서 다음을 확인해야 합니다.
 
-- Deleting a `GitSession` **SetNull**s `Snapshot.gitSessionId` / `Analysis.gitSessionId` / `Trace.gitSessionId` but **does not** delete canonical `Incident`, `RecoveryPlanRecord`, or `AuditEvent` rows.
-- Deleting an `Incident` cascades canonical children and **SetNull**s `GitSession.incidentId`.
+- `GitSession`을 삭제하면 **SetNull**로 `Snapshot.gitSessionId` / `Analysis.gitSessionId` / `Trace.gitSessionId`를 `NULL`로 설정합니다. 새 모델의 `Incident`, `RecoveryPlanRecord`, `AuditEvent` 행은 삭제하지 **않습니다**.
+- `Incident`를 삭제하면 새 모델의 자식 행도 연쇄 삭제하고, **SetNull**로 `GitSession.incidentId`를 `NULL`로 설정합니다.
 
-### 4.3 Tenant consistency reconciliation
+### 4.3 테넌트 정합성 검사
 
 ```sql
--- Incident repository must belong to same org
+-- 인시던트와 그 저장소는 같은 조직에 속해야 함
 SELECT COUNT(*) FROM "Incident" i
 JOIN "Repository" r ON i."repositoryId" = r.id
 WHERE i."organizationId" != r."organizationId";
 
--- Plan source snapshot must belong to same incident (post-backfill)
+-- 계획의 원본 스냅샷은 같은 인시던트에 속해야 함(백필 후)
 SELECT COUNT(*) FROM "RecoveryPlanRecord" r
 JOIN "Snapshot" s ON r."sourceSnapshotId" = s.id
 WHERE s."incidentId" IS DISTINCT FROM r."incidentId";
 ```
 
-Gate for 4D switch: both counts = 0. Composite FKs on plan/snapshot alignment added in 4D switch migration.
+4D 전환 조건: 두 건수가 모두 0이어야 합니다. 4D 전환 마이그레이션에서 계획과 스냅샷을 맞추는 복합 외래 키를 추가합니다.
 
-### 4.4 Status mapping
+### 4.4 상태 매핑
 
 | GitSession.status | Incident.status |
 |---|---|
 | `pending`, `analyzing` | `detected` |
 | `ready` | `plan_ready` |
-| `error` | `detected` (+ metadata.legacyError) |
+| `error` | `detected` (`metadata.legacyError`도 기록) |
 
-Post-backfill enrichment: if latest verification trace shows `succeeded` → `resolved`.
+백필 후에는 가장 최근 검증 기록의 결과가 `succeeded`이면 상태를 `resolved`로 바꿉니다.
 
-### 4.5 JSON validation
+### 4.5 JSON 검증
 
-| Field | Strategy |
+| 조건 | 처리 방법 |
 |---|---|
-| `signalsJson` valid | Use as-is; quality: `canonical` |
-| `signalsJson` invalid, snapshot valid | `analyzeSnapshot(snapshot)`; quality: `recomputed` |
-| Both invalid | Create incident shell; `incomplete=true`; quality: `unrecoverable` |
-| `planJson` | Same pattern |
-| `snapshotJson` invalid | Store raw with `metadata.corrupt=true` |
+| `signalsJson`이 유효함 | 그대로 사용. 품질: `canonical` |
+| `signalsJson`은 유효하지 않지만 스냅샷은 유효함 | `analyzeSnapshot(snapshot)` 실행. 품질: `recomputed` |
+| 둘 다 유효하지 않음 | 기본 정보만 담은 인시던트를 생성하고 `incomplete=true`로 설정. 품질: `unrecoverable` |
+| `planJson` | 같은 방식으로 처리 |
+| `snapshotJson`이 유효하지 않음 | 원본 그대로 저장하고 `metadata.corrupt=true`로 설정 |
 
-**Never silently cast.** Record quality in `MigrationBackfillError` table or checkpoint metadata.
+**아무 기록 없이 타입을 강제로 변환하지 않습니다.** 데이터 품질은 `MigrationBackfillError` 테이블 또는 체크포인트 메타데이터에 기록합니다.
 
 ---
 
-## 5. Anonymous Sessions
+## 5. 익명 세션
 
-**Do not migrate in bulk.**
+**일괄 마이그레이션하지 않습니다.**
 
-| Handling | Action |
+| 항목 | 처리 방법 |
 |---|---|
-| `GitSession WHERE userId IS NULL` | Skip; count in report as `skipped_anonymous` |
-| Access | Remain legacy-only; no public exposure |
-| Future | One-time claim token (Phase 5+) |
+| `GitSession WHERE userId IS NULL` | 건너뛰고 보고서의 `skipped_anonymous`에 건수 집계 |
+| 접근 | 레거시 모델에만 남기고 공개하지 않음 |
+| 향후 계획 | 소유권을 연결하는 일회용 토큰(5단계 이후) |
 
-**Do not** assign anonymous sessions to any organization.
+익명 세션은 어떤 조직에도 배정하지 **않습니다**.
 
 ---
 
-## 6. Invalid Data Handling
+## 6. 유효하지 않은 데이터 처리
 
-**Table:** `MigrationBackfillError`
+**테이블:** `MigrationBackfillError`
 
 ```prisma
 model MigrationBackfillError {
@@ -185,27 +187,27 @@ model MigrationBackfillError {
 }
 ```
 
-**Error codes:** `SIGNALS_INVALID`, `PLAN_INVALID`, `SNAPSHOT_INVALID`, `TRACE_INVALID`, `MISSING_FK`, `ORPHAN_ANALYSIS`.
+**오류 코드:** `SIGNALS_INVALID`, `PLAN_INVALID`, `SNAPSHOT_INVALID`, `TRACE_INVALID`, `MISSING_FK`, `ORPHAN_ANALYSIS`.
 
-**Behavior:**
-- Log error with row ID (no snapshot body content).
-- Continue to next row (default).
-- `--fail-fast` flag stops on first error.
+**동작:**
+- 행 ID와 함께 오류를 기록합니다. 스냅샷 본문은 기록하지 않습니다.
+- 기본적으로 다음 행을 계속 처리합니다.
+- `--fail-fast`를 지정하면 첫 오류에서 중단합니다.
 
 ---
 
-## 7. Idempotency
+## 7. 멱등성 (반복 실행 시에도 결과 유지)
 
-| Entity | Key | Upsert |
+| 엔터티 | 키 | 삽입 또는 갱신 방식 |
 |---|---|---|
-| Incident | `legacyGitSessionId` | `ON CONFLICT DO NOTHING` (default) |
-| RecoveryPlanRecord | `legacyAnalysisId` | same |
-| AuditEvent | `legacyTraceId` | same |
-| Snapshot backfill | `Snapshot.id` (same row) | `UPDATE SET incidentId = ?` (idempotent) |
+| Incident | `legacyGitSessionId` | `ON CONFLICT DO NOTHING` (기본값) |
+| RecoveryPlanRecord | `legacyAnalysisId` | 위와 같음 |
+| AuditEvent | `legacyTraceId` | 위와 같음 |
+| Snapshot 백필 | `Snapshot.id` (같은 행) | `UPDATE SET incidentId = ?` (멱등) |
 
-**`--force-repair`:** Upsert by legacy id (update metadata only, never mutate immutable plan JSON).
+**`--force-repair`:** 레거시 ID를 기준으로 삽입하거나 갱신합니다. 갱신 시 메타데이터만 수정하고, 변경 불가인 계획 JSON은 수정하지 않습니다.
 
-**Checkpoint:**
+**체크포인트:**
 
 ```prisma
 model MigrationCheckpoint {
@@ -219,38 +221,38 @@ model MigrationCheckpoint {
 
 ---
 
-## 8. Reconciliation
+## 8. 정합성 검사
 
-Run after apply (and in CI against staging clone):
+백필을 적용한 뒤 실행합니다. CI에서는 스테이징 복제본으로도 실행합니다.
 
 ```sql
--- Owned sessions without incident
+-- 소유자가 있지만 인시던트가 없는 세션
 SELECT COUNT(*) FROM "GitSession" gs
 WHERE gs."userId" IS NOT NULL AND gs."incidentId" IS NULL;
 
--- Snapshot parity: owned sessions with incident but snapshots missing incidentId
+-- 스냅샷 확인: 소유자와 인시던트가 있는 세션의 스냅샷 중 incidentId가 없는 행
 SELECT COUNT(*) FROM "Snapshot" s
 JOIN "GitSession" gs ON s."gitSessionId" = gs.id
 WHERE gs."incidentId" IS NOT NULL AND s."incidentId" IS NULL;
 
--- Analysis parity
+-- Analysis 연결 확인
 SELECT COUNT(*) FROM "Analysis" a
 JOIN "GitSession" gs ON a."gitSessionId" = gs.id
 WHERE gs."incidentId" IS NOT NULL AND a."incidentId" IS NULL;
 
--- Trace parity
+-- Trace 연결 확인
 SELECT COUNT(*) FROM "Trace" t
 JOIN "GitSession" gs ON t."gitSessionId" = gs.id
 WHERE gs."incidentId" IS NOT NULL AND t."incidentId" IS NULL;
 
--- Orphan snapshots (neither parent)
+-- 부모가 하나도 없는 스냅샷
 SELECT COUNT(*) FROM "Snapshot"
 WHERE "gitSessionId" IS NULL AND "incidentId" IS NULL;
 ```
 
-**Gate for switch:** All owned-session deltas = 0. Orphan snapshot count = 0. Document unrecoverable count. Acknowledge anonymous skip count.
+**전환 조건:** 소유자가 있는 세션의 집계 차이와 부모가 없는 스냅샷 수가 모두 0이어야 합니다. 복구하지 못한 건수를 기록하고, 건너뛴 익명 세션의 수도 확인합니다.
 
-**Report format:**
+**보고서 형식:**
 
 ```
 GitSession (owned):     1,234
@@ -263,22 +265,22 @@ Skipped anonymous:           89
 
 ---
 
-## 9. Compatibility Routes
+## 9. 호환 라우트
 
-Refactor existing routes to **delegate** to domain services. Single business-logic path.
+기존 라우트는 도메인 서비스에 처리를 **위임**하도록 바꿉니다. 비즈니스 로직은 한 경로에서만 처리합니다.
 
-| Legacy route | Delegation |
+| 레거시 라우트 | 위임 방식 |
 |---|---|
-| `GET /api/incident/[id]` | Resolve `legacyGitSessionId` or `incidentId` → `incidentService.buildIncidentPayload` |
-| `GET /api/sessions/[id]` | Same |
-| `GET /api/sessions` | `incidentService.listIncidents` for user's orgs |
-| `POST /api/sessions` | `incidentService.ingest` via user's default org (session auth) |
+| `GET /api/incident/[id]` | `legacyGitSessionId` 또는 `incidentId`로 조회한 뒤 `incidentService.buildIncidentPayload` 호출 |
+| `GET /api/sessions/[id]` | 위와 같음 |
+| `GET /api/sessions` | 사용자가 속한 조직에 대해 `incidentService.listIncidents` 호출 |
+| `POST /api/sessions` | 사용자 기본 조직으로 `incidentService.ingest` 호출(세션 인증) |
 | `GET/POST /api/sessions/[id]/plan` | `planService` |
 | `POST /api/sessions/[id]/verify` | `verificationService` |
-| `POST /api/sessions/[id]/explain` | deterministic explanation from incident payload |
-| `POST /api/snapshots/ingest` | Per 4C policy (410 or delegate) |
+| `POST /api/sessions/[id]/explain` | 인시던트 페이로드로부터 같은 입력에 항상 같은 설명을 생성 |
+| `POST /api/snapshots/ingest` | 4C 정책에 따라 410 반환 또는 위임 |
 
-**Deprecation headers (4D+):**
+**지원 중단 예고 헤더 (4D 이후):**
 
 ```
 Deprecation: true
@@ -286,87 +288,87 @@ Sunset: Sat, 25 Jan 2027 00:00:00 GMT
 Link: </api/v1/organizations/{orgId}/incidents/{id}>; rel="successor-version"
 ```
 
-### 9.1 URL resolution
+### 9.1 URL의 ID 처리
 
-`/incident/[id]` accepts:
-1. `Incident.id` (new)
-2. `Incident.legacyGitSessionId` (old GitSession.id)
+`/incident/[id]`는 다음 ID를 받습니다.
+1. `Incident.id` (새 ID)
+2. `Incident.legacyGitSessionId` (기존 `GitSession.id`)
 
-Lookup order: incident by id → incident by legacyGitSessionId → 404.
+조회 순서: `id`로 인시던트 조회 → `legacyGitSessionId`로 인시던트 조회 → 404.
 
-### 9.2 Remove interim guard
+### 9.2 임시 권한 검사 제거
 
-After all routes delegate to `requireIncidentAccess`, remove `authorizeSessionAccess` usage. Keep `authz-core.ts` tests migrated to `authz-org-core.ts`.
+모든 라우트가 `requireIncidentAccess`에 권한 검사를 위임하면 `authorizeSessionAccess` 호출을 제거합니다. `authz-core.ts`의 테스트는 `authz-org-core.ts`로 옮긴 상태로 유지합니다.
 
 ---
 
-## 10. Dual-Write Cutover
+## 10. 이중 쓰기 종료 및 전환
 
-| Flag | Phase | Behavior |
+| 플래그 | 단계 | 동작 |
 |---|---|---|
-| `PHASE4_DUAL_WRITE=true` | 4B–4C | Write legacy + new in **one transaction** |
-| `PHASE4_READ_SOURCE=new` | 4D | Read new model first |
-| `PHASE4_LEGACY_WRITES=false` | 4D end | Stop writing legacy tables |
+| `PHASE4_DUAL_WRITE=true` | 4B–4C | 레거시 모델과 새 모델에 **한 트랜잭션**으로 함께 쓰기 |
+| `PHASE4_READ_SOURCE=new` | 4D | 새 모델부터 조회 |
+| `PHASE4_LEGACY_WRITES=false` | 4D 종료 | 레거시 테이블에 쓰기 중단 |
 
-**4D end state:** New-only writes; legacy read fallback for unmigrated anonymous rows only.
+**4D 완료 시점:** 쓰기는 새 모델에만 합니다. 마이그레이션하지 않은 익명 행만 예외로 레거시 모델에서 조회합니다.
 
-**Contract condition:** After switch, new `Snapshot` rows require `incidentId`; `gitSessionId` is no longer written. Existing rows may retain both FKs until legacy table drop (Phase 7+).
+**축소 단계 조건:** 전환 후 새 `Snapshot` 행에는 `incidentId`가 필요하고 `gitSessionId`는 더 이상 쓰지 않습니다. 기존 행은 레거시 테이블을 삭제할 때까지(7단계 이후) 두 외래 키를 모두 유지할 수 있습니다.
 
 ---
 
-## 11. Rollback
+## 11. 롤백
 
-Document in `docs/architecture/phase4/MIGRATION_RUNBOOK.md`:
+다음 내용을 `docs/architecture/phase4/MIGRATION_RUNBOOK.md`에 기록합니다.
 
-| Scenario | Action |
+| 상황 | 조치 |
 |---|---|
-| Backfill partial | Stop tool; `UPDATE "GitSession" SET "incidentId" = NULL`; `UPDATE "Snapshot" SET "incidentId" = NULL`; truncate new tables; re-run |
-| Switch caused bad reads | Set `PHASE4_READ_SOURCE=legacy` |
-| Wrong data in new tables | Truncate new tables + null bridges; legacy intact |
-| Migration SQL failed | `prisma migrate resolve --rolled-back`; fix; redeploy |
+| 백필이 일부만 완료됨 | 도구 중지 → `UPDATE "GitSession" SET "incidentId" = NULL` → `UPDATE "Snapshot" SET "incidentId" = NULL` → 새 테이블을 비운 뒤 다시 실행 |
+| 전환 후 조회 결과가 잘못됨 | `PHASE4_READ_SOURCE=legacy`로 설정 |
+| 새 테이블에 잘못된 데이터가 있음 | 새 테이블을 비우고 연결 컬럼을 `NULL`로 설정. 레거시 모델은 그대로 둠 |
+| 마이그레이션 SQL 실패 | `prisma migrate resolve --rolled-back` 실행 후 수정하고 다시 배포 |
 
-**Production rollback = DB restore from `pg_dump` taken before `--apply`.** No `migrate down` in production.
+**운영 환경에서는 `--apply` 전에 만든 `pg_dump` 덤프로 DB를 복원해 롤백합니다.** 운영 환경에서 `migrate down`은 사용하지 않습니다.
 
 ---
 
-## 12. Required Tests
+## 12. 필수 테스트
 
-| Test | Description |
+| 테스트 | 확인할 내용 |
 |---|---|
-| Dry run writes nothing | Count unchanged after `--dry-run` |
-| Apply migrates owned sessions | Fixture DB with 3 sessions |
-| Snapshot backfill sets incidentId on same row | No new Snapshot rows created |
-| Second run no duplicates | Idempotency |
-| Interrupted batch resumes | Kill mid-batch; `--resume` continues |
-| Invalid JSON reported | Corrupt analysis row → error logged, continues |
-| Anonymous skipped | `userId=null` not migrated |
-| Tenant ownership correct | Incident.organizationId matches user's personal org |
-| Canonical artefacts validate | Zod parse all migrated JSON |
-| Compatibility routes delegate | Legacy GET returns same shape as v1 |
-| Reconciliation deltas zero | After full apply |
-| URL resolution | Old session ID opens incident room |
-| Dual-parent snapshots | Both gitSessionId and incidentId set after backfill |
-| CHECK constraint | Orphan snapshot count = 0 before constraint applied |
+| 미리 실행은 데이터를 쓰지 않음 | `--dry-run` 후에도 행 수가 같음 |
+| 적용 시 소유자가 있는 세션을 마이그레이션 | 세션 3개가 들어 있는 테스트 DB 사용 |
+| 스냅샷 백필은 같은 행에 `incidentId`를 설정 | 새 `Snapshot` 행이 생기지 않음 |
+| 두 번째 실행에서 중복이 생기지 않음 | 멱등성 확인 |
+| 중단된 배치를 재개할 수 있음 | 배치 도중 프로세스를 중지하면 `--resume`으로 이어서 실행 |
+| 유효하지 않은 JSON 보고 | 손상된 분석 행의 오류를 기록하고 계속 진행 |
+| 익명 세션 건너뛰기 | `userId=null`이면 마이그레이션하지 않음 |
+| 테넌트 소유권 일치 | `Incident.organizationId`가 사용자의 개인 조직과 일치 |
+| 새 모델의 산출물 검증 | 마이그레이션된 모든 JSON을 Zod로 파싱 |
+| 호환 라우트의 위임 | 레거시 GET은 v1과 동일한 응답 구조를 반환 |
+| 정합성 검사에서 차이가 0 | 전체 적용 후 확인 |
+| URL의 ID 처리 | 이전 세션 ID로 인시던트 룸을 열 수 있음 |
+| 부모가 둘인 스냅샷 | 백필 후 `gitSessionId`와 `incidentId`가 모두 설정됨 |
+| CHECK 제약 | 제약 적용 전 부모가 없는 스냅샷 수가 0 |
 
-**Fixtures:** `apps/web/scripts/migrate-phase4/fixtures/legacy-db-seed.ts`
+**테스트 데이터:** `apps/web/scripts/migrate-phase4/fixtures/legacy-db-seed.ts`
 
 ---
 
-## 13. Validation (Phase 4D exit criteria)
+## 13. 검증 (4D 단계 완료 조건)
 
-Against disposable DB populated with representative Phase 3 fixtures:
+3단계의 대표 테스트 데이터를 채운 일회용 DB에서 실행합니다.
 
 ```bash
-pnpm migrate:phase4 --dry-run    # review report
-pnpm migrate:phase4 --apply        # migrate
-pnpm migrate:phase4 --reconcile  # delta 0
+pnpm migrate:phase4 --dry-run    # 보고서 검토
+pnpm migrate:phase4 --apply        # 마이그레이션 적용
+pnpm migrate:phase4 --reconcile  # 차이 0 확인
 pnpm -r test
 pnpm build:web
 ```
 
 ---
 
-## 14. Approval Gate
+## 14. 승인 문구
 
 ```text
 Phase 4D approved. Continue with Phase 4E.

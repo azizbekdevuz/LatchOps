@@ -1,5 +1,7 @@
 # LatchOps 로컬 설치와 검증
 
+[English](./PROFESSOR_LOCAL_SETUP_KO.en.md)
+
 과제 제출용 [소스 ZIP](https://github.com/azizbekdevuz/LatchOps/releases/latest/download/latchops-submission-22013143.zip)을 풀거나 아래 명령으로 [GitHub main](https://github.com/azizbekdevuz/LatchOps/tree/main)을 내려받습니다. PowerShell을 열고 `pnpm-workspace.yaml`이 있는 폴더로 이동합니다. Git, Node.js 24, pnpm 9.15.0 및 의존성을 설치할 인터넷 연결이 필요합니다.
 
 ```powershell
@@ -21,7 +23,7 @@ $env:AUTH_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString(
 pnpm review:dev
 ```
 
-브라우저에서 [127.0.0.1:3000/review](http://127.0.0.1:3000/review)를 엽니다. 기본 실습에는 PostgreSQL, Docker, VPS 계정, API 키가 필요하지 않습니다. SQLite 파일 `apps/web/.review-data/review.db`와 테이블은 처음 사용하면 자동으로 생성됩니다. 기존 운영 환경 파일을 복사할 필요는 없습니다. `db:generate`는 웹 인증이 가져오는 Prisma 클라이언트를 생성하며 PostgreSQL에 접속하지 않습니다.
+브라우저에서 [127.0.0.1:3000/review](http://127.0.0.1:3000/review)를 엽니다. 기본 실습에는 PostgreSQL, Docker, VPS 계정, API 키가 필요하지 않습니다. 처음 사용할 때 SQLite 파일 `apps/web/.review-data/review.db`와 테이블이 자동으로 생성됩니다. 기존 운영 환경 파일을 복사할 필요는 없습니다. `db:generate`는 웹 인증 코드에서 사용하는 Prisma 클라이언트를 생성하며 PostgreSQL에 접속하지 않습니다.
 
 프로덕션 빌드를 시험할 때는 개발 서버를 종료하고 `pnpm build:vercel`을 실행한 뒤 같은 환경에서 `pnpm review:start`를 실행합니다. 일반 `pnpm start`는 공개 웹 모드이므로 로컬에서도 `/review`가 404입니다. 포트를 바꾸려면 실행 전에 `$env:PORT = '3100'`과 `$env:AUTH_URL = 'http://127.0.0.1:3100'`을 같은 창에 설정하고 URL의 포트도 바꿉니다.
 

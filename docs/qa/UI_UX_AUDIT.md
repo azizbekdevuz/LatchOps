@@ -1,17 +1,19 @@
-# UI audit
+# UI 점검
 
-Scope: the pages actually rendered on 2026-11-25. This is not a full WCAG audit and not a visual-regression suite.
+[English](./UI_UX_AUDIT.en.md)
 
-## What held up
+범위: 2026-11-25에 실제로 화면에 표시된 페이지만 확인했다. WCAG 전체 기준을 점검하거나 화면이 이전과 달라졌는지 자동으로 비교한 것은 아니다.
 
-The home page uses the existing dark tokens and the wordmark. At 390px the document scroll width stayed 390, and the navigation collapsed behind Toggle navigation. The opened menu exposed Review, Sign In, and Get Started. Review copy distinguishes the local demo from the signed-in incident room, and it says the local model is offline instead of pretending an explanation is available.
+## 정상 동작을 확인한 항목
 
-Sign-in has labeled Email and Password fields and a visible Sign In button.
+홈 화면은 기존 다크 테마 디자인 토큰과 워드마크를 사용한다. 화면 너비가 390px일 때 문서의 스크롤 너비도 390px이었고, 내비게이션은 `Toggle navigation` 버튼 안으로 접혔다. 메뉴를 열면 `Review`, `Sign In`, `Get Started`가 나타났다. 검토 화면의 안내 문구는 로컬 데모와 로그인 후 사용하는 인시던트룸을 구분하며, 설명을 제공할 수 있는 것처럼 표시하지 않고 로컬 모델이 오프라인이라고 안내한다.
 
-## What was not judged
+로그인 화면의 `Email`과 `Password` 입력란에는 각각 이름이 표시되고, `Sign In` 버튼도 보인다.
 
-Contrast ratios were not measured with a tool. Keyboard order was not walked after the first menu button. Reduced motion was not tested. Monaco, a conflict graph, and a three-way diff are not on these pages, so they were not reviewed. Signed-in dashboard and history never rendered, because the auth redirect left the test server.
+## 확인하지 않은 항목
 
-## Change made
+도구로 명암비를 측정하지 않았다. 첫 메뉴 버튼 이후의 키보드 포커스 순서도 확인하지 않았다. 모션 줄이기 설정은 테스트하지 않았다. Monaco, 충돌 그래프, 3방향 diff는 이 페이지들에 없어서 검토하지 않았다. 인증 리디렉션이 테스트 서버 밖으로 이동해 로그인 후 표시되는 대시보드와 기록 화면은 열리지 않았다.
 
-No visual code was changed in this pass.
+## 변경 사항
+
+이번 점검에서는 화면 표시 관련 코드를 변경하지 않았다.

@@ -1,24 +1,26 @@
-# Test coverage matrix
+# 테스트 범위 표
 
-Status words: **pass** means this session observed it. **service** means an automated test outside the production browser covers it. **not run** means this session did not do it.
+[English](./TEST_COVERAGE_MATRIX.en.md)
 
-| Feature | Automated | Production browser | Result |
+결과 표기: **통과**는 이번 세션에서 직접 확인했다는 뜻이다. **서비스 테스트**는 프로덕션 브라우저 밖에서 실행한 자동 테스트로 확인했다는 뜻이다. **미실행**은 이번 세션에서 확인하지 않았다는 뜻이다.
+
+| 기능 | 자동 테스트 | 프로덕션 브라우저 | 결과 |
 |---|---|---|---|
-| S01–S21 isolated review | `scenarios.e2e.test.ts` 44 passed on 2026-11-25 | not run | service |
-| Stale heartbeat then renewal | same file | not run | service |
-| Owner token fence | same file | not run | service |
-| Deadline cancels before Git | same file | not run | service |
-| Live `git hash-object --stdin` abort | state-engine runner, 46 passed | not run | service |
-| Home page render | none | `/` at 1905 and 390 | pass |
-| Mobile nav opens | none | Toggle navigation | pass |
-| Review list render | none | `/review`, model-offline copy, Open this conflict enables | pass |
-| Review detail, approve, run | e2e service | not run | service |
-| Sign-in form render | none | `/auth/signin` | pass |
-| Sign-in submit, Google, Kakao | none | not run | not run |
-| Dashboard and history while signed out | none | HTTP 307 to port 3000, browser error | fail |
-| Signed-in incident room | none | not run | not run |
-| Playwright projects, axe, Firefox, WebKit | none | not run | not run |
-| macOS and Linux runners | none | not run | not run |
-| Groq or a new model sample | none | not run | blocked, no key |
+| S01–S21 격리 검토 | `scenarios.e2e.test.ts`에서 2026-11-25에 44개 통과 | 미실행 | 서비스 테스트 |
+| 하트비트 만료 후 갱신 | 위와 같은 파일 | 미실행 | 서비스 테스트 |
+| 소유자 토큰으로 이전 소유자의 작업 차단 | 위와 같은 파일 | 미실행 | 서비스 테스트 |
+| 제한 시간에 도달하면 Git 실행 전 취소 | 위와 같은 파일 | 미실행 | 서비스 테스트 |
+| 실제 `git hash-object --stdin` 중단 | state-engine 실행기에서 46개 통과 | 미실행 | 서비스 테스트 |
+| 홈 화면 표시 | 없음 | 너비 1905 및 390에서 `/` 확인 | 통과 |
+| 모바일 메뉴 열기 | 없음 | `Toggle navigation` | 통과 |
+| 검토 목록 표시 | 없음 | `/review`, 모델 오프라인 안내, `Open this conflict` 활성화 | 통과 |
+| 검토 상세 화면, 승인, 실행 | 서비스 e2e 테스트 | 미실행 | 서비스 테스트 |
+| 로그인 양식 표시 | 없음 | `/auth/signin` | 통과 |
+| 로그인 양식 제출, Google, Kakao | 없음 | 미실행 | 미실행 |
+| 로그아웃 상태에서 대시보드와 기록 열기 | 없음 | HTTP 307로 포트 3000으로 이동, 브라우저 오류 | 실패 |
+| 로그인 상태에서 인시던트룸 열기 | 없음 | 미실행 | 미실행 |
+| Playwright 프로젝트, axe, Firefox, WebKit | 없음 | 미실행 | 미실행 |
+| macOS 및 Linux 실행기 | 없음 | 미실행 | 미실행 |
+| Groq 또는 새 모델 샘플 | 없음 | 미실행 | 키가 없어 진행하지 못함 |
 
-The 44 scenario tests and the state-engine suite were run before this browser pass. They did not use the production server on port 3020.
+시나리오 테스트 44개와 state-engine 테스트 모음은 이번 브라우저 점검 전에 실행했다. 이 테스트들은 포트 3020의 프로덕션 서버를 사용하지 않았다.

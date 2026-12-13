@@ -1,17 +1,19 @@
-# Runtime log audit
+# 런타임 로그 점검
 
-Production process: `pnpm exec next start -H 127.0.0.1 -p 3020`, started 2026-11-25.
+[English](./RUNTIME_LOG_AUDIT.en.md)
 
-## Server stdout
+프로덕션 프로세스: `pnpm exec next start -H 127.0.0.1 -p 3020` (2026-11-25 시작).
 
-The process printed Next.js 16.2.2, `Local: http://127.0.0.1:3020`, and `Ready in 372ms`. Through the page loads and the HTTP status checks, it did not print an exception, a Prisma error, or a failed request. The log was read again before the process was stopped.
+## 서버 표준 출력
 
-The production build, earlier in the same session, still warns that `metadataBase` is unset and falls back to `http://localhost:3000`, and that the `middleware` file convention is deprecated. Those warnings were not treated as passing. `metadataBase` is the same class of problem as the auth redirect: generated absolute URLs assume port 3000.
+프로세스는 Next.js 16.2.2, `Local: http://127.0.0.1:3020`, `Ready in 372ms`를 출력했다. 페이지를 열고 HTTP 상태를 확인하는 동안 예외, Prisma 오류, 실패한 요청은 로그에 나타나지 않았다. 프로세스를 종료하기 전에 로그를 다시 확인했다.
 
-## Browser
+같은 세션에서 앞서 실행한 프로덕션 빌드에는 여전히 두 가지 경고가 있었다. `metadataBase`가 설정되지 않아 `http://localhost:3000`을 기본값으로 사용하고, `middleware` 파일 규칙은 더 이상 권장되지 않는다는 경고다. 이 경고가 나온 항목은 통과로 보지 않았다. `metadataBase` 문제는 인증 리디렉션과 마찬가지로, 생성되는 절대 URL이 포트 3000을 전제로 한다는 점이다.
 
-The Cursor browser rendered `/`, `/review`, and `/auth/signin`. After requesting `/dashboard`, the tab became `chrome-error://chromewebdata/` because the 307 Location pointed at port 3000. No console-error export was captured; this environment did not attach a console listener before navigation. Failed network calls were not listed one by one. The visible failure is the dead redirect.
+## 브라우저
 
-## Secrets
+Cursor 브라우저에서 `/`, `/review`, `/auth/signin`이 표시됐다. `/dashboard`를 요청하자 307 응답의 `Location`이 포트 3000을 가리켜 탭에 `chrome-error://chromewebdata/`가 나타났다. 페이지 이동 전에 콘솔 리스너를 연결하지 않아 콘솔 오류는 따로 저장하지 않았다. 실패한 네트워크 요청도 하나씩 기록하지 않았다. 화면에서 확인한 문제는 리디렉션 대상에 연결할 수 없다는 점이다.
 
-Auth response cookies were present on the 307 responses. They are not copied here.
+## 비밀 정보
+
+307 응답에 인증 쿠키가 포함돼 있었다. 쿠키 값은 여기에 옮기지 않았다.

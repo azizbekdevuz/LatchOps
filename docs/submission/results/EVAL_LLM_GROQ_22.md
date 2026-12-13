@@ -1,96 +1,98 @@
-# Groq explanation evaluation — first attempts
+# Groq 설명 평가 — 첫 시도
 
-Generated from the saved batch `eval-batch-explanations.json` (`generatedAt` 2026-11-26T07:15:05.827Z). That file is frozen as `EVAL_BATCH_22CALLS.json` and `EVAL_BATCH_22CALLS.md`. The 12-call snapshot remains `EVAL_BATCH_FIRST_PASS.md`. The 16-call snapshot remains `EVAL_BATCH_16CALLS.md`. Neither was rewritten.
+[English](./EVAL_LLM_GROQ_22.en.md)
 
-Model: `openai/gpt-oss-20b`. Settings, identical for direct and RAG: temperature 0, seed 7, max output tokens 4096, reasoning effort low, reasoning excluded from the response. Provider: Groq. No new model call was made for this report.
+저장된 배치 `eval-batch-explanations.json`(`generatedAt`: 2026-11-26T07:15:05.827Z)을 바탕으로 작성했다. 해당 파일의 결과는 `EVAL_BATCH_22CALLS.json`과 `EVAL_BATCH_22CALLS.md`에 확정해 보관했다. 12회 호출 스냅샷은 `EVAL_BATCH_FIRST_PASS.md`, 16회 호출 스냅샷은 `EVAL_BATCH_16CALLS.md`로 남아 있다. 두 스냅샷 모두 다시 쓰지 않았다.
 
-## Methodology
+모델: `openai/gpt-oss-20b`. direct와 RAG에 동일하게 적용한 설정: temperature 0, seed 7, 최대 출력 토큰 4096, 추론 강도 low, 응답에는 추론 내용 제외. 제공업체: Groq. 이 보고서를 위해 모델을 새로 호출하지 않았다.
 
-Twenty-one repository scenarios exist. Eleven have a distinct conflict fixture and were sent to the model in two modes, direct context and RAG: S01, S03, S05, S06, S07, S08, S09, S10, S11, S20, and S21. That is 22 calls.
+## 평가 방법
 
-Eight scenarios are deterministic control tests and were not sent: S12–S19. Two repeat the S01 conflict and were not sent again: S02 and S04. S14 withholds model consent. S19 checks fixed malformed outputs rather than a live explanation.
+저장소 시나리오는 21개다. 서로 다른 충돌 테스트 데이터(픽스처)를 가진 11개를 direct(컨텍스트를 직접 제공)와 RAG 두 모드로 모델에 보냈다. 대상은 S01, S03, S05, S06, S07, S08, S09, S10, S11, S20, S21이며, 호출은 총 22회다.
 
-The headline score uses the earliest saved call for each scenario and mode. If direct and RAG were first run in different batches, each mode keeps its own earliest call. A later retry does not replace that call. The retry-adjusted figures below are the latest saved call for each mode. They are not the baseline.
+S12–S19는 결과가 정해진 대조 테스트 8개라 모델에 보내지 않았다. S02와 S04는 S01의 충돌을 반복하므로 다시 보내지 않았다. S14는 모델 사용에 동의하지 않는 경우를 다룬다. S19는 실시간으로 설명을 생성하는 대신 미리 정해 둔 잘못된 형식의 출력을 검사한다.
 
-Acceptance means the grounding validator returned `accepted` on a real Groq response. Schema failures and other provider failures stay in the acceptance denominator. They are excluded from the unsupported-key denominator, which counts only schema-valid output. A span-format failure means the span string was not exactly the evidence id plus its source. That is not, by itself, a false repository fact. The two other unsupported key claims are a separate grounding result. This report does not call the whole unsupported set hallucinations.
+대표 점수에는 시나리오와 모드별로 가장 먼저 저장된 호출을 쓴다. direct와 RAG의 첫 실행이 서로 다른 배치에 있으면 각 모드에서 가장 이른 호출을 사용한다. 나중에 재시도해도 첫 호출을 대체하지 않는다. 아래의 재시도 반영 수치는 모드별로 마지막에 저장된 호출을 집계한 것이며, 기준 수치가 아니다.
 
-## First-attempt baseline
+통과는 실제 Groq 응답에 대해 근거 검증기가 `accepted`를 반환했다는 뜻이다. 스키마 오류와 그 밖의 제공업체 오류는 통과율의 분모에 포함한다. 반면 근거 없는 핵심 주장 비율의 분모에는 스키마를 통과한 출력만 포함하므로 이런 오류는 제외한다. 인용 구간(span) 형식 오류는 해당 문자열이 근거 ID와 그 출처를 합친 문자열과 정확히 일치하지 않았다는 뜻이다. 이 오류만으로 저장소에 관한 사실이 틀렸다고 볼 수는 없다. 나머지 근거 없는 핵심 주장 2개는 별도의 근거 검증 결과다. 이 보고서는 근거가 없는 항목 전체를 환각으로 분류하지 않는다.
 
-Targets were at least 80% accepted explanations and at most 10% unsupported key claims. Neither target is met.
+## 첫 시도 기준 결과
 
-| | Direct | RAG | Both |
+목표는 설명 통과율 80% 이상, 근거 없는 핵심 주장 비율 10% 이하였다. 두 목표 모두 달성하지 못했다.
+
+| | Direct | RAG | 합계 |
 |---|---:|---:|---:|
-| Calls | 11 | 11 | 22 |
-| Accepted | 3 (27.27%) | 3 (27.27%) | 6 (27.27%) |
-| Schema failures | 2 | 5 | 7 |
-| Other provider failures | 3 | 1 | 4 |
-| Validation rejections | 3 | 2 | 5 |
-| Span-format rejections | 1 | 2 | 3 |
-| Other grounding rejections | 2 | 0 | 2 |
-| Unsupported key claims | 7/28 (25.00%) | 8/21 (38.10%) | 15/49 (30.61%) |
-| Of which span-format | 5 | 8 | 13 |
-| Of which other grounding | 2 | 0 | 2 |
-| Prompt tokens reported | 15770 | 9915 | 25685 |
-| Output tokens reported | 3577 | 2886 | 6463 |
-| Mean latency | 9234 ms | 16208 ms | 12404 ms |
+| 호출 | 11 | 11 | 22 |
+| 통과 | 3 (27.27%) | 3 (27.27%) | 6 (27.27%) |
+| 스키마 오류 | 2 | 5 | 7 |
+| 기타 제공업체 오류 | 3 | 1 | 4 |
+| 검증 거부 | 3 | 2 | 5 |
+| 인용 구간 형식으로 인한 거부 | 1 | 2 | 3 |
+| 기타 근거 문제로 인한 거부 | 2 | 0 | 2 |
+| 근거 없는 핵심 주장 | 7/28 (25.00%) | 8/21 (38.10%) | 15/49 (30.61%) |
+| 그중 인용 구간 형식 문제 | 5 | 8 | 13 |
+| 그중 기타 근거 문제 | 2 | 0 | 2 |
+| 보고된 프롬프트 토큰 | 15770 | 9915 | 25685 |
+| 보고된 출력 토큰 | 3577 | 2886 | 6463 |
+| 평균 응답 시간 | 9234 ms | 16208 ms | 12404 ms |
 
-Mean latency uses only calls that returned without a provider error: 6 direct and 5 RAG. Token sums add the counts Groq reported. A call that failed before a usage report adds nothing.
+평균 응답 시간은 제공업체 오류 없이 응답한 direct 6회와 RAG 5회만으로 계산한다. 토큰 합계는 Groq가 보고한 수치를 더한 것이다. 사용량이 보고되기 전에 실패한 호출은 합계에 더하지 않는다.
 
-Direct and RAG accept the same share of first attempts. RAG spends more of its failures on schema rejection and has the higher unsupported-key rate among the outputs that did validate. Direct has both of the substantive grounding key claims and more non-schema provider failures, including rate limits.
+direct와 RAG의 첫 시도 통과율은 같다. RAG는 전체 실패 중 스키마 오류가 차지하는 비중이 더 크고, 스키마를 통과한 출력에서 근거 없는 핵심 주장 비율도 더 높다. 형식이 아닌 근거 자체에 문제가 있는 핵심 주장 두 개는 모두 direct에서 나왔다. 호출 제한을 포함해 스키마 외의 제공업체 오류도 direct에서 더 많았다.
 
-The 13 span-format key claims are exact-string mismatches. The 2 other grounding key claims are the first S09 direct answer: key claims about the modify/delete choice and about staging before commit cited runbook items only, not an E# evidence item. One direct rejection is also marked grounding at call level because a non-key claim cited K16, which was not in that prompt. Its key claims are still in the span-format count, not in the 2.
+인용 구간 형식 문제가 있는 핵심 주장 13개는 정확한 문자열과 일치하지 않았다. 기타 근거 문제가 있는 핵심 주장 2개는 S09 direct의 첫 응답에서 나왔다. 수정과 삭제 중 무엇을 선택할지, 커밋 전 스테이징을 어떻게 처리할지에 관한 핵심 주장이 각각 런북 항목만 인용하고 `E#` 근거 항목은 인용하지 않았다. direct에서 거부된 호출 중 하나는 핵심이 아닌 주장이 프롬프트에 없는 K16을 인용해 호출 단위로는 근거 문제로도 표시됐다. 그래도 그 호출의 핵심 주장들은 기타 근거 문제 2개가 아니라 인용 구간 형식 문제로 집계된다.
 
-## Latest outcome, including retries
+## 재시도를 포함한 최신 결과
 
-These numbers are not the baseline. Two first-attempt failures later received an accepted retry, which moves acceptance from 6/22 to 8/22. One first-attempt grounding rejection was later replaced by a schema failure, which is why the latest table shows 0 other grounding key claims even though the first attempt had 2.
+이 수치는 기준 수치가 아니다. 첫 시도에 실패한 두 건이 재시도에서 통과해 통과 건수가 6/22에서 8/22로 늘었다. 첫 시도에 근거 문제로 거부된 한 건의 최신 호출은 스키마 오류였다. 그래서 기타 근거 문제가 있는 핵심 주장은 첫 시도에는 2개였지만 최신 결과 표에는 0개로 나온다.
 
-| | Direct | RAG | Both |
+| | Direct | RAG | 합계 |
 |---|---:|---:|---:|
-| Accepted | 3/11 (27.27%) | 5/11 (45.45%) | 8/22 (36.36%) |
-| Schema failures | 2 | 3 | 5 |
-| Other provider failures | 2 | 1 | 3 |
-| Validation rejections | 4 | 2 | 6 |
-| Unsupported key claims | 13/33 (39.39%) | 7/23 (30.43%) | 20/56 (35.71%) |
-| Span-format key claims | 13 | 7 | 20 |
-| Other grounding key claims | 0 | 0 | 0 |
-| Prompt tokens reported | 18375 | 13857 | 32232 |
-| Output tokens reported | 4513 | 4249 | 8762 |
-| Mean latency | 8853 ms | 13086 ms | 10970 ms |
+| 통과 | 3/11 (27.27%) | 5/11 (45.45%) | 8/22 (36.36%) |
+| 스키마 오류 | 2 | 3 | 5 |
+| 기타 제공업체 오류 | 2 | 1 | 3 |
+| 검증 거부 | 4 | 2 | 6 |
+| 근거 없는 핵심 주장 | 13/33 (39.39%) | 7/23 (30.43%) | 20/56 (35.71%) |
+| 인용 구간 형식 문제가 있는 핵심 주장 | 13 | 7 | 20 |
+| 기타 근거 문제가 있는 핵심 주장 | 0 | 0 | 0 |
+| 보고된 프롬프트 토큰 | 18375 | 13857 | 32232 |
+| 보고된 출력 토큰 | 4513 | 4249 | 8762 |
+| 평균 응답 시간 | 8853 ms | 13086 ms | 10970 ms |
 
-The retry-adjusted acceptance rate is still below 80%, and the unsupported-key rate is still above 10%.
+재시도를 반영해도 통과율은 80% 미만이고, 근거 없는 핵심 주장 비율은 10%를 넘는다.
 
-## Limitations
+## 한계
 
-The scored set is 11 built-in conflict fixtures, not a sample of production repositories. Several calls never produced a validator result: 7 first attempts failed the provider schema, and 4 failed for another provider reason, including HTTP 429 rate limits. Those calls count as not accepted, and they are omitted from the unsupported-key rate.
+채점 대상은 기본으로 제공되는 충돌 픽스처 11개이며, 실제 운영 저장소에서 뽑은 표본은 아니다. 검증기에 결과가 도달하지 않은 호출도 있었다. 첫 시도 7건은 제공업체의 스키마 검사를 통과하지 못했고, 4건은 HTTP 429 호출 제한 등 다른 제공업체 오류로 실패했다. 이 호출은 모두 통과하지 못한 것으로 집계하되, 근거 없는 핵심 주장 비율을 계산할 때는 제외한다.
 
-The explanation schema is strict about required keys, array bounds, and citation length. Several schema failures are `missing_properties=claims` or too many citations. A schema failure is not evidence about factual accuracy.
+설명 스키마는 필수 키, 배열 크기 범위, 인용 길이를 엄격히 제한한다. 스키마 오류 중에는 `missing_properties=claims`가 발생했거나 인용이 너무 많은 경우가 여러 건 있었다. 스키마 오류만으로는 사실이 맞는지 판단할 수 없다.
 
-The validator can reject a span that names the right evidence but not the exact source string, and it can reject a key claim that cites a relevant runbook item but no E# item. It can also miss a false statement that happens to use only tokens present in the cited text. No complete human adjudication of every claim was done for this run. The 13 span-format key claims should not be read as 13 confirmed factual errors, and the 2 grounding key claims should not be folded into that format count.
+검증기는 올바른 근거를 가리키는 인용 구간도 출처 문자열이 정확히 일치하지 않으면 거부할 수 있다. 관련 런북 항목을 인용했더라도 `E#` 항목을 인용하지 않은 핵심 주장도 거부할 수 있다. 반대로 틀린 주장이라도 마침 인용문에 있는 토큰만으로 구성되면 놓칠 수 있다. 이번 실행의 모든 주장을 사람이 하나씩 판정한 것은 아니다. 인용 구간 형식 문제가 있는 핵심 주장 13개를 확인된 사실 오류 13개로 봐서는 안 된다. 기타 근거 문제가 있는 핵심 주장 2개도 이 형식 오류 수에 합쳐서는 안 된다.
 
-## Recommendations
+## 권장 사항
 
-These are not results from a further experiment.
+아래 내용은 추가 실험 결과가 아니다.
 
-Keep the official score on first attempts. Do not let a later accepted retry raise the baseline.
+공식 점수는 첫 시도를 기준으로 유지한다. 이후에 재시도가 통과해도 기준 점수에 반영하지 않는다.
 
-Report span-format mismatches separately from unsupported key claims that fail a citation, side, or value check. Decide whether to change the span rule only after a person reviews the 13 format cases and the 2 S09 grounding claims.
+인용 구간 형식이 맞지 않는 경우와, 인용한 근거·충돌의 양쪽 구분·값을 검사한 결과 근거가 없다고 판정된 핵심 주장을 따로 보고한다. 사람이 형식 불일치 13건과 S09의 근거 문제 2건을 검토한 뒤에만 인용 구간 규칙을 바꿀지 결정한다.
 
-Reduce schema failures before interpreting the acceptance rate: the model often closes JSON without the required `claims` array, and some answers exceed a citation bound. A rate-limit stop should not be spent on calls that already have a first attempt.
+통과율을 해석하기 전에 스키마 오류를 줄인다. 모델은 필수 `claims` 배열 없이 JSON을 끝내는 경우가 많고, 일부 응답은 인용 한도를 넘는다. 호출 제한에 걸릴 수 있는 상황에서는 이미 첫 시도 결과가 있는 호출에 남은 호출량을 쓰지 않는다.
 
-A larger and less fixture-bound set would be needed before treating 27% acceptance or 31% unsupported key claims as a property of the model rather than of these 11 scenarios.
+통과율 27%와 근거 없는 핵심 주장 비율 31%를 이 시나리오 11개의 결과가 아닌 모델 자체의 특성으로 보려면, 픽스처 의존도가 낮고 규모가 더 큰 평가 세트가 필요하다.
 
-## Consistency checks
+## 일관성 확인
 
-Recomputed from `scenarios[].attempts`, taking the earliest call of each mode, and compared with `firstPass` and `metrics` in the same JSON.
+`scenarios[].attempts`에서 각 모드의 가장 이른 호출을 골라 다시 계산하고, 같은 JSON에 있는 `firstPass`, `metrics`와 비교했다.
 
-| Check | Result |
+| 확인 항목 | 결과 |
 |---|---|
-| Evaluable / control / duplicate | 11 / 8 / 2 |
-| First-attempt calls | 22, and direct 11 + RAG 11 |
-| First-attempt accepted, schema, other provider, rejections | 6 + 7 + 4 + 5 = 22 |
-| First-attempt unsupported key claims | 7/28 + 8/21 = 15/49 |
-| Span-format and other grounding key claims | 5 + 8 = 13, and 2 + 0 = 2 |
-| First-attempt tokens and mean latency | 25685 / 6463 tokens, 12404 ms, equal to `firstPass` |
-| Latest accepted and unsupported key claims | 3/11 + 5/11 = 8/22, and 13/33 + 7/23 = 20/56, equal to `metrics` |
-| 12-call and 16-call snapshots | still 12 and 16 attempts |
-| Targets on the first-attempt baseline | not met |
+| 평가 대상 / 대조군 / 중복 | 11 / 8 / 2 |
+| 첫 시도 호출 | 22회, direct 11회 + RAG 11회 |
+| 첫 시도 통과, 스키마 오류, 기타 제공업체 오류, 검증 거부 | 6 + 7 + 4 + 5 = 22 |
+| 첫 시도에서 근거가 없는 핵심 주장 | 7/28 + 8/21 = 15/49 |
+| 인용 구간 형식 문제와 기타 근거 문제가 있는 핵심 주장 | 각각 5 + 8 = 13, 2 + 0 = 2 |
+| 첫 시도 토큰 수와 평균 응답 시간 | 25685 / 6463 토큰, 12404 ms로 `firstPass`와 일치 |
+| 최신 결과의 통과와 근거 없는 핵심 주장 | 3/11 + 5/11 = 8/22, 13/33 + 7/23 = 20/56으로 `metrics`와 일치 |
+| 12회 및 16회 호출 스냅샷 | 여전히 각각 12회, 16회 시도 |
+| 첫 시도 기준 목표 | 미달성 |

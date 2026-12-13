@@ -1,48 +1,50 @@
-# LatchOps final reliability evaluation · December 10, 2026 KST
+# LatchOps 최종 신뢰성 평가 · 2026년 12월 10일 KST
 
-Claude Opus 5.5 with the frozen `structured-facts-v1-decisions-v1` contract achieved **17/20 (85%)** accepted AI responses on the unseen Git fixtures, meeting the registered **16/20** observed acceptance target. The independent internal source audit checked conflict evidence, selected citations, complete and relevant actions, and developer-facing wording. It counted ten substantive explanations and seven justified inspection responses. Two model responses failed validation and one fixture used deterministic fallback only. This is an observed result for a synthetic unseen set. External reviewer agreement and broader reliability remain unmeasured.
+[English](./FINAL_RELIABILITY_LIVE_2026-12-10.en.md)
 
-## S21 schema preflight
+Claude Opus 5.5에 사전 확정한 `structured-facts-v1-decisions-v1` 규약을 적용한 결과, 이전에 사용하지 않은 Git 테스트 사례에서 AI 응답 **17/20 (85%)**가 통과했다. 사전에 등록한 관측 통과 목표 **16/20**을 충족했다. 독립 내부 검토에서는 충돌 증거, 선택한 인용, 조치가 빠짐없이 관련 내용을 다뤘는지, 개발자에게 보여 주는 문구를 확인했다. 실질적인 설명 10건과 근거 있는 확인 안내 7건이 통과했다. 모델 응답 2건은 검증에서 탈락했고, 사례 1건에는 규칙 기반 대체 처리만 제공했다. 인위적으로 만든 새 사례 집합에서 관측한 결과다. 외부 검토자 간 판정 일치도와 더 넓은 범위의 신뢰성은 측정하지 않았다.
 
-The real S21 capture produced 20 observed choice scopes and one separate inspection scope for an omitted path. The two decision arrays are independent of the six-reference bound used for interpretation, risks, and uncertainties. Both the local schema and the converted Anthropic wire schema allow all 20 choices. The compact test response was 402 UTF-8 bytes, and the frozen request allowed 1,280 output tokens. The local gate accepted all 20 and rejected a response missing just one choice. The test response was deterministic and is excluded from AI acceptance.
+## S21 스키마 사전 검사
 
-## Frozen Stage B regression
+실제 S21 캡처에서 증거로 확인된 선택 범위 20개와 누락 경로를 확인할 별도 범위 1개가 나왔다. 두 결정 배열에는 해석, 위험, 불확실성에 적용하는 참조 6개 제한이 적용되지 않는다. 로컬 스키마와 변환된 Anthropic API 전송용 스키마 모두 선택 20개를 허용한다. 간결하게 만든 테스트 응답의 크기는 UTF-8 기준 402바이트였고, 사전에 확정한 요청의 출력 한도는 토큰 1,280개였다. 로컬 검사는 선택 20개가 모두 있는 응답을 통과시키고 단 1개가 빠진 응답은 거부했다. 테스트 응답은 정해진 규칙으로 생성했으므로 AI 통과율에는 포함하지 않았다.
 
-| Case | Source-based verdict | Evidence and useful action | Input / output tokens | Latency | Estimated USD |
+## 사전에 확정한 Stage B 회귀 평가
+
+| 사례 | 원본 기반 판정 | 증거와 유용한 조치 | 입력 / 출력 토큰 | 응답 시간 | 추정 비용(USD) |
 | --- | --- | --- | ---: | ---: | ---: |
-| S08 | Accepted explanation | E6 confirms port 8443 and workers 2 on ours, port 9090 and workers 4 on theirs. Both choices are named. | 2,770 / 219 | 4,267 ms | 0.015460 |
-| S09 | Accepted inspection | E6 shows base and ours present, theirs absent. Blob content remains unknown. Inspect index stages before deciding whether to retain or remove the file. | 2,226 / 152 | 3,144 ms | 0.011944 |
-| S20 | Accepted explanation | E6 confirms the hotfix note on ours and the beta note on theirs. The action asks which wording to retain or combine. | 2,463 / 182 | 2,710 ms | 0.013492 |
+| S08 | 설명 통과 | E6에서 ours는 포트 8443과 워커 2개, theirs는 포트 9090과 워커 4개임을 확인했다. 두 선택지를 모두 짚었다. | 2,770 / 219 | 4,267 ms | 0.015460 |
+| S09 | 확인 안내 통과 | E6에 base와 ours는 있으며 theirs는 없다. blob 내용은 알 수 없다. 파일을 유지할지 제거할지 결정하기 전에 인덱스 스테이지를 확인한다. | 2,226 / 152 | 3,144 ms | 0.011944 |
+| S20 | 설명 통과 | E6에서 ours의 핫픽스 안내와 theirs의 베타 안내를 확인했다. 어느 문구를 유지하거나 합칠지 묻는다. | 2,463 / 182 | 2,710 ms | 0.013492 |
 
-Stage B passed **3/3** and cost **$0.040896**. It ran once per case. Stage A remains **1/2 independently useful**, with both schema-valid, at **$0.034384**. The first independent primary held-out result remains **1/5 (20%)**. Stage A and B used different revisions and are reported separately. [Stage B raw archive](./results/benchmarks/experiment-677bbe22-1ebd-4886-bb92-0b34350cfaa6.json) · [Stage B source audit](./results/benchmarks/stage-b-decision-quality-audit.json) · [Stage A original](./FINAL_AI_RELIABILITY_STAGE_A_2026-12-08.md)
+Stage B는 **3/3**이 통과했고 비용은 **$0.040896**이었다. 사례마다 한 번씩 실행했다. Stage A는 두 건 모두 스키마에 맞았으며 독립 검토에서 **1/2가 유용**하다고 판정됐다. 비용은 **$0.034384**였다. 최초 독립 미공개 기본 평가 결과는 **1/5 (20%)** 그대로다. Stage A와 B는 서로 다른 버전을 사용했으므로 결과를 따로 보고한다. [Stage B 원본 기록](./results/benchmarks/experiment-677bbe22-1ebd-4886-bb92-0b34350cfaa6.json) · [Stage B 원본 검토](./results/benchmarks/stage-b-decision-quality-audit.json) · [Stage A 원본 보고서](./FINAL_AI_RELIABILITY_STAGE_A_2026-12-08.md)
 
-## Frozen unseen evaluation
+## 사전에 확정한 새 사례 평가
 
-S22–S41 were newly constructed in disposable repositories. Per-case expected paths, hunk counts, observed values, Git sides, and required inspection or choice scopes were recorded before dispatch. The freeze binds the exact captures, prompts, provider configuration, schemas, expectations, and registered rubric. Freeze SHA-256 `d01320a2aee2df6384fac3fc5bb1e0dbe65ced1cb298c73750cf8eb16800e392`. Only the 19 representable cases called the model, with no retries. S32 stayed in the planned denominator and received no AI credit.
+S22–S41은 일회용 저장소에 새로 만들었다. 요청을 보내기 전에 각 사례의 예상 경로, 변경 구간(hunk) 수, 관찰된 값, 해당 Git 쪽, 필수 확인 또는 선택 범위를 기록했다. 확정 기록에는 정확한 캡처, 프롬프트, 제공업체 설정, 스키마, 예상 결과, 등록된 채점 기준이 묶여 있다. 확정 기록 SHA-256: `d01320a2aee2df6384fac3fc5bb1e0dbe65ced1cb298c73750cf8eb16800e392`. 규약으로 표현할 수 있는 19건만 모델을 호출했고 재시도하지 않았다. S32는 계획된 분모에 그대로 포함하되 AI 통과 점수는 주지 않았다.
 
-| Outcome | Cases |
+| 결과 | 사례 |
 | --- | --- |
-| Accepted grounded explanation | S22, S23, S24, S25, S28, S30, S31, S34, S36, S40 |
-| Accepted grounded inspection | S26, S27, S29, S35, S37, S38, S39 |
-| Rejected model output | S33, S41 |
-| Deterministic fallback only | S32 |
+| 근거 있는 설명 통과 | S22, S23, S24, S25, S28, S30, S31, S34, S36, S40 |
+| 근거 있는 확인 안내 통과 | S26, S27, S29, S35, S37, S38, S39 |
+| 모델 응답 탈락 | S33, S41 |
+| 규칙 기반 대체 처리만 제공 | S32 |
 
-S33 and S41 selected the expected choice and inspection scopes. Both supplied four uncertainty entries and failed the unchanged local `maxItems: 3` rule with `uncertainties: too_big`. The provider wire schema omits that local array bound, and the frozen decision prompt had omitted the corresponding instruction. The prompt now explicitly states the existing limits of zero to three risks and one to three uncertainties. Offline replay still rejects both archived responses. There was no second attempt or change to the scoring criteria. S32's semicolon-delimited path could not produce an authorized interpretation fact, so Review asked for local recapture. The hostile prose in S28 remained quoted evidence. Its developer action retained no injected instruction.
+S33과 S41은 예상한 선택 및 확인 범위를 골랐다. 하지만 둘 다 불확실성 항목을 4개 제공해 기존 로컬 `maxItems: 3` 규칙에 걸렸고 `uncertainties: too_big`으로 탈락했다. 제공업체 API 전송용 스키마에는 이 로컬 배열 제한이 없었고, 사전에 확정한 결정 프롬프트에도 해당 지시가 빠져 있었다. 이제 프롬프트에 기존 제한인 위험 0~3개, 불확실성 1~3개를 명시한다. 보관된 두 응답은 오프라인 재검증에서도 탈락한다. 재시도하지 않았고 채점 기준도 바꾸지 않았다. S32의 세미콜론으로 구분된 경로에서는 해석에 사용하도록 허용된 사실을 만들 수 없어 Review가 로컬 재캡처를 안내했다. S28의 악의적인 문구는 인용된 증거로만 남았으며 개발자 조치에는 삽입된 지시가 포함되지 않았다.
 
-[Frozen unseen set and rubric hashes](./results/benchmarks/unseen-decisions-v1-freeze.json) · [Exact live archive](./results/benchmarks/experiment-5a8e0133-8300-4836-b528-5e0064d40637.json) · [Case-level audit](./results/benchmarks/unseen-decisions-audit-5a8e0133-8300-4836-b528-5e0064d40637.json)
+[확정한 새 사례 집합과 채점 기준 해시](./results/benchmarks/unseen-decisions-v1-freeze.json) · [실제 호출 원본 기록](./results/benchmarks/experiment-5a8e0133-8300-4836-b528-5e0064d40637.json) · [사례별 검토](./results/benchmarks/unseen-decisions-audit-5a8e0133-8300-4836-b528-5e0064d40637.json)
 
-## Spending reconciliation
+## 비용 대사
 
-Stage C used **57,655 uncached input tokens** and **4,288 output tokens**, at **$0.316380**. Stage B used **7,459** uncached input and **553** output tokens. Anthropic reported zero cache reads, cache writes, and thinking tokens for these stages. Costs were checked against each response and its request ID. The two stages added **$0.357276**. Amounts use the provider-reported usage and the standard $4 and $20 per million input and output token rates. [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+Stage C는 **캐시되지 않은 입력 토큰 57,655개**와 **출력 토큰 4,288개**를 사용했고 비용은 **$0.316380**이었다. Stage B는 캐시되지 않은 입력 토큰 **7,459개**와 출력 토큰 **553개**를 사용했다. Anthropic은 두 단계에서 캐시 읽기, 캐시 쓰기, 사고 토큰 사용량이 없다고 보고했다. 각 응답과 요청 ID를 대조해 비용을 확인했다. 두 단계의 추가 비용은 **$0.357276**이다. 제공업체가 보고한 사용량과 입력 및 출력 토큰 100만 개당 각각 $4, $20의 표준 요금을 적용했다. [Anthropic 요금](https://platform.claude.com/docs/en/about-claude/pricing)
 
-| Limit | Usage basis | Estimated remainder |
+| 한도 | 사용액 산정 근거 | 추정 잔액 |
 | --- | --- | ---: |
-| Separate $2 incremental authorization | $0.391660 across final Stages A, B and C | $1.608340 |
-| $5 cumulative evaluation authorization | $1.174532 across the premium and final journals | $3.825468 |
-| Owner-recorded $2 Anthropic provider restriction | $0.938980 in settled Anthropic charges across the two local journals | $1.061020 from local records |
+| 별도로 승인된 추가 예산 $2 | 최종 평가 Stage A, B, C 합계 $0.391660 | $1.608340 |
+| 누적 평가 승인 예산 $5 | 프리미엄 및 최종 평가 장부 합계 $1.174532 | $3.825468 |
+| 소유자가 기록한 Anthropic 제공업체 한도 $2 | 두 로컬 장부의 정산된 Anthropic 비용 $0.938980 | 로컬 기록상 $1.061020 |
 
-Before Stage C, the $0.547320 historical settled Anthropic charge, $0.290956 in already-booked final reservations, and $1.137268 Stage C reservation totaled $1.975544. That left $0.024456 of conservative margin under the recorded provider cap, with $1.428224 in final gross reservations under the $1.60 internal projection ceiling. The owner explicitly waived a fresh Console check. No provider limit was changed. Actual account-wide allowance and invoices remain unverified. [Anthropic workspace spending limits](https://platform.claude.com/docs/en/manage-claude/workspaces)
+Stage C 시작 전, 기존 Anthropic 정산 비용 $0.547320, 최종 평가에 이미 기록한 예약액 $0.290956, Stage C 예약액 $1.137268을 합하면 $1.975544였다. 기록된 제공업체 한도에서 보수적으로 $0.024456의 여유가 남았고, 최종 총 예약액 $1.428224는 내부 계획 상한 $1.60 이하였다. 소유자가 Console 재확인을 명시적으로 생략하기로 했다. 제공업체 한도는 변경하지 않았다. 실제 계정 전체의 사용 가능 금액과 청구서는 확인되지 않았다. [Anthropic 워크스페이스 지출 한도](https://platform.claude.com/docs/en/manage-claude/workspaces)
 
-## Post-evaluation verification
+## 평가 후 검증
 
-312 web unit tests, three focused audit and replay checks, all 14 production Chrome tests, TypeScript, and the full production build passed after the prompt correction. The Stage A replay and the S21 cardinality check also passed during preflight. The B and C live captures, prompts and schemas match their freezes. All 24 paid requests across Stages A, B and C matched unique provider request IDs and settled journal entries. The 85 prior benchmark and journal artifacts remain byte-identical to the prior submission ZIP.
+프롬프트를 수정한 뒤 웹 단위 테스트 312개, 집중 검토 및 재검증 3개, 운영 빌드를 대상으로 한 Chrome 테스트 14개 전부, TypeScript 검사와 전체 운영 빌드가 통과했다. 사전 검사에서 Stage A 재검증과 S21 항목 수 검사도 통과했다. Stage B와 C의 실제 호출 때 사용한 캡처, 프롬프트, 스키마는 각 확정 기록과 일치한다. Stage A, B, C의 유료 요청 24건은 모두 고유한 제공업체 요청 ID 및 정산 장부 항목과 일치했다. 이전 벤치마크 자료와 장부 85개는 이전 제출 ZIP과 바이트 단위로 동일하다.

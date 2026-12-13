@@ -1,27 +1,29 @@
-# Review UI changes (2026-11-22)
+# Review 화면 변경 사항 (2026-11-22)
 
-Checked in the browser on `http://127.0.0.1:3000` after the change, at desktop width and at 390×844. Safety rules are unchanged: consent, four-eyes approval, and the isolated-run gate still live on the server.
+[English](./UI_CHANGES.en.md)
 
-Desktop: "Open this conflict" enabled after the actor list loaded and opened S01. The Decision step then scrolled the decision panel into view.
+변경 후 브라우저에서 `http://127.0.0.1:3000`을 열어 데스크톱 화면과 390×844 화면을 확인했다. 안전 규칙은 그대로다. 동의 여부, 요청자와 승인자를 분리하는 규칙, 격리 실행 조건은 여전히 서버에서 확인한다.
 
-Phone width: no horizontal overflow (`scrollWidth` 390). The header collapsed to a menu that still contains Review. The Decision step scrolled the panel to about 96px from the top of an 844px viewport.
+데스크톱: 사용자 목록이 로드되자 `Open this conflict` 버튼이 활성화됐고, 누르면 S01이 열렸다. `Decision` 단계를 누르면 판단 패널이 보이도록 스크롤됐다.
 
-## Before
+휴대폰 화면: 가로로 넘치는 부분이 없었다(`scrollWidth` 390). 헤더는 메뉴로 접혔고, 그 안에 Review 항목이 그대로 있었다. `Decision` 단계를 누르면 높이 844px 화면 상단에서 약 96px 아래에 판단 패널이 오도록 스크롤됐다.
 
-- `/review` opened as a wall of equal scenario cards. The first thing on each card was a colored `expected VERIFIED` or `expected BLOCKED` pill, which looked like a result before a review existed.
-- There was no single action for a first visit. A viewer role disabled every card with one yellow sentence.
-- On a review, the step labels (Evidence, Explanation, Decision, Isolated run) did not move the page. On a phone the evidence list sat above the consent and approval controls, with no way to jump.
-- The marketing home offered "Review a merge" and "Open incident room" with no distinction.
+## 변경 전
 
-## After
+- `/review`를 열면 우선순위가 구분되지 않는 시나리오 카드가 한꺼번에 보였다. 각 카드 맨 앞에는 색이 들어간 `expected VERIFIED` 또는 `expected BLOCKED` 배지가 있어, Review를 시작하기도 전에 결과가 나온 것처럼 보였다.
+- 처음 방문한 사용자가 바로 할 수 있는 대표 동작이 없었다. 열람자 역할에서는 모든 카드가 비활성화됐고 노란색 안내 한 문장만 표시됐다.
+- Review 화면에서 단계 이름(Evidence, Explanation, Decision, Isolated run)을 눌러도 화면이 이동하지 않았다. 휴대폰에서는 근거 목록 아래에 동의와 승인 버튼이 있어도 곧바로 이동할 방법이 없었다.
+- 제품 소개 홈에는 `Review a merge`와 `Open incident room`이 있었지만 두 기능의 차이를 안내하지 않았다.
 
-- The first block on `/review` is "Open this conflict" for the checkout `deploy.env` case. The button says the requester is Minji and Jun must approve.
-- While a repository is being built, a status line says so.
-- Scenario cards keep the fixture target as plain text (`fixture target VERIFIED`), not a result pill.
-- The four step labels are buttons that scroll to Evidence, Explanation, Decision, and Isolated run.
-- The marketing home states that review needs no account and the incident room is the signed-in history.
+## 변경 후
 
-## Not changed
+- `/review`의 첫 영역에는 체크아웃의 `deploy.env` 사례를 여는 `Open this conflict`가 있다. 버튼은 Minji가 요청자이며 Jun의 승인이 필요하다고 안내한다.
+- 테스트 저장소를 만드는 동안 진행 상태를 한 줄로 표시한다.
+- 시나리오 카드에서는 테스트의 예상 결과를 배지 대신 일반 문구(`fixture target VERIFIED`)로 표시한다.
+- 네 단계 이름은 Evidence, Explanation, Decision, Isolated run의 해당 영역으로 스크롤하는 버튼이다.
+- 제품 소개 홈에서는 계정 없이 Review를 사용할 수 있고, Incident Room은 로그인해서 이력을 보는 곳이라고 안내한다.
 
-- Evidence, citation checks, consent, approval, and execution panels keep their existing controls.
-- No new product area was added.
+## 그대로인 부분
+
+- 근거, 인용 검증, 동의, 승인, 실행 패널의 기존 조작 방식은 유지했다.
+- 새로운 제품 영역은 추가하지 않았다.
