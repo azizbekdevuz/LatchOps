@@ -1,12 +1,10 @@
 import type { NextAuthConfig } from 'next-auth';
 import { canonicalAuthOrigin, configuredAuthOrigin, dynamicLoopbackEnabled, safeCallbackPath } from '@/lib/auth-origin';
 import Credentials from 'next-auth/providers/credentials';
-import Google from 'next-auth/providers/google';
-import Kakao from 'next-auth/providers/kakao';
+import { configuredSocialProviders } from './auth-providers';
 import type { Provider } from 'next-auth/providers';
 
-// Build providers array dynamically
-// Note: Credentials authorize function is defined in auth.ts to avoid Edge runtime issues
+// Actual credential checks live in auth.ts, outside the request proxy.
 const providers: Provider[] = [
   Credentials({
     name: 'credentials',
@@ -17,27 +15,8 @@ const providers: Provider[] = [
     // authorize is implemented in auth.ts where we can use bcrypt and Prisma
     authorize: () => null,
   }),
+  ...configuredSocialProviders(),
 ];
-
-// Add Google provider if configured
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-  providers.push(
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    })
-  );
-}
-
-// Add Kakao provider if configured
-if (process.env.KAKAO_CLIENT_ID && process.env.KAKAO_CLIENT_SECRET) {
-  providers.push(
-    Kakao({
-      clientId: process.env.KAKAO_CLIENT_ID,
-      clientSecret: process.env.KAKAO_CLIENT_SECRET,
-    })
-  );
-}
 
 // Public routes that don't require authentication
 const publicRoutes = new Set(['/', '/privacy', '/terms', '/auth/signin', '/auth/signup', '/auth/error']);

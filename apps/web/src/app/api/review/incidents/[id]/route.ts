@@ -1,5 +1,6 @@
 import { actorOf, handle } from '@/lib/review/http';
-import { getReview, ReviewError } from '@/lib/review/service';
+import { ReviewError } from '@/lib/review/errors';
+import { getReview } from '@/lib/review/review-queries';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

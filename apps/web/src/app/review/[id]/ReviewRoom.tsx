@@ -4,7 +4,7 @@ import { useT, useUiLabel } from '@/lib/i18n/client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Loader2, ShieldAlert } from 'lucide-react';
-import type { ReviewDetail } from '@/lib/review/service';
+import type { ReviewDetail } from '@/lib/review/review-queries';
 import { ActorSwitcher, api, statusClass, useActorToken, useReviewMeta } from '../shared';
 import { AuditPanel, DecisionPanel, EvidencePanel, ExecutionPanel, PlanPanel, RunbookPanel } from './panels';
 import { ExplanationPanel } from './ExplanationPanel';

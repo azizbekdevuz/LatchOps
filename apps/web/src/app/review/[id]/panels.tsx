@@ -16,7 +16,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { KNOWLEDGE_BASE } from '@/lib/review/knowledge';
-import type { ReviewDetail } from '@/lib/review/service';
+import type { ReviewDetail } from '@/lib/review/review-queries';
 import type { PublicActor } from '../shared';
 import { verdictClass } from '../shared';
 

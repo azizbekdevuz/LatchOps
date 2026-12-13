@@ -1,8 +1,7 @@
 import NextAuth from 'next-auth';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import Credentials from 'next-auth/providers/credentials';
-import Google from 'next-auth/providers/google';
-import Kakao from 'next-auth/providers/kakao';
+import { configuredSocialProviders } from './auth-providers';
 import type { Provider } from 'next-auth/providers';
 import bcrypt from 'bcryptjs';
 import prisma from './prisma';
@@ -70,27 +69,8 @@ const providers: Provider[] = [
       };
     },
   }),
+  ...configuredSocialProviders(),
 ];
-
-// Add Google provider if configured
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-  providers.push(
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    })
-  );
-}
-
-// Add Kakao provider if configured
-if (process.env.KAKAO_CLIENT_ID && process.env.KAKAO_CLIENT_SECRET) {
-  providers.push(
-    Kakao({
-      clientId: process.env.KAKAO_CLIENT_ID,
-      clientSecret: process.env.KAKAO_CLIENT_SECRET,
-    })
-  );
-}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),

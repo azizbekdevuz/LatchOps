@@ -2,7 +2,7 @@ import { publicActors, usingDemoActors } from '@/lib/review/actors';
 import { actorOf, handle } from '@/lib/review/http';
 import { localReviewModelUrl, runtimeReviewProvider } from '@/lib/review/runtime-explanation';
 import { REVIEW_SCENARIOS } from '@/lib/review/scenarios';
-import { listReviews } from '@/lib/review/service';
+import { listReviews } from '@/lib/review/review-queries';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { BookOpen, ChevronDown, Link2, Loader2, Lock, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import { useLocale, useT, useUiLabel } from '@/lib/i18n/client';
 import { localizeReviewText } from '@/lib/i18n/review-text';
-import type { ReviewDetail } from '@/lib/review/service';
+import type { ReviewDetail } from '@/lib/review/review-queries';
 import type { ExplanationOutput } from '@/lib/review/types';
 import type { PublicActor, ReviewMeta } from '../shared';
 import { Panel, useAction, ErrorLine, short, type Call } from './review-panel';

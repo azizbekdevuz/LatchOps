@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { BodyTooLargeError, InvalidJsonBodyError, parseBoundedJson, readBoundedBody } from '@/lib/http/bounded-body';
 import { actorFromToken } from './actors';
 import { isReviewEnabled } from './enabled';
-import { ReviewError } from './service';
+import { ReviewError } from './errors';
 import type { ReviewActor } from './types';
 
 export const ACTOR_HEADER = 'x-review-actor';
