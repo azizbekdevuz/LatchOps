@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { getServerT } from '@/lib/i18n/server';
 import { isReviewEnabled } from '@/lib/review/enabled';
-import { ReviewHome } from './review-home';
+import { ReviewHome } from './ReviewHome';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();

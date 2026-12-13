@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Loader2, ShieldAlert } from 'lucide-react';
 import type { ReviewDetail } from '@/lib/review/service';
 import { ActorSwitcher, api, statusClass, useActorToken, useReviewMeta } from '../shared';
-import { AuditPanel, DecisionPanel, EvidencePanel, ExecutionPanel, ExplanationPanel, PlanPanel, RunbookPanel } from './panels';
+import { AuditPanel, DecisionPanel, EvidencePanel, ExecutionPanel, PlanPanel, RunbookPanel } from './panels';
+import { ExplanationPanel } from './ExplanationPanel';
 
 const STEPS = [
   { key: 'evidence', label: 'Evidence', target: 'evidence' },
