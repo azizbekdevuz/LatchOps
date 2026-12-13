@@ -1,4 +1,4 @@
-import { MAX_UNMERGED_FILES, SnapshotV1Schema, type RepoSignalsV1, type SnapshotV1 } from '@latchops/schema';
+import { MAX_SNAPSHOT_HISTORY, MAX_UNMERGED_FILES, SnapshotV1Schema, type RepoSignalsV1, type SnapshotV1 } from '@latchops/schema';
 import { discoverRepository, type RepositoryContext } from './discovery.js';
 import { collectGitOutputs } from './collectors/git-info.js';
 import { detectOperationState } from './collectors/operation-state.js';
@@ -9,11 +9,7 @@ import { parseReflog } from './parsers/reflog-parser.js';
 import { parseDiffStat } from './parsers/diffstat-parser.js';
 import { toBranchInfo } from './normalizers/branch.js';
 import { computeRepoSignals } from './classifiers/classify.js';
-import { collectRemotes } from './collectors/remotes.js';
-import { collectRootCommitOid } from './collectors/root-commit.js';
-
-/** Snapshot schema caps history arrays at 30 entries. */
-const MAX_HISTORY = 30;
+import { collectIdentityForContext } from './collectors/repository-identity.js';
 const DEFAULT_MAX_CONFLICT_FILES = MAX_UNMERGED_FILES;
 
 export interface CaptureOptions {
@@ -75,13 +71,10 @@ async function buildSnapshot(
   const operations = await detectOperationState(context);
 
   const branch = toBranchInfo(status);
-  const recentLog = parseLog(outputs.log).slice(0, MAX_HISTORY);
-  const recentReflog = parseReflog(outputs.reflog).slice(0, MAX_HISTORY);
+  const recentLog = parseLog(outputs.log).slice(0, MAX_SNAPSHOT_HISTORY);
+  const recentReflog = parseReflog(outputs.reflog).slice(0, MAX_SNAPSHOT_HISTORY);
   const diffStats = parseDiffStat(outputs.diffNumstat);
-  const [remotes, rootCommitOid] = await Promise.all([
-    collectRemotes(context),
-    collectRootCommitOid(context),
-  ]);
+  const { remotes, rootCommitOid } = await collectIdentityForContext(context);
 
   const unmergedLimit = options.maxConflictFiles ?? DEFAULT_MAX_CONFLICT_FILES;
   const unmergedPaths = status.unmergedPaths.slice(0, unmergedLimit);

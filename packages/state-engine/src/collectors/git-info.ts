@@ -1,9 +1,8 @@
+import { MAX_SNAPSHOT_HISTORY } from '@latchops/schema';
 import { runGit, runGitStrict, type GitRunOptions } from '../git-runner/index.js';
 import type { RepositoryContext } from '../discovery.js';
 import { LOG_FORMAT } from '../parsers/log-parser.js';
 import { REFLOG_FORMAT } from '../parsers/reflog-parser.js';
-
-const DEFAULT_HISTORY = 30;
 
 export interface CollectOptions {
   timeoutMs?: number;
@@ -32,7 +31,7 @@ export async function collectGitOutputs(
   ctx: RepositoryContext,
   options: CollectOptions = {},
 ): Promise<GitOutputs> {
-  const history = String(options.historyLimit ?? DEFAULT_HISTORY);
+  const history = String(options.historyLimit ?? MAX_SNAPSHOT_HISTORY);
   const run = (args: string[]): Promise<{ stdout: string; ok: boolean }> =>
     runGit(args, baseOpts(ctx, options));
 

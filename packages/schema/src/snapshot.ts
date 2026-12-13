@@ -14,6 +14,7 @@ export type ConflictBlock = z.infer<typeof ConflictBlockSchema>;
 /** Safety ceiling for conflict capture. More than this is reported and must not be executed. */
 export const MAX_UNMERGED_FILES = 20;
 export const MAX_CONFLICT_BLOCKS = 8;
+export const MAX_SNAPSHOT_HISTORY = 30;
 
 const IndexStageSchema = z.discriminatedUnion('presence', [
   z.object({ presence: z.literal('observed'), mode: z.string().regex(/^[0-7]{6}$/) }),
@@ -115,8 +116,8 @@ export const SnapshotV1Schema = z.object({
   untrackedFiles: z.array(z.string()),
 
   // History
-  recentLog: z.array(LogEntrySchema).max(30),
-  recentReflog: z.array(ReflogEntrySchema).max(30),
+  recentLog: z.array(LogEntrySchema).max(MAX_SNAPSHOT_HISTORY),
+  recentReflog: z.array(ReflogEntrySchema).max(MAX_SNAPSHOT_HISTORY),
 
   // NEW: Commit graph for history visualization
   commitGraph: z.string().optional(), // git log --graph --oneline output
