@@ -13,6 +13,8 @@ The public site supports signed-in JSON snapshot import, incident records, recov
 
 Private Review selects Claude by default. Set `LATCHOPS_REVIEW_PROVIDER=ollama` in the Compose project’s `.env` for local inference. To enable Claude, provision its dedicated key and confirmed allowance in the private `review.env` using the [local setup guide](../../docs/submission/PROFESSOR_LOCAL_SETUP_KO.md).
 
+After `www.latchops.dev` resolves to this VPS, run `bash enable-www.sh` from the deployment sources. It provisions a separate webroot certificate and verifies an HTTPS redirect to the canonical apex, preserving path and query. OAuth callbacks stay on the apex. The command prints the prior LatchOps virtual host configuration path for rollback.
+
 ## Rollback
 
 Remove only the `/etc/nginx/sites-enabled/latchops.dev` symlink, then validate Nginx and reload gracefully. Keep the archived site configuration and PostgreSQL and Review volumes. To roll back an app update, restore the prior `LATCHOPS_IMAGE` value in the deployment directory and recreate only `web` and `review` with the LatchOps Compose project. Restore a database backup only if the change needs a schema rollback and the backup has been tested. Leave other virtual hosts and services in place.
