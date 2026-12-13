@@ -52,7 +52,7 @@ services:
     environment:
       AUTH_URL: http://127.0.0.1:3101
       REVIEW_LOCAL_ENABLED: "true"
-      REVIEW_MODEL_PROVIDER: ollama
+      REVIEW_MODEL_PROVIDER: ${LATCHOPS_REVIEW_PROVIDER:-anthropic}
       REVIEW_DATABASE_URL: file:/app/apps/web/.review-data/review.db
     ports: ["127.0.0.1:3101:3000"]
     volumes: [review:/app/apps/web/.review-data]

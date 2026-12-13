@@ -26,7 +26,7 @@ AUTH_URL=http://127.0.0.1:3000 AUTH_SECRET=latchops-local-demo-only-do-not-use-i
 Flow: **evidence → grounded explanation → explicit approval → isolated run**.
 
 1. **Evidence.** `@latchops/state-engine` and `@latchops/recovery-engine` capture the snapshot and plan. Recovery Review numbers the facts (`E1`…), redacts secrets, re-scans the result, and hashes it.
-2. **Explanation.** Optional. Ollama is the default. The selected model receives authorized structured facts only after consent. The app validates category-specific references and renders the source-backed values itself. Evidence and inspection remain available when the model is offline or its answer is rejected.
+2. **Explanation.** Review selects Claude by default. Hosted inference requires private actors, a server-side key, a verified spending allowance, and consent. Set `REVIEW_MODEL_PROVIDER=ollama` to use a local model. The app validates references and renders facts from source evidence. Evidence and inspection remain available without model access.
 3. **Approval.** An approver who is not the requester picks one engine alternative and writes a reason. The approval expires in 30 minutes and can be used once.
 4. **Isolated run.** The server rebuilds the incident in a temporary repository, re-hashes it, and runs `authorizeExecution`. Only commands from the approved plan alternative can run. `verifyRecovery` decides `VERIFIED` or `FAILED`. A denied run is `BLOCKED`.
 

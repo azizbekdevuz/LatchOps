@@ -8,6 +8,10 @@ import { detectSecrets } from './redact';
 import { STRUCTURED_DECISION_OUTPUT_SCHEMA } from './structured-pipeline';
 
 export const HOSTED_REVIEW_MODEL = 'claude-opus-5-5';
+
+export function selectedReviewProvider() {
+  return process.env.REVIEW_MODEL_PROVIDER === 'ollama' ? 'ollama' : 'anthropic';
+}
 const MAX_OUTPUT_TOKENS = 1280;
 const PRICES = {
   inputUsdPerMillion: 4, outputUsdPerMillion: 20, cacheReadUsdPerMillion: 0.2,
@@ -17,7 +21,7 @@ const PRICES = {
 function hostedConfiguration() {
   const key = process.env.REVIEW_ANTHROPIC_API_KEY?.trim();
   const allowance = process.env.REVIEW_ANTHROPIC_VERIFIED_ALLOWANCE_USD ?? '';
-  if (process.env.REVIEW_MODEL_PROVIDER !== 'anthropic' || usingDemoActors()
+  if (selectedReviewProvider() !== 'anthropic' || usingDemoActors()
       || !key || key.startsWith('<') || /\s/.test(key) || !/^\d{1,2}(?:\.\d{1,2})?$/.test(allowance)
       || Number(allowance) <= 0 || Number(allowance) > 10) return null;
   return { key, limit: BigInt(Math.round(Number(allowance) * 100)) * 8_000_000n };

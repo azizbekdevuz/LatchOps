@@ -1,5 +1,5 @@
 import { ollamaProvider } from './llm';
-import { HOSTED_REVIEW_MODEL, hostedReviewConfigured } from './hosted-review';
+import { HOSTED_REVIEW_MODEL, hostedReviewConfigured, selectedReviewProvider } from './hosted-review';
 import { selectRagContext } from './retrieval';
 import { KNOWLEDGE_BASE } from './knowledge';
 import type { BuiltPrompt } from './prompt';
@@ -18,7 +18,7 @@ export function localReviewModelUrl(): string {
 }
 
 export function runtimeReviewProvider() {
-  if (process.env.REVIEW_MODEL_PROVIDER === 'anthropic') {
+  if (selectedReviewProvider() === 'anthropic') {
     return { id: 'anthropic', model: HOSTED_REVIEW_MODEL, local: false, configured: hostedReviewConfigured() } as const;
   }
   const model = process.env.REVIEW_OLLAMA_MODEL ?? 'qwen2.5:3b';

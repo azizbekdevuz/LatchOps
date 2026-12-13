@@ -24,7 +24,7 @@ beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), 'latchops-hosted-review-'));
   database = 'file:' + join(dir, 'test.db').replace(/\\/g, '/');
   vi.stubEnv('REVIEW_DATABASE_URL', database);
-  vi.stubEnv('REVIEW_MODEL_PROVIDER', 'anthropic');
+  vi.stubEnv('REVIEW_MODEL_PROVIDER', undefined);
   vi.stubEnv('REVIEW_ANTHROPIC_API_KEY', key);
   vi.stubEnv('REVIEW_ANTHROPIC_VERIFIED_ALLOWANCE_USD', '10');
   vi.stubEnv('REVIEW_ACTORS', JSON.stringify([
